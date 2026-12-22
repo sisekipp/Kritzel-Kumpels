@@ -8,10 +8,12 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   fullyParallel: true,
-  workers: 2,
+  // Die CI zeichnet ohne Grafikkarte; mehrere Tests zugleich überlasten dort den Prozessor
+  workers: inCi ? 1 : 2,
+  timeout: inCi ? 60_000 : 30_000,
   forbidOnly: inCi,
   reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: adresse, trace: inCi ? 'retain-on-failure' : 'off' },
+  use: { baseURL: adresse, trace: 'off', screenshot: 'only-on-failure' },
   webServer: {
     command: 'pnpm preview --port 4173 --strictPort',
     url: adresse,
