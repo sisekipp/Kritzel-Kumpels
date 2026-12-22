@@ -85,7 +85,10 @@ function istAmZiel(partie: Partie, ziel: Ziel): boolean {
   return ziel.erreicht(partie) && partie.figur.koerper.amBoden;
 }
 
-/** Sucht Tastendrücke, die ans Ziel führen, ohne zu stürzen. */
+/**
+ * Sucht Tastendrücke, die ans Ziel führen, ohne zu stürzen. `undefined` heißt: Alles abgesucht,
+ * es gibt keinen Weg. Reichen die Versuche dafür nicht, wirft die Suche einen Fehler.
+ */
 export function sucheWeg(
   level: Level,
   von: Partie,
@@ -110,5 +113,5 @@ export function sucheWeg(
       }
     }
   }
-  return undefined;
+  throw new Error(`Nach ${hoechstens} Versuchen weder gefunden noch ausgeschlossen`);
 }

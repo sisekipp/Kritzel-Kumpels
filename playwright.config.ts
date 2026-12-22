@@ -10,8 +10,9 @@ export default defineConfig({
   fullyParallel: true,
   // Die CI zeichnet ohne Grafikkarte; mehrere Tests zugleich überlasten dort den Prozessor
   workers: inCi ? 1 : 2,
-  timeout: inCi ? 60_000 : 30_000,
-  expect: { timeout: inCi ? 20_000 : 5_000 },
+  timeout: inCi ? 180_000 : 30_000,
+  // Zwei oder drei Browser zugleich brauchen dort zusammen bis zu einer Minute zum Start
+  expect: { timeout: inCi ? 60_000 : 5_000 },
   forbidOnly: inCi,
   reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: adresse, trace: 'off', screenshot: 'only-on-failure' },

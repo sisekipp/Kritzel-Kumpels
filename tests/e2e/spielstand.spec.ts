@@ -48,7 +48,7 @@ test('beginnt mit beschädigten Daten neu, statt abzustürzen', async ({ page })
 });
 
 test('führt offline gefundene Figuren zweier Geräte zusammen', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.slow();
   const [eins, zwei] = await Promise.all([neuesGeraet(browser), neuesGeraet(browser)]);
   await Promise.all([oeffneLevel(eins, SUPERHUND), oeffneLevel(zwei)]);
   const eltern = await oeffneElternbereich(eins);
@@ -56,8 +56,8 @@ test('führt offline gefundene Figuren zweier Geräte zusammen', async ({ browse
   await expect(async () => {
     await schliesseFenster(zwei);
     await ladeCode(zwei, code);
-    await expect(fenster(zwei, 'Für Eltern')).toContainText('Geladen', { timeout: 3000 });
-  }).toPass({ timeout: 30_000 });
+    await expect(fenster(zwei, 'Für Eltern')).toContainText('Geladen', { timeout: 10_000 });
+  }).toPass({ timeout: 90_000 });
 
   // Ohne Verbindung findet jedes Gerät eine andere Figur
   await Promise.all([

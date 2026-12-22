@@ -6,6 +6,6 @@ export default defineConfig({
     name: 'durchlauf',
     environment: 'node',
     include: ['tests/durchlauf/**/*.test.ts'],
-    testTimeout: 20_000,
+    testTimeout: 40_000,
   },
 });

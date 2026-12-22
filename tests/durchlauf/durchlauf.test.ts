@@ -72,23 +72,25 @@ function ausschnitt({ von, bis, decke }: Stelle): Level {
   };
 }
 
-describe('Stellen, an denen nur eine Fähigkeit hilft', () => {
-  it.each<[Figurkennung, Figurkennung, Stelle]>([
-    ['pupsmann', 'hotdoghund', { von: 3950, bis: 4760, start: 4040, decke: 872 }],
-    ['muellmann', 'roboter', { von: 6700, bis: 7820, start: 6780, decke: 520 }],
-    ['superhund', 'schlafwandler', { von: 10_170, bis: 11_390, start: 10_250, decke: 872 }],
-  ])('%s kommt als Einziger zu: %s', (koenner, belohnung, stelle) => {
-    const ort = ausschnitt(stelle);
-    const versteck = level.verstecke.find(({ kennung }) => kennung === belohnung);
-    const ziel = {
-      x: versteck?.x ?? 0,
-      y: versteck?.y ?? 0,
-      erreicht: ({ zustand }: Partie) => zustand.funde.has(belohnung),
-    };
-    for (const kennung of ['original1', 'pupsmann', 'superhund', 'muellmann'] as const) {
-      const figur = setzeEin(stelleAuf(kennung, { x: stelle.start, y: 0 }));
-      const gefunden = sucheWeg(ort, { figur, zustand: beginneLevel() }, ziel);
-      expect(gefunden !== undefined, kennung).toBe(kennung === koenner);
-    }
+const FIGUREN: readonly Figurkennung[] = ['original1', 'pupsmann', 'superhund', 'muellmann'];
+
+describe.each<[Figurkennung, Figurkennung, Stelle]>([
+  ['pupsmann', 'hotdoghund', { von: 3950, bis: 4760, start: 4040, decke: 872 }],
+  ['muellmann', 'roboter', { von: 6700, bis: 7820, start: 6780, decke: 520 }],
+  ['superhund', 'schlafwandler', { von: 10_170, bis: 11_390, start: 10_250, decke: 872 }],
+])('Nur %s kommt zu: %s', (koenner, belohnung, stelle) => {
+  const ort = ausschnitt(stelle);
+  const versteck = level.verstecke.find(({ kennung }) => kennung === belohnung);
+  const ziel = {
+    x: versteck?.x ?? 0,
+    y: versteck?.y ?? 0,
+    erreicht: ({ zustand }: Partie) => zustand.funde.has(belohnung),
+  };
+
+  // Je Figur ein eigener Test, denn jede Suche dauert Sekunden
+  it.each(FIGUREN)('geprüft mit %s', (kennung) => {
+    const figur = setzeEin(stelleAuf(kennung, { x: stelle.start, y: 0 }));
+    const gefunden = sucheWeg(ort, { figur, zustand: beginneLevel() }, ziel);
+    expect(gefunden !== undefined).toBe(kennung === koenner);
   });
 });

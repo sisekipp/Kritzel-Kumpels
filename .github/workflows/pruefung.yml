@@ -42,7 +42,11 @@ jobs:
         with: { name: mutationsbericht, path: reports/mutation }
 
   browser:
-    name: End-to-End-Tests
+    name: End-to-End-Tests (${{ matrix.teil }}/4)
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -54,7 +58,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm budget
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.teil }}/4
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: browserbericht, path: playwright-report }
+        with: { name: 'browserbericht-${{ matrix.teil }}', path: playwright-report }
