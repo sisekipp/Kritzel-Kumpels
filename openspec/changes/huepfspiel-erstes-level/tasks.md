@@ -11,8 +11,10 @@
 
 - [ ] 2.1 Testszene mit fünf Tiefenebenen, 40 Papierfiguren und 150 Partikeln in Phaser 4 bauen; geprüft durch Playwright ohne Konsolenfehler
 - [ ] 2.2 Messanzeige `?messung=1` mit Zusammenfassung einbauen; geprüft durch Unit-Tests der Statistik mit bekannten Bildabständen
-- [ ] 2.3 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
-- [ ] 2.4 Messlauf auf dem echten iPad Pro 1 durchführen; geprüft, wenn die Grenzwerte aus `darstellung` eingehalten und Bildschirmfrequenz, iPadOS-Version und Ergebnis in `docs/messungen.md` notiert sind. Andernfalls Wechsel auf Phaser 3 und Wiederholung
+- [ ] 2.3 Zweite Figur über WebSocket und eine einfache Weiterleitung in einem Durable Object bewegen; geprüft durch einen Playwright-Test mit zwei Browsern, in dem jede Seite die Figur der anderen sieht
+- [ ] 2.4 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
+- [ ] 2.5 Messlauf auf dem echten iPad Pro 1 allein durchführen; geprüft, wenn die Grenzwerte aus `darstellung` eingehalten und Bildschirmfrequenz, iPadOS-Version und Ergebnis in `docs/messungen.md` notiert sind. Andernfalls Wechsel auf Phaser 3 und Wiederholung
+- [ ] 2.6 Messlauf mit einem zweiten Gerät im heimischen WLAN durchführen; geprüft, wenn dieselben Grenzwerte gelten und die gemessene Verzögerung in `docs/messungen.md` steht. Danach die einfache Weiterleitung entfernen
 
 ## 3. Figuren
 
@@ -27,7 +29,8 @@
 - [ ] 4.1 Laufen und Springen mit festem Zeitschritt und verzeihenden Sprüngen umsetzen; geprüft durch Unit-Tests für die 100-ms-Fenster und gleiche Sprunghöhe bei 60 und 120 Hz
 - [ ] 4.2 Papierpuppen-Bewegungen für Stehen, Laufen, Springen, Landen und Fähigkeit umsetzen; geprüft anhand von Screenshots je Zustand
 - [ ] 4.3 Touch-Tasten und Tastatur umsetzen; geprüft durch Playwright-Tests mit zwei gleichzeitigen Berührungen und jeder Taste
-- [ ] 4.4 Pause, Hintergrundwechsel und Hochformat-Hinweis umsetzen; geprüft durch Playwright-Tests für alle drei Fälle
+- [ ] 4.4 Figur und Antrieb trennen, sodass eine Figur auch durch aufgezeichnete Zustände bewegt werden kann; geprüft durch einen Test mit zwei Figuren gleichzeitig im Level
+- [ ] 4.5 Pause, Hintergrundwechsel und Hochformat-Hinweis umsetzen; geprüft durch Playwright-Tests für alle drei Fälle
 
 ## 5. Fähigkeiten und Wechsel
 
@@ -41,7 +44,7 @@
 - [ ] 6.1 Bastelwelt-Grafiken (Pappe, Watte, Buntstiftbäume, Hintergründe) erstellen und Herkunft dokumentieren; geprüft durch Eintrag jeder Datei in `docs/herkunft.md`
 - [ ] 6.2 Laden von Tiled-Karten samt Kartenprüfung umsetzen; geprüft durch Tests mit gültiger und fehlerhafter Karte
 - [ ] 6.3 Level 1 mit 100 Buntstiften, acht Figuren und mindestens drei Rücksetzpunkten bauen; geprüft durch die Kartenprüfung
-- [ ] 6.4 Buntstifte, Figurenfund, Gefahren und Rücksetzen umsetzen; geprüft durch Playwright-Tests, dass Funde nach einem Sturz erhalten bleiben
+- [ ] 6.4 Buntstifte, Figurenfund, Gefahren und Rücksetzen umsetzen, Levelzustand als wiederholbare Ereignisse; geprüft durch Unit-Tests, dass doppelte Ereignisse nichts ändern, und durch Playwright-Tests, dass Funde nach einem Sturz erhalten bleiben
 - [ ] 6.5 Erreichbarkeit prüfen: ein aufgezeichneter Durchlauf nur mit der Startfigur und einer mit allen Funden; geprüft, wenn beide in der CI das Ziel erreichen
 - [ ] 6.6 Windstoß-Szene und Levelabschluss mit Kärtchen umsetzen; geprüft durch Playwright-Tests für Ablauf und Überspringen
 - [ ] 6.7 Sammelalbum mit 40 Plätzen umsetzen; geprüft durch einen Test mit drei gefundenen Figuren

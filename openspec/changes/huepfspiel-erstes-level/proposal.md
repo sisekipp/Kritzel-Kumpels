@@ -14,8 +14,9 @@ Ein Kind hat eine ganze Bande eigener Figuren gezeichnet und ausgeschnitten. Dar
 - Bedienung per Touch und Tastatur, für Kinder ohne Lesekenntnisse verständlich, ohne „Game Over“.
 - Spielstand auf dem Gerät und zusätzlich online über einen Spielcode, ohne Konto und ohne persönliche Daten.
 - Betrieb auf Cloudflare: Auslieferung über Workers, Spielstände in Durable Objects.
+- Vorbereitung auf das Spiel zu zweit: Die Spiellogik trennt eigene Figur, zweite Figur und gemeinsamen Levelzustand, und der Technik-Prototyp prüft zwei Figuren über das Netz. Für Spielende sichtbar wird das erst mit der Folgeänderung `gemeinsam-spielen`.
 
-Nicht Teil dieser Änderung: weitere Level, Mehrspielermodus, Bestenlisten, die Rückseite von Leveln, ein Level-Editor und Offline-Start ohne Netz.
+Nicht Teil dieser Änderung: weitere Level, das Spiel zu zweit (eigene Änderung `gemeinsam-spielen`), Bestenlisten, die Rückseite von Leveln, ein Level-Editor und Offline-Start ohne Netz.
 
 ## Capabilities
 

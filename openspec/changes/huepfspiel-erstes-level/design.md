@@ -23,10 +23,12 @@ Das Repository enthält bisher nur OpenSpec. Motivation und Umfang stehen in pro
 - Hohe Bildqualität durch vorab aufbereitete Grafik statt teurer Berechnung zur Laufzeit.
 - Bildrate ab dem ersten Prototyp auf dem echten Gerät messen.
 - Weitere Level und Figuren als Daten ergänzen, ohne Spielcode zu ändern.
+- Das Spiel zu zweit (`gemeinsam-spielen`) später ergänzen, ohne Spielfigur, Fähigkeiten oder Levelzustand umzubauen.
 
 **Non-Goals:**
 - 3D, Echtzeitlicht oder bildschirmfüllende Nachbearbeitungseffekte.
-- Serverseitige Spiellogik. Der Server speichert nur Spielstände.
+- Serverseitige Spiellogik. Der Server speichert in dieser Änderung nur Spielstände.
+- Spielräume, Beitritt und Gesten; sie gehören zu `gemeinsam-spielen`.
 
 ## Decisions
 
@@ -102,6 +104,16 @@ Mit `?messung=1` zeigt das Spiel mittlere Bildrate, Anteil der Bildabstände üb
 
 ### 8. Vorname und Originalbilder
 Titel ist „Kritzel-Kumpels“. Das Repository ist öffentlich, darum enthalten Code und Dokumentation keinen Vornamen. Originalfotos und PDFs liegen in einem von Git ignorierten Ordner `vorlagen/`. Die aufbereiteten Figuren werden erst nach Zustimmung eingecheckt, vorher nutzt das Repository Platzhalter. Alternativ wird das Repository privat gestellt; auch dann sind die Figuren im veröffentlichten Spiel für alle sichtbar, die die Adresse kennen.
+
+### 9. Von Anfang an für zwei Figuren gebaut
+Gemeinsames Spielen auf zwei Geräten ist ein Kernwunsch, wird aber getrennt geliefert, damit Level 1 früh spielbar ist. Drei Regeln verhindern einen späteren Umbau:
+- **Figur und Antrieb getrennt:** Eine Figur wird entweder durch Eingaben oder durch empfangene Zustände bewegt. Darstellung und Bewegungen sind in beiden Fällen dieselben.
+- **Levelzustand als Ereignisse:** Gefundene Figur, eingesammelter Buntstift und geräumtes Hindernis sind Ereignisse mit fester Kennung aus der Karte. Doppelt angewandt ändern sie nichts.
+- **Kein globales „der Spieler“:** Kamera, Rücksetzpunkt und Fähigkeit gehören zur jeweiligen Figur.
+
+Der Prototyp enthält eine einfache Weiterleitung über ein Durable Object, damit das größte Risiko vor dem Ausbau geprüft ist: eine zweite Figur über das Netz bei 60 fps auf dem Referenzgerät. Sie wird nach der Messung entfernt.
+
+Verworfen: Das Zusammenspiel erst nach Level 1 zu bedenken (teurer Umbau) oder beides in einer Änderung zu liefern (erstes spielbares Ergebnis deutlich später).
 
 ## Risks / Trade-offs
 
