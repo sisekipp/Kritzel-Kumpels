@@ -36,6 +36,20 @@ Für die Browser-Tests wird einmalig ein Browser benötigt:
 pnpm exec playwright install chromium
 ```
 
+## Veröffentlichen
+
+Einmalig bei Cloudflare anmelden:
+
+```bash
+pnpm exec cf auth login
+```
+
+Danach bauen und veröffentlichen. Das `run` ist nötig, weil `pnpm deploy` ein eigener pnpm-Befehl ist:
+
+```bash
+pnpm build && pnpm run deploy
+```
+
 ## Messlauf
 
 An die Adresse des Spiels lassen sich Angaben anhängen:

@@ -4,7 +4,7 @@
 
 - [x] 1.1 Projekt mit pnpm, TypeScript, Vite+, `cf` CLI und Worker anlegen; geprüft, wenn `pnpm install --frozen-lockfile && pnpm build` fehlerfrei läuft und `pnpm dev` eine Seite ausliefert
 - [x] 1.2 Typprüfung, Linting und Formatierung mit den Schicht- und Größenregeln aus design.md einrichten; geprüft, indem je ein absichtlicher Verstoß gegen Schichten, Dateigröße und Zyklen gemeldet wird
-- [ ] 1.3 Unit-, Property-, Worker-, End-to-End- und Mutationstests samt Mindestwerten einrichten und in GitHub Actions ausführen; geprüft durch einen grünen Lauf mit mindestens einem Test jeder Art
+- [x] 1.3 Unit-, Property-, Worker-, End-to-End- und Mutationstests samt Mindestwerten einrichten und in GitHub Actions ausführen; geprüft durch einen grünen Lauf mit mindestens einem Test jeder Art
 - [x] 1.4 `vorlagen/` in `.gitignore` aufnehmen und Platzhalterfiguren anlegen; geprüft mit `git check-ignore vorlagen/test.pdf`
 - [x] 1.5 README mit Start, Test und Build schreiben; geprüft, indem jeder Befehl daraus ausgeführt wird
 
