@@ -1,5 +1,4 @@
 import { erzeugeZufall, zwischen } from '../../kern/zufall.ts';
-import { ueberDieNaht } from './kachel.ts';
 import type { Stift } from './zeichenblatt.ts';
 
 function halmpfad(x: number, unten: number, laenge: number, neigung: number): Path2D {
@@ -25,19 +24,19 @@ function stelleBlume(stift: Stift, x: number, y: number, farbe: string): void {
   stift.fill();
 }
 
-/** Unscharfe Papierhalme und Blumen ganz vorne, dicht an der Kamera. */
-export function maleVordergrund(stift: Stift, hoehe: number): void {
-  ueberDieNaht(stift, (versetzt) => {
-    const zufall = erzeugeZufall(41);
-    for (const mitte of [110, 760]) {
-      for (let i = 0; i < 9; i += 1) {
-        versetzt.fillStyle = i % 2 === 0 ? '#2f8a43' : '#56b352';
-        const x = mitte + zwischen(zufall, -90, 90);
-        versetzt.fill(halmpfad(x, hoehe, zwischen(zufall, 50, 112), zwischen(zufall, -28, 28)));
-      }
-      stelleBlume(versetzt, mitte + 30, hoehe - 84, mitte > 500 ? '#f0708a' : '#8f6ad0');
-    }
-  });
+/** Unscharfe Papierhalme mit einer Blume ganz vorne, dicht an der Kamera. */
+export function maleBueschel(
+  stift: Stift,
+  { breite, hoehe }: { breite: number; hoehe: number },
+  nummer: number,
+): void {
+  const zufall = erzeugeZufall(41 + nummer);
+  for (let i = 0; i < 9; i += 1) {
+    stift.fillStyle = i % 2 === 0 ? '#2f8a43' : '#56b352';
+    const x = breite / 2 + zwischen(zufall, -90, 90);
+    stift.fill(halmpfad(x, hoehe, zwischen(zufall, 50, 112), zwischen(zufall, -28, 28)));
+  }
+  stelleBlume(stift, breite / 2 + 30, hoehe - 84, nummer === 0 ? '#8f6ad0' : '#f0708a');
 }
 
 /** Warmes Licht von links oben und dunklere Ecken, einmal gemalt und über das ganze Bild gelegt. */

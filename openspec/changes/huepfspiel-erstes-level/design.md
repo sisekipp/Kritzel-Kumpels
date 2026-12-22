@@ -74,7 +74,10 @@ Verworfen: Einzelbild-Animationen (müssten neu gezeichnet werden) und Skelett-A
 Figuren sind Daten: Kennung, Name, Bild, Trefferfläche, Fähigkeit. Fähigkeiten sind eigene Module. Namen lassen sich dadurch ohne Codeänderung anpassen.
 
 ### 4. Physik mit festem Zeitschritt
-Phasers Arcade-Physik läuft mit festen 1/60 s, die Darstellung interpoliert. Damit verhält sich das Spiel bei 60 und 120 Hz gleich. Rechteckige Trefferflächen genügen; schräge Hügel werden als einfache Höhenlinien behandelt. Eine vollwertige Physik-Engine (Matter) wäre langsamer und für präzise Sprünge schwerer abzustimmen.
+Eigene Bewegungs- und Sprungregeln im reinen Kern (`src/spiel/kern`) rechnen mit festen 1/60 s, die Darstellung interpoliert. Damit verhält sich das Spiel bei 60 und 120 Hz gleich. Rechteckige Trefferflächen genügen; schräge Hügel werden als einfache Höhenlinien behandelt.
+
+- **Phasers Arcade-Physik:** war zuerst vorgesehen, braucht aber eine laufende Phaser-Szene. Mit eigenen Regeln prüfen Tests ohne Browser, ob das Level schaffbar ist und jeder Fund erreichbar bleibt.
+- **Matter:** eine vollwertige Physik-Engine wäre langsamer und für präzise Sprünge schwerer abzustimmen.
 
 ### 5. Level als Tiled-Karten
 Level werden mit [Tiled](https://www.mapeditor.org/) gebaut und als JSON geladen. Ein Test prüft jede Karte: Anzahl Buntstifte und Figuren, gültige Kennungen, Start, Ziel, Rücksetzpunkte.

@@ -95,3 +95,58 @@ body,
   stroke-linejoin: round;
   pointer-events: none;
 }
+
+/* Ohne Fähigkeit bleibt die Taste an ihrem Platz, wirkt aber wie ausgeschaltet */
+.steuerung button[data-aktion='einsatz'] {
+  margin-left: auto;
+  background: rgb(87 185 93 / 88%);
+}
+
+.steuerung button[data-aktion='einsatz'] + button[data-aktion='springen'] {
+  margin-left: 0;
+}
+
+[data-faehigkeit='keine'] .steuerung button[data-aktion='einsatz'] {
+  opacity: 0.4;
+}
+
+.ladebild {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 24px;
+  background: #a9d6ee;
+  color: #3a2f45;
+  text-align: center;
+}
+
+.ladebild p {
+  margin: 0;
+  font:
+    700 clamp(34px, 8vmin, 72px) / 1.1 ui-rounded,
+    'Arial Rounded MT Bold',
+    system-ui,
+    sans-serif;
+}
+
+.ladebalken {
+  width: min(70vw, 460px);
+  height: 26px;
+  padding: 5px;
+  border-radius: 20px;
+  background: #fffaf0;
+  box-shadow: 0 5px 0 #a87d52;
+}
+
+.ladebalken i {
+  display: block;
+  width: calc(6% + 94% * var(--geladen, 0));
+  height: 100%;
+  border-radius: 14px;
+  background: #e4505a;
+}
+
+[data-spiel='bereit'] .ladebild {
+  display: none;
+}

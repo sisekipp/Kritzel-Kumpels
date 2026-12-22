@@ -71,8 +71,8 @@ ael.Constraint("safari_16") {
 ael.Constraint("nichts_persoenliches") {
     category = "policy"
     title = "Nichts Persönliches im Repository"
-    statement = "Code und Dokumentation enthalten keinen Vornamen und bis zur Zustimmung keine der gezeichneten Originalfiguren."
-    description = "Das Repository ist öffentlich. Originale liegen nur im von Git ignorierten Ordner vorlagen/, das Spiel zeigt solange neutrale Platzhalter."
+    statement = "Code, Dokumentation und Bilddateien enthalten weder den Vornamen des Kindes noch Metadaten wie Aufnahmeort oder Gerät."
+    description = "Das Repository ist öffentlich. Die Zeichnungen selbst sind seit dem 22. Dezember 2026 freigegeben, siehe docs/herkunft.md."
     scope = [ref.component("papier"), ref.component("ansicht")]
 }
 
@@ -80,9 +80,9 @@ ael.Constraint("nichts_persoenliches") {
 
 ael.Component("protokoll") {
     title = "Gemeinsames Protokoll"
-    statement = "Das Protokoll legt Nachrichten, Grenzwerte und Raumnamen fest, die Spiel und Worker gleich verstehen müssen."
+    statement = "Das Protokoll legt Nachrichten, Raumnamen, Spielcode und Spielstand fest, die Spiel und Worker gleich verstehen müssen."
     runtime = "browser_und_worker"
-    implements = [ref.interface("raumnachrichten")]
+    implements = [ref.interface("raumnachrichten"), ref.interface("spielstandablage")]
     preserves = [ref.invariant("eingaben_geprueft")]
     forbids = [
         ael.Forbid(ref.component("worker")) {per = [ref.decision("klare_schichten")]}
@@ -93,14 +93,14 @@ ael.Component("protokoll") {
 }
 
 ael.Component("worker") {
-    title = "Worker und Raum"
-    statement = "Der Worker nimmt Anfragen unter /api/ an und verbindet je Raum höchstens zwei Geräte über ein Durable Object."
+    title = "Worker, Raum und Spielstand"
+    statement = "Der Worker nimmt Anfragen unter /api/ an, verbindet je Raum höchstens zwei Geräte und bewahrt je Spielcode einen Spielstand auf."
     runtime = "cloudflare_worker"
-    implements = [ref.interface("raumnachrichten")]
+    implements = [ref.interface("raumnachrichten"), ref.interface("spielstandablage")]
     satisfies = [ref.requirement("zu_zweit_sichtbar")]
     preserves = [ref.invariant("eingaben_geprueft"), ref.invariant("hoechstens_zwei")]
     uses = [
-        ael.Use(ref.component("protokoll")) {via = [ref.interface("raumnachrichten")], purpose = "Prüft Raumnamen und Nachrichten"}
+        ael.Use(ref.component("protokoll")) {via = [ref.interface("raumnachrichten"), ref.interface("spielstandablage")], purpose = "Prüft Raumnamen, Nachrichten, Spielcode und Spielstand"}
         ael.Use(ref.component("workers_laufzeit")) {purpose = "Durable Objects und WebSockets"}
     ]
     forbids = [
@@ -136,7 +136,7 @@ ael.Component("kern") {
     description = "Eine eigene TypeScript-Konfiguration ohne DOM-Typen verhindert Browser-Zugriffe schon beim Prüfen."
     satisfies = [ref.requirement("fluessig_auf_ipad")]
     preserves = [ref.invariant("gleiches_tempo"), ref.invariant("aufloesung_begrenzt")]
-    uses = [ael.Use(ref.component("protokoll")) {purpose = "Teilt Figurzustand und Prüfung der Raumnamen"}]
+    uses = [ael.Use(ref.component("protokoll")) {purpose = "Teilt Figurzustand, Raumnamen, Figurenliste und Spielstand"}]
     forbids = [
         ael.Forbid(ref.component("netz")) {per = [ref.decision("klare_schichten")]}
         ael.Forbid(ref.component("ansicht")) {per = [ref.decision("klare_schichten")]}
@@ -150,12 +150,12 @@ ael.Component("kern") {
 ael.Component("netz") {
     parent = ref.component("spiel")
     title = "Netzverbindung"
-    statement = "Die Netzverbindung sendet den eigenen Figurzustand gedrosselt und stellt den fremden geglättet bereit."
-    consumes = [ref.interface("raumnachrichten")]
+    statement = "Die Netzverbindung tauscht Figurzustände mit dem anderen Gerät aus und gleicht den Spielstand mit dem Worker ab."
+    consumes = [ref.interface("raumnachrichten"), ref.interface("spielstandablage")]
     satisfies = [ref.requirement("zu_zweit_sichtbar"), ref.requirement("allein_spielbar")]
     uses = [
-        ael.Use(ref.component("protokoll")) {via = [ref.interface("raumnachrichten")], purpose = "Schreibt und prüft Nachrichten"}
-        ael.Use(ref.component("kern")) {parts = [ref.component("kern").state("empfangene_zustaende")]}
+        ael.Use(ref.component("protokoll")) {via = [ref.interface("raumnachrichten"), ref.interface("spielstandablage")], purpose = "Schreibt und prüft Nachrichten und Spielstände"}
+        ael.Use(ref.component("kern")) {purpose = "Puffert fremde Zustände, plant Sicherungen und liest die Ablage im Gerät"}
     ]
     forbids = [
         ael.Forbid(ref.component("ansicht")) {per = [ref.decision("klare_schichten")]}
@@ -168,12 +168,12 @@ ael.Component("netz") {
 ael.Component("ansicht") {
     parent = ref.component("spiel")
     title = "Phaser-Ansicht"
-    statement = "Die Ansicht zeigt Tiefenebenen, Papierfiguren und Schnipsel und reicht Tippen als Sprung an den Kern."
+    statement = "Die Ansicht zeigt Level, Papierfiguren und Menüs, spielt Musik und Geräusche und reicht Eingaben an den Kern."
     satisfies = [ref.requirement("bastel_look"), ref.requirement("fluessig_auf_ipad")]
     uses = [
-        ael.Use(ref.component("kern")) {purpose = "Zeitschritte, Bewegung und Auflösung"}
-        ael.Use(ref.component("netz")) {purpose = "Sendet die eigene und liest die fremde Figur"}
-        ael.Use(ref.component("protokoll")) {purpose = "Nutzt den gemeinsamen Figurzustand"}
+        ael.Use(ref.component("kern")) {purpose = "Zeitschritte, Spielregeln, Level und Auflösung"}
+        ael.Use(ref.component("netz")) {purpose = "Tauscht Figuren aus und sichert den Fortschritt"}
+        ael.Use(ref.component("protokoll")) {purpose = "Nutzt Figurzustand, Figurenliste und Spielcode"}
         ael.Use(ref.component("papier")) {purpose = "Malt alle Bilder einmal beim Start"}
         ael.Use(ref.component("phaser")) {purpose = "Kamera, Bildausgabe, Partikel und Eingabe"}
     ]
@@ -182,7 +182,7 @@ ael.Component("ansicht") {
 ael.Component("papier") {
     parent = ref.component("spiel")
     title = "Papiermalerei"
-    statement = "Die Papiermalerei zeichnet Landschaft und Platzhalterfiguren mit Buntstiftstrichen, Fasern und Schatten in Texturen."
+    statement = "Die Papiermalerei malt Landschaft und Bastelsachen aus Pappe, Papier und Watte mit Fasern und Schatten in Texturen."
     satisfies = [ref.requirement("bastel_look")]
     uses = [
         ael.Use(ref.component("kern")) {purpose = "Wiederholbarer Zufall für gleichbleibende Bilder"}
@@ -227,6 +227,14 @@ ael.Interface("raumnachrichten") {
     description = "Beitritt über /api/prototyp/<raum>. Raumnamen haben 4 bis 32 Kleinbuchstaben oder Ziffern."
     compatibility = "Nur für den Prototyp. Spiel und Worker werden gemeinsam veröffentlicht, ältere Fassungen werden nicht unterstützt."
     preserves = [ref.invariant("eingaben_geprueft")]
+}
+
+ael.Interface("spielstandablage") {
+    mechanism = "wire"
+    title = "Spielstand online"
+    statement = "Unter /api/spielstand lädt GET, vereint PUT und löscht DELETE den Spielstand, den der Spielcode im Kopf Authorization benennt."
+    description = "PUT vereint zwei Stände, ohne Funde zu verlieren. Fehler: 400 ungültig, 404 unbekannt, 405 Methode, 410 gelöscht, 413 über 8 KB, 429 gedrosselt. Stand und Löschmarke verfallen nach zwölf Monaten ohne Nutzung."
+    compatibility = "Der Spielstand trägt eine Formatnummer. Spiel und Worker werden gemeinsam veröffentlicht."
 }
 
 # ----------------------------------------------------------- Begründungen

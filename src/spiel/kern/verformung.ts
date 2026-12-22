@@ -32,16 +32,31 @@ function winke({ quer, hoch }: Papierpunkt, haltung: Haltung): number {
   return (wippen + (haltung.atem - 0.5) * 0.05 + haltung.flug * 0.07) * vorne ** 2;
 }
 
+/** Beim Einsatz der Fähigkeit flattern die Papierränder und die Figur beugt sich nach vorne. */
+function flattere({ quer, hoch }: Papierpunkt, { einsatz, flattern }: Haltung): Papierpunkt {
+  const aussen = Math.abs(quer - 0.5) * 2;
+  return {
+    quer: einsatz * 0.1 * hoch,
+    hoch: einsatz * Math.sin(flattern + quer * 6) * 0.07 * aussen * hoch,
+  };
+}
+
 /**
  * Verschiebt einen Punkt der Zeichnung passend zur Haltung. Ergebnis in denselben Anteilen,
  * die Füße bleiben im Stand genau am Boden.
  */
 export function verforme(punkt: Papierpunkt, haltung: Haltung): Papierpunkt {
   const beine = hebeBeine(punkt, haltung);
+  const flatter = flattere(punkt, haltung);
   const federn = Math.sin(haltung.landung * Math.PI) * 0.2;
   const strecken = 1 + haltung.flug * 0.08 + (haltung.atem - 0.5) * 0.02 - federn;
   return {
-    quer: 0.5 + (punkt.quer - 0.5) * (1 + federn * 0.8) + beine.quer + biege(punkt, haltung),
-    hoch: punkt.hoch * strecken + beine.hoch + winke(punkt, haltung),
+    quer:
+      0.5 +
+      (punkt.quer - 0.5) * (1 + federn * 0.8) +
+      beine.quer +
+      biege(punkt, haltung) +
+      flatter.quer,
+    hoch: punkt.hoch * strecken + beine.hoch + winke(punkt, haltung) + flatter.hoch,
   };
 }

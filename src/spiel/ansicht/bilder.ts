@@ -5,7 +5,7 @@ import { maleHimmel, maleWolken } from './papier/himmel.ts';
 import { KACHELBREITE } from './papier/kachel.ts';
 import { stapleBecher, stelleKiste, stelleStiftzaun } from './papier/kleinkram.ts';
 import { maleDorf, maleFerneHuegel } from './papier/landschaft.ts';
-import { maleBodenschatten, maleLicht, maleVordergrund } from './papier/vordergrund.ts';
+import { maleBodenschatten, maleBueschel, maleLicht } from './papier/vordergrund.ts';
 import { bemale } from './papier/zeichenblatt.ts';
 import type { Blattmasse, Stift } from './papier/zeichenblatt.ts';
 
@@ -32,14 +32,12 @@ export const HINTERGRUND: readonly Ebene[] = [
   { name: 'boden', oben: 778, hoehe: 246, tempo: 1, male: maleBoden },
 ];
 
-export const VORDERGRUND: Ebene = {
-  name: 'vordergrund',
-  oben: 874,
+export const BUESCHEL = {
+  namen: ['bueschel1', 'bueschel2'],
+  breite: 340,
   hoehe: 150,
-  tempo: 1.45,
   unschaerfe: 5,
-  male: maleVordergrund,
-};
+} as const;
 
 export type Requisit = 'zaun' | 'becher' | 'kiste';
 
@@ -49,29 +47,34 @@ export const REQUISITEN: Record<Requisit, Blattmasse> = {
   kiste: { breite: 190, hoehe: 130 },
 };
 
-function maleRequisiten(texturen: Phaser.Textures.TextureManager): void {
+/** Alle festen Bilder als einzelne Schritte, damit dazwischen der Ladebalken weiterrücken kann. */
+export function malauftraege(texturen: Phaser.Textures.TextureManager): (() => void)[] {
+  const auftrag = (name: string, masse: Blattmasse, male: (stift: Stift) => void) => () => {
+    bemale(texturen, name, masse, male);
+  };
   const { zaun, becher, kiste } = REQUISITEN;
-  bemale(texturen, 'zaun', zaun, (stift) => stelleStiftzaun(stift, zaun));
-  bemale(texturen, 'becher', becher, (stift) => stapleBecher(stift, becher.hoehe));
-  bemale(texturen, 'kiste', kiste, (stift) =>
-    stelleKiste(stift, { x: 4, y: 4, breite: kiste.breite - 20, hoehe: kiste.hoehe - 14 }),
-  );
-}
-
-export function legeBilderAn(texturen: Phaser.Textures.TextureManager): void {
-  for (const { name, hoehe, unschaerfe = 0, male } of [...HINTERGRUND, VORDERGRUND]) {
-    const masse = { breite: KACHELBREITE, hoehe, unschaerfe };
-    bemale(texturen, name, masse, (stift) => male(stift, hoehe));
-  }
   const [licht, schatten] = [
     { breite: 256, hoehe: 192 },
     { breite: 120, hoehe: 30 },
   ];
-  bemale(texturen, LICHT, licht, (stift) => maleLicht(stift, licht));
-  bemale(texturen, BODENSCHATTEN, schatten, (stift) => maleBodenschatten(stift, schatten));
-  bemale(texturen, SCHNIPSEL, { breite: 14, hoehe: 14 }, (stift) => {
-    stift.fillStyle = '#ffffff';
-    stift.fillRect(1, 1, 12, 12);
-  });
-  maleRequisiten(texturen);
+  return [
+    ...HINTERGRUND.map(({ name, hoehe, unschaerfe = 0, male }) =>
+      auftrag(name, { breite: KACHELBREITE, hoehe, unschaerfe }, (stift) => male(stift, hoehe)),
+    ),
+    ...BUESCHEL.namen.map((name, nummer) =>
+      auftrag(name, BUESCHEL, (stift) => maleBueschel(stift, BUESCHEL, nummer)),
+    ),
+    auftrag(LICHT, licht, (stift) => maleLicht(stift, licht)),
+    auftrag(BODENSCHATTEN, schatten, (stift) => maleBodenschatten(stift, schatten)),
+    auftrag(SCHNIPSEL, { breite: 14, hoehe: 14 }, (stift) => {
+      stift.fillStyle = '#ffffff';
+      stift.fillRect(1, 1, 12, 12);
+    }),
+    auftrag('zaun', zaun, (stift) => stelleStiftzaun(stift, zaun)),
+    auftrag('becher', becher, (stift) => stapleBecher(stift, becher.hoehe)),
+    auftrag('kiste', kiste, (stift) => {
+      const { breite, hoehe } = kiste;
+      stelleKiste(stift, { x: 4, y: 4, breite: breite - 20, hoehe: hoehe - 14 });
+    }),
+  ];
 }

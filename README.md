@@ -2,7 +2,9 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Derzeit gibt es einen Technik-Prototyp mit den gezeichneten Figuren. Er soll zeigen, dass die Grafik auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft.
+Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In Level 1 sind acht davon versteckt, dazu 100 Buntstifte. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
+
+Dass alles auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft, ist das Ziel, aber dort noch nicht gemessen.
 
 ## Loslegen
 
@@ -18,10 +20,15 @@ pnpm dev
 
 ## Bedienung
 
-| Eingabe  | Laufen                           | Springen                          |
-| -------- | -------------------------------- | --------------------------------- |
-| Touch    | gelbe Pfeiltasten, linker Daumen | rote Taste oder ein Tipp ins Bild |
-| Tastatur | Pfeiltasten oder A und D         | Leertaste, Pfeil nach oben oder W |
+| Aktion    | Touch                          | Tastatur                          |
+| --------- | ------------------------------ | --------------------------------- |
+| Laufen    | gelbe Pfeiltasten              | Pfeiltasten oder A und D          |
+| Springen  | rote Taste oder Tipp aufs Bild | Leertaste, Pfeil nach oben oder W |
+| Fähigkeit | grüne Taste mit Stern          | E                                 |
+| Wechseln  | runder Knopf mit Figur         | Q                                 |
+| Pause     | runder Knopf oben rechts       | Escape                            |
+
+Spielcode, Löschen und Datenschutz liegen im Elternbereich: Pause öffnen und „Für Eltern“ drei Sekunden halten.
 
 ## Gezeichnete Figuren
 
@@ -41,6 +48,8 @@ Aufnahmeort befreien, denn das Repository ist öffentlich.
 | `pnpm dev`            | Spiel und Worker lokal starten                           |
 | `pnpm build`          | Auslieferung bauen                                       |
 | `pnpm preview`        | gebaute Fassung lokal ansehen                            |
+| `pnpm budget`         | prüft nach dem Bauen die Downloadgröße                   |
+| `pnpm durchlauf`      | rechnet nach Änderungen am Level die Durchgänge neu aus  |
 | `pnpm check`          | Formatierung, Linter, Typen und ungenutzter Code         |
 | `pnpm format`         | behebbare Verstöße beheben                               |
 | `pnpm test`           | Unit-, Property- und Worker-Tests                        |
@@ -68,18 +77,24 @@ Danach bauen und veröffentlichen. Das `run` ist nötig, weil `pnpm deploy` ein 
 pnpm build && pnpm run deploy
 ```
 
+## Level bearbeiten
+
+`karten/level1.json` lässt sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
+
 ## Messlauf
 
 An die Adresse des Spiels lassen sich Angaben anhängen:
 
-| Angabe             | Bedeutung                                                    |
-| ------------------ | ------------------------------------------------------------ |
-| `?messung=1`       | misst 60 Sekunden lang und zeigt danach das Ergebnis         |
-| `&dauer=1200`      | andere Dauer in Sekunden, höchstens 1800                     |
-| `&stufe=3`         | Qualitätsstufe 1 (beste) bis 4                               |
-| `&raum=wohnzimmer` | verbindet zwei Geräte; 4 bis 32 Kleinbuchstaben oder Ziffern |
+| Angabe             | Bedeutung                                                                        |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `?messung=1`       | misst 60 Sekunden lang und zeigt danach das Ergebnis                             |
+| `&level=1`         | misst in Level 1, das sich dabei von selbst spielt, statt in der Belastungsszene |
+| `?ort=9600`        | beginnt Level 1 an dieser Stelle, ohne Geschichte                                |
+| `&dauer=1200`      | andere Dauer in Sekunden, höchstens 1800                                         |
+| `&stufe=3`         | Qualitätsstufe 1 (beste) bis 4                                                   |
+| `&raum=wohnzimmer` | verbindet zwei Geräte; 4 bis 32 Kleinbuchstaben oder Ziffern                     |
 
-Ein Tipp auf den Bildschirm lässt die eigene Figur hüpfen.
+Ein Messlauf im Level verändert den gespeicherten Spielstand nicht.
 
 ## Aufbau
 
@@ -87,9 +102,11 @@ Ein Tipp auf den Bildschirm lässt die eigene Figur hüpfen.
 src/protokoll/     Nachrichten und Prüfungen, von Spiel und Worker genutzt
 src/worker/        HTTP-Schnittstelle und Durable Objects
 src/spiel/kern/    reine Spielregeln, ohne Phaser, Browser oder Netz
-src/spiel/netz/    Verbindung
-src/spiel/ansicht/ Phaser-Szenen, Bilder, Messanzeige
+src/spiel/netz/    Verbindung und Abgleich des Spielstands
+src/spiel/ansicht/ Phaser-Szenen, Bilder, Klang, Menüs, Messanzeige
+karten/            Level und aufgezeichnete Durchgänge
 tests/             gleiche Aufteilung, dazu tests/e2e für den Browser
+                   und tests/durchlauf für die Erreichbarkeit
 werkzeug/          Regeln für Linter und Formatierer
 ```
 

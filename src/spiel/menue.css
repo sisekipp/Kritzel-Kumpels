@@ -1,0 +1,340 @@
+/* Anzeigen und Menüs wie aus Pappe und Tonpapier */
+:root {
+  --tinte: #3a2f45;
+  --papier: #fffaf0;
+  --pappe: #a87d52;
+  --rand: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  font:
+    18px/1.45 ui-rounded,
+    'Arial Rounded MT Bold',
+    system-ui,
+    sans-serif;
+  color: var(--tinte);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.zaehler,
+.rundknopf,
+.fund,
+.hinweis {
+  position: fixed;
+  visibility: hidden;
+}
+
+[data-level] :is(.zaehler, .rundknopf, .fund, .hinweis) {
+  visibility: visible;
+}
+
+.zaehler {
+  top: max(16px, env(safe-area-inset-top));
+  left: var(--rand);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 10px;
+  border-radius: 18px;
+  background: var(--papier);
+  box-shadow: 0 4px 0 var(--pappe);
+  font-size: 24px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.zaehler svg {
+  width: 34px;
+  fill: #e4505a;
+}
+
+.rundknopf {
+  --taste: clamp(64px, 12vmin, 92px);
+  box-sizing: border-box;
+  right: var(--rand);
+  width: var(--taste);
+  height: var(--taste);
+  padding: 0;
+  border: 4px solid var(--papier);
+  border-radius: 50%;
+  background: #ffd043;
+  box-shadow: 0 4px 0 var(--pappe);
+  touch-action: none;
+}
+
+.pause {
+  top: max(16px, env(safe-area-inset-top));
+}
+
+.pause svg {
+  display: block;
+  width: 50%;
+  margin: auto;
+  fill: var(--tinte);
+}
+
+.wechsler {
+  top: calc(max(16px, env(safe-area-inset-top)) + clamp(64px, 12vmin, 92px) + 18px);
+  background: #bfe6f7;
+}
+
+.figurenbild {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.schattenriss {
+  filter: brightness(0);
+  opacity: 0.35;
+}
+
+.wechsler .figurenbild {
+  width: 78%;
+  margin: auto;
+}
+
+.fund,
+.hinweis {
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%) rotate(-1.5deg);
+  border-radius: 18px;
+  background: var(--papier);
+  box-shadow: 0 5px 0 var(--pappe);
+  text-align: center;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.fund {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 26px 10px 14px;
+  font-size: clamp(22px, 4vmin, 34px);
+}
+
+.fund .figurenbild {
+  height: clamp(90px, 20vmin, 150px);
+}
+
+.hinweis {
+  padding: 14px 24px;
+  font-size: 22px;
+}
+
+.fenster {
+  box-sizing: border-box;
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  padding: 22px 28px 26px;
+  border: 0;
+  border-radius: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--papier);
+  color: inherit;
+  box-shadow: 0 8px 0 var(--pappe);
+  text-align: center;
+  touch-action: pan-y;
+}
+
+.fenster::backdrop {
+  background: rgb(58 47 69 / 45%);
+}
+
+.fenster h2 {
+  margin: 0 0 14px;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.pausenmenue[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.knopf {
+  min-height: 60px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffe08a;
+  color: var(--tinte);
+  box-shadow: 0 4px 0 var(--pappe);
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.knopf:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--pappe);
+}
+
+.knopf:focus-visible,
+.eltern input:focus-visible {
+  outline: 4px solid #2f78c4;
+  outline-offset: 2px;
+}
+
+.wichtig {
+  background: #e4505a;
+  color: #fff;
+  font-size: 24px;
+}
+
+.gefahr {
+  background: #b3202c;
+  color: #fff;
+}
+
+.knopfreihe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.knopfreihe > * {
+  flex: 1 1 180px;
+}
+
+.schalter::after {
+  content: ': aus';
+}
+
+.schalter[aria-pressed='true'] {
+  background: #a9dd9c;
+}
+
+.schalter[aria-pressed='true']::after {
+  content: ': an';
+}
+
+.halteknopf {
+  background: linear-gradient(#8fc9ec, #8fc9ec) no-repeat left / 0% 100% #e8e2d6;
+}
+
+.halteknopf[data-gehalten] {
+  background-size: 100% 100%;
+  transition: background-size 3s linear;
+}
+
+.tastenhilfe {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+[data-bedienung='touch'] .tastenhilfe {
+  display: none;
+}
+
+.album {
+  width: min(1080px, calc(100vw - 24px));
+}
+
+.albumstand {
+  margin: -8px 0 12px;
+}
+
+.albumseite {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+  max-height: 58dvh;
+  margin: 0 0 18px;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+  touch-action: pan-y;
+}
+
+.albumseite li {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #ece5d8;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.albumseite .gefunden {
+  background: #dff2fb;
+}
+
+.albumseite .figurenbild {
+  width: 85px;
+  margin: 0 auto 4px;
+}
+
+.heimkehrer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.heimkehrer .figurenbild {
+  width: 58px;
+}
+
+.zahlen {
+  margin: 14px 0 18px;
+}
+
+.eltern {
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.eltern h3 {
+  margin: 20px 0 8px;
+}
+
+.eltern input {
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 3px solid var(--pappe);
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.spielcode {
+  font:
+    700 30px/1.3 ui-monospace,
+    Menlo,
+    monospace;
+}
+
+.meldung:empty {
+  display: none;
+}
+
+.drehbild {
+  width: 90px;
+  height: 140px;
+  margin: 10px auto 24px;
+  border: 8px solid var(--tinte);
+  border-radius: 16px;
+  background: #bfe6f7;
+  animation: drehen 2.4s ease-in-out infinite;
+}
+
+@keyframes drehen {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}

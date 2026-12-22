@@ -24,7 +24,7 @@ ael.Config(ref.component("kern"), "stufe") {
     default = "1"
     title = "Qualitätsstufe"
     statement = "Die Angabe stufe in der Adresse wählt Schmuck und Auflösung: 1 zeigt alles, 4 zeichnet am gröbsten."
-    description = "Ab Stufe 2 entfallen im Prototyp Schnipsel und Vordergrund ganz. design.md sieht dort nur weniger davon vor."
+    description = "Schnipsel nehmen je Stufe ab: 150, 40, 20 und auf Stufe 4 keine. Bei anhaltend niedriger Bildrate schaltet das Spiel selbst herunter, nie herauf."
 }
 
 ael.State(ref.component("kern"), "empfangene_zustaende") {
@@ -152,7 +152,7 @@ impl.Bind(ref.constraint("safari_16")) {
 }
 
 impl.Bind(ref.constraint("nichts_persoenliches")) {
-    unverified = [impl.Gap {reason = "Kein automatischer Test sucht nach Vornamen oder Originalbildern; ein versehentlicher Commit fiele nur beim Durchsehen auf."}]
+    unverified = [impl.Gap {reason = "Kein automatischer Test sucht nach Vornamen oder Bildmetadaten; ein versehentlicher Commit fiele nur beim Durchsehen auf."}]
 }
 
 impl.Bind(ref.measure("bildrate")) {

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { jubelhoehe } from '../kern/publikum.ts';
 import type { Platz } from '../kern/publikum.ts';
-import { traegtSchrift } from './figurenbogen.ts';
+import { figurNummer, traegtSchrift } from './figurenbogen.ts';
 import { Papierfigur } from './papierfigur.ts';
 
 const RAND = 260;
@@ -17,9 +17,9 @@ export class Publikum {
   /** Die Figuren ab Nummer `erste` nehmen der Reihe nach die Plätze ein. */
   constructor(szene: Phaser.Scene, plaetze: readonly Platz[], erste: number) {
     this.#figuren = plaetze.map((platz, i) => ({
-      figur: new Papierfigur(szene, erste + i),
+      figur: new Papierfigur(szene, figurNummer(erste + i), i),
       platz,
-      geradeaus: traegtSchrift(erste + i),
+      geradeaus: traegtSchrift(figurNummer(erste + i)),
     }));
   }
 
@@ -34,7 +34,8 @@ export class Publikum {
       if (sichtbar) {
         const y = jubelhoehe(x - spieler, sekunden, nummer);
         const blick = spieler < x && !geradeaus ? -1 : 1;
-        figur.zeige({ x, y, blick }, boden - dahinter, vergangenS);
+        const stehend = { x, y, blick, amBoden: y === 0, einsatz: false } as const;
+        figur.zeige(stehend, { boden: boden - dahinter }, vergangenS);
       }
     });
   }

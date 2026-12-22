@@ -9,6 +9,8 @@
     "preview": "vp preview",
     "deploy": "cf deploy",
     "figuren": "node werkzeug/figuren/aufbereiten.ts",
+    "durchlauf": "node tests/durchlauf/zeichneAuf.ts",
+    "budget": "node werkzeug/budget.ts",
     "typen": "cf workers types",
     "check": "cf workers types && vp check && knip",
     "format": "vp check --fix",

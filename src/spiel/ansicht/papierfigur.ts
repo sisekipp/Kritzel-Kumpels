@@ -1,8 +1,9 @@
 import type Phaser from 'phaser';
-import type { Figurzustand } from '../../protokoll/nachrichten.ts';
+import type { Figurkennung } from '../../protokoll/figuren.ts';
+import type { Auftritt } from '../kern/antrieb.ts';
 import { Haltungsspur } from '../kern/haltung.ts';
 import { BODENSCHATTEN } from './bilder.ts';
-import { figurbild, FIGURENBOGEN } from './figurenbogen.ts';
+import { FIGURENBOGEN } from './figurenbogen.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { baueEcken, bauePunkte, verbiege } from './papiernetz.ts';
 
@@ -12,39 +13,70 @@ const FUSSRAND = 5;
 
 /** Figur auf einem Papierbogen, der sich beim Laufen, Springen und Atmen verbiegt. */
 export class Papierfigur {
+  readonly #szene: Phaser.Scene;
   readonly #schatten: Phaser.GameObjects.Image;
   readonly #papier: Phaser.GameObjects.Mesh2D;
-  readonly #masse: { readonly breite: number; readonly hoehe: number };
   readonly #spur: Haltungsspur;
+  #masse = { breite: 0, hoehe: 0 };
+  #kennung: Figurkennung | undefined;
+  #blass = false;
 
-  constructor(szene: Phaser.Scene, nummer: number) {
-    const lage = szene.textures.getFrame(FIGURENBOGEN, figurbild(nummer));
-    if (lage === null) {
-      throw new Error(`Figur ${nummer} fehlt auf dem Bogen`);
-    }
-    this.#masse = { breite: lage.cutWidth / FEINHEIT, hoehe: lage.cutHeight / FEINHEIT };
-    this.#spur = new Haltungsspur(nummer * 1.7);
+  /** `takt` versetzt das Atmen, damit nicht alle Figuren im Gleichschritt wippen. */
+  constructor(szene: Phaser.Scene, kennung: Figurkennung, takt = 0) {
+    this.#szene = szene;
+    this.#spur = new Haltungsspur(takt * 1.7);
     this.#schatten = szene.add.image(0, 0, BODENSCHATTEN);
     const ecken = baueEcken();
-    this.#papier = szene.add.mesh2d(0, 0, FIGURENBOGEN, bauePunkte(lage), ecken);
+    this.#papier = szene.add.mesh2d(0, 0, FIGURENBOGEN, [], ecken);
     this.#papier.indicesOrdered = ecken;
     this.#papier.setUseOrderedIndices(true);
+    this.setzeFigur(kennung);
   }
 
-  /** `bodenY` ist die Höhe des Bodens im Bild, `y` im Zustand zählt von dort nach oben. */
-  zeige(zustand: Figurzustand, bodenY: number, vergangenS: number): void {
+  setzeFigur(kennung: Figurkennung): void {
+    if (kennung === this.#kennung) {
+      return;
+    }
+    const lage = this.#szene.textures.getFrame(FIGURENBOGEN, kennung);
+    if (lage === null) {
+      throw new Error(`Die Figur ${kennung} fehlt auf dem Bogen`);
+    }
+    this.#kennung = kennung;
+    this.#masse = { breite: lage.cutWidth / FEINHEIT, hoehe: lage.cutHeight / FEINHEIT };
+    this.#papier.vertices = bauePunkte(lage);
+  }
+
+  /**
+   * `boden` ist die Bildhöhe, ab der `y` nach oben zählt. `flaeche` ist die Höhe, auf die der
+   * Schatten fällt, etwa ein Brett unter der Figur.
+   */
+  zeige(
+    zustand: Omit<Auftritt, 'kennung' | 'sichtbar'>,
+    { boden, flaeche = 0 }: { boden: number; flaeche?: number },
+    vergangenS: number,
+  ): void {
     const { x, y, blick } = zustand;
     verbiege(this.#papier.vertices, this.#masse, this.#spur.folge(zustand, vergangenS));
-    this.#papier.setPosition(x, bodenY - y + FUSSRAND).setScale(blick, 1);
-    const naehe = Math.max(0.35, 1 - y / SPRUNGHOEHE);
+    this.#papier.setPosition(x, boden - y + FUSSRAND).setScale(blick, 1);
+    this.#wirfSchatten(x, boden - flaeche, y - flaeche);
+  }
+
+  #wirfSchatten(x: number, flaeche: number, abstand: number): void {
+    const naehe = Math.max(0.35, 1 - abstand / SPRUNGHOEHE);
     this.#schatten
-      .setPosition(x + 8, bodenY + 2)
-      .setAlpha(naehe)
+      .setPosition(x + 8, flaeche + 2)
+      .setAlpha(this.#blass || !Number.isFinite(abstand) ? 0 : naehe)
       .setDisplaySize(this.#masse.breite * 0.95 * naehe, 30 * naehe);
   }
 
   setzeSichtbar(sichtbar: boolean): void {
     this.#schatten.setVisible(sichtbar);
     this.#papier.setVisible(sichtbar);
+  }
+
+  /** Durchscheinend und ohne Schatten: So stehen schon gefundene Figuren im Level. */
+  verblasse(): void {
+    this.#blass = true;
+    this.#papier.setAlpha(0.35);
   }
 }

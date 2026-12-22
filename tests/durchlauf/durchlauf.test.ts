@@ -1,0 +1,94 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vite-plus/test';
+import type { Figurkennung } from '../../src/protokoll/figuren.ts';
+import { leseAufzeichnung, spuleAb } from '../../src/spiel/kern/aufzeichnung.ts';
+import { stelleAuf } from '../../src/spiel/kern/koerper.ts';
+import { beginneLevel } from '../../src/spiel/kern/level.ts';
+import type { Level } from '../../src/spiel/kern/level.ts';
+import { setzeEin } from '../../src/spiel/kern/spielfigur.ts';
+import { level1 } from './level1.ts';
+import { neuePartie, spiele, tausche } from './partie.ts';
+import type { Partie } from './partie.ts';
+import { sucheWeg } from './suche.ts';
+
+const level = level1();
+
+function spieleAb(name: string): { ende: Partie; stuerze: number; sekunden: number } {
+  const text = readFileSync(
+    new URL(`../../karten/durchlauf/${name}.json`, import.meta.url),
+    'utf8',
+  );
+  let [ende, stuerze, schritte] = [neuePartie(level), 0, 0];
+  for (const schritt of spuleAb(leseAufzeichnung(JSON.parse(text)))) {
+    if (typeof schritt === 'string') {
+      ende = tausche(level, ende, schritt);
+    } else {
+      ende = spiele(level, ende, schritt);
+      stuerze += ende.figur.wartet > 0 ? 1 : 0;
+      schritte += 1;
+    }
+  }
+  return { ende, stuerze, sekunden: schritte / 60 };
+}
+
+describe('Aufgezeichnete Durchgänge durch Level 1', () => {
+  it('erreicht das Ziel allein mit der Startfigur', () => {
+    const { ende, stuerze } = spieleAb('nur-startfigur');
+    expect(ende.zustand.geschafft).toBe(true);
+    expect(ende.figur.koerper.kennung).toBe('original1');
+    expect(stuerze).toBe(0);
+  });
+
+  it('findet in einem einzigen Durchgang alle acht Figuren und alle Buntstifte', () => {
+    const { ende } = spieleAb('alles-gefunden');
+    expect(ende.zustand.funde.size).toBe(8);
+    expect(ende.zustand.stifte.size).toBe(100);
+    expect(ende.zustand.geschafft).toBe(true);
+  });
+});
+
+interface Stelle {
+  readonly von: number;
+  readonly bis: number;
+  readonly start: number;
+  readonly decke: number;
+}
+
+/** Schneidet eine Stelle aus dem Level heraus, damit die Suche sie vollständig absuchen kann. */
+function ausschnitt({ von, bis, decke }: Stelle): Level {
+  const wand = { unten: -150, oben: decke };
+  return {
+    ...level,
+    ruecksetzpunkte: [],
+    welt: {
+      ...level.welt,
+      decke,
+      kaesten: [
+        ...level.welt.kaesten,
+        { ...wand, links: von - 50, rechts: von },
+        { ...wand, links: bis, rechts: bis + 50 },
+      ],
+    },
+  };
+}
+
+describe('Stellen, an denen nur eine Fähigkeit hilft', () => {
+  it.each<[Figurkennung, Figurkennung, Stelle]>([
+    ['pupsmann', 'hotdoghund', { von: 3950, bis: 4760, start: 4040, decke: 872 }],
+    ['muellmann', 'roboter', { von: 6700, bis: 7820, start: 6780, decke: 520 }],
+    ['superhund', 'schlafwandler', { von: 10_170, bis: 11_390, start: 10_250, decke: 872 }],
+  ])('%s kommt als Einziger zu: %s', (koenner, belohnung, stelle) => {
+    const ort = ausschnitt(stelle);
+    const versteck = level.verstecke.find(({ kennung }) => kennung === belohnung);
+    const ziel = {
+      x: versteck?.x ?? 0,
+      y: versteck?.y ?? 0,
+      erreicht: ({ zustand }: Partie) => zustand.funde.has(belohnung),
+    };
+    for (const kennung of ['original1', 'pupsmann', 'superhund', 'muellmann'] as const) {
+      const figur = setzeEin(stelleAuf(kennung, { x: stelle.start, y: 0 }));
+      const gefunden = sucheWeg(ort, { figur, zustand: beginneLevel() }, ziel);
+      expect(gefunden !== undefined, kennung).toBe(kennung === koenner);
+    }
+  });
+});

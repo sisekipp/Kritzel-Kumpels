@@ -1,0 +1,76 @@
+import type { Figurkennung } from '../../protokoll/figuren.ts';
+import { Eingabeantrieb } from './antrieb.ts';
+import type { Antrieb } from './antrieb.ts';
+import type { Eingabe } from './eingabe.ts';
+import { STARTFIGUR } from './figurendaten.ts';
+import { beginneLevel, begehbareWelt, wendeAn } from './level.ts';
+import type { Ereignis, Level, Levelzustand } from './level.ts';
+import { naechsteFigur } from './wechsel.ts';
+import type { Punkt, Welt } from './welt.ts';
+
+export type Wechselergebnis = 'gewechselt' | 'zu-eng' | 'keine-andere';
+
+interface Beginn {
+  readonly eingaben: { naechste(): Eingabe };
+  /** Schon früher gefundene Figuren. */
+  readonly funde: readonly Figurkennung[];
+  readonly start?: Punkt;
+}
+
+/** Ein Durchgang durch ein Level: ein gemeinsamer Zustand und beliebig viele Figuren darin. */
+export class Durchgang {
+  readonly level: Level;
+  readonly spieler: Eingabeantrieb;
+  readonly #antriebe: readonly Antrieb[];
+  #zustand: Levelzustand;
+  #welt: Welt;
+
+  constructor(
+    level: Level,
+    { eingaben, funde, start = level.start }: Beginn,
+    mitspieler: readonly Antrieb[] = [],
+  ) {
+    this.level = level;
+    this.spieler = new Eingabeantrieb(eingaben, STARTFIGUR, start);
+    this.#antriebe = [this.spieler, ...mitspieler];
+    this.#zustand = beginneLevel(funde);
+    this.#welt = begehbareWelt(level, this.#zustand);
+  }
+
+  get zustand(): Levelzustand {
+    return this.#zustand;
+  }
+
+  get welt(): Welt {
+    return this.#welt;
+  }
+
+  /** Bewegt alle Figuren einen Schritt weiter und meldet nur, was wirklich neu ist. */
+  schreite(): Ereignis[] {
+    const lage = { level: this.level, zustand: this.#zustand, welt: this.#welt };
+    return this.#antriebe
+      .flatMap((antrieb) => antrieb.schreite(lage))
+      .filter((ereignis) => this.melde(ereignis));
+  }
+
+  /** Übernimmt ein Ereignis, auch von außerhalb. `false` heißt: war schon bekannt. */
+  melde(ereignis: Ereignis): boolean {
+    const vorher = this.#zustand;
+    this.#zustand = wendeAn(vorher, ereignis);
+    if (ereignis.art === 'geraeumt') {
+      this.#welt = begehbareWelt(this.level, this.#zustand);
+    }
+    return this.#zustand !== vorher;
+  }
+
+  wechsle(zu = this.naechste): Wechselergebnis {
+    if (zu === this.spieler.auftritt.kennung) {
+      return 'keine-andere';
+    }
+    return this.spieler.wechsle(zu, this.#welt) ? 'gewechselt' : 'zu-eng';
+  }
+
+  get naechste(): Figurkennung {
+    return naechsteFigur(this.spieler.auftritt.kennung, this.#zustand.funde);
+  }
+}

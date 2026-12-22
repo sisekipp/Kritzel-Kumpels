@@ -2,7 +2,11 @@ import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
   test: {
-    projects: ['./vitest.kern.config.ts', './vitest.worker.config.ts'],
+    projects: [
+      './vitest.kern.config.ts',
+      './vitest.durchlauf.config.ts',
+      './vitest.worker.config.ts',
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/protokoll/**/*.ts', 'src/spiel/kern/**/*.ts'],

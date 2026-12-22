@@ -1,5 +1,4 @@
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
-import type { Eingabe } from './eingabe.ts';
 import { SCHRITT_MS } from './zeitschritt.ts';
 
 const SCHRITT_S = SCHRITT_MS / 1000;
@@ -38,15 +37,4 @@ function springe({ y, steigen }: Laeufer, springt: boolean): Pick<Laeufer, 'y' |
 /** Ein fester Zeitschritt. Die Testfigur pendelt selbst über die Strecke, damit Messläufe vergleichbar sind. */
 export function schreite(laeufer: Laeufer, strecke: Strecke, springt: boolean): Laeufer {
   return { ...laufe(laeufer, strecke), ...springe(laeufer, springt) };
-}
-
-/** Ein fester Zeitschritt der gespielten Figur. Ohne Laufrichtung bleibt sie stehen. */
-export function steuere(laeufer: Laeufer, strecke: Strecke, eingabe: Eingabe): Laeufer {
-  const { laufen, springt } = eingabe;
-  const ziel = laeufer.x + laufen * LAUFTEMPO * SCHRITT_S;
-  return {
-    x: Math.min(strecke.bis, Math.max(strecke.von, ziel)),
-    blick: laufen === 0 ? laeufer.blick : laufen,
-    ...springe(laeufer, springt),
-  };
 }
