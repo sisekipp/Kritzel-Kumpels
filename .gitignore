@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.cloudflare/
+.dev.vars*
+.env*
+*.log
+.DS_Store
+
+# Testergebnisse
+coverage/
+reports/
+.stryker-tmp/
+playwright-report/
+test-results/
+
+# Originalzeichnungen bleiben lokal, siehe openspec design.md, Entscheidung 8
+vorlagen/

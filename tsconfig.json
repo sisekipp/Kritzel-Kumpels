@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.basis.json",
+  "compilerOptions": { "lib": ["es2024", "dom", "dom.iterable"], "types": ["node"] },
+  "include": ["*.ts", "werkzeug", "tests"],
+  "exclude": ["tests/worker", "cloudflare.config.ts"]
+}

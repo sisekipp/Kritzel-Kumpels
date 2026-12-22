@@ -32,13 +32,15 @@ Das Repository enthält bisher nur OpenSpec. Motivation und Umfang stehen in pro
 
 ## Decisions
 
-### 1. Phaser 4 mit TypeScript und Vite
+### 1. Phaser 4 mit TypeScript, Vite+ und pnpm
 Phaser bringt Kamera, Eingabe, Ton, Animation, Partikel und einfache Physik mit und rendert gebündelt über WebGL.
 - **PixiJS:** schlanker Renderer, aber Physik, Kamera, Ton und Szenen müssten selbst gebaut werden.
 - **Phaser 3:** länger erprobt, aber die ältere Linie. Es ist der Rückfallweg.
 - **Three.js:** unnötige Komplexität für eine 2D-Papierwelt.
 
 Phaser 4 ist noch jung, und eine offizielle Aussage zu iPadOS 16 wurde nicht gefunden. Darum steht am Anfang ein Technik-Prototyp auf dem echten iPad. Besteht er nicht, wird vor allen weiteren Arbeiten auf Phaser 3 gewechselt. Das Build-Ziel ist `safari16`.
+
+Paketverwaltung ist pnpm. Vite+ bündelt Entwicklungsserver, Build, Vitest, Linter (Oxlint), Formatierer (Oxfmt) und Typprüfung in einem Werkzeug und ist auch die Grundlage von Cloudflares eigenem Startprojekt. ESLint und Prettier entfallen dadurch.
 
 ### 2. Schöne Grafik durch Vorberechnung
 Papierstruktur, Schatten, Kanten und Buntstiftschraffur werden beim Build in Texturen eingerechnet. Zur Laufzeit werden nur texturierte Rechtecke verschoben, gedreht und skaliert. Weiche Schatten sind eigene halbtransparente Bilder.
@@ -114,6 +116,35 @@ Gemeinsames Spielen auf zwei Geräten ist ein Kernwunsch, wird aber getrennt gel
 Der Prototyp enthält eine einfache Weiterleitung über ein Durable Object, damit das größte Risiko vor dem Ausbau geprüft ist: eine zweite Figur über das Netz bei 60 fps auf dem Referenzgerät. Sie wird nach der Messung entfernt.
 
 Verworfen: Das Zusammenspiel erst nach Level 1 zu bedenken (teurer Umbau) oder beides in einer Änderung zu liefern (erstes spielbares Ergebnis deutlich später).
+
+### 10. Kleine Dateien und klare Schichten
+
+```
+src/protokoll/     Nachrichten und Prüfungen, von Spiel und Worker genutzt
+src/worker/        HTTP-Schnittstelle und Durable Objects
+src/spiel/kern/    reine Spielregeln, ohne Phaser, Browser oder Netz
+src/spiel/netz/    Verbindung
+src/spiel/ansicht/ Phaser-Szenen, Bilder, Bildschirmelemente
+```
+
+- Abhängigkeiten zeigen nur nach unten: `ansicht` und `netz` nutzen `kern` und `protokoll`, nie umgekehrt. `kern` importiert weder Phaser noch Browser-Schnittstellen. Zyklen sind verboten.
+- Eine Datei hat eine Aufgabe und höchstens 200 Zeilen, eine Funktion höchstens 40 Zeilen und eine zyklomatische Komplexität von höchstens 8.
+- Der Linter erzwingt diese Regeln; ein Verstoß lässt die CI fehlschlagen.
+
+Je mehr Regeln im reinen Kern liegen, desto mehr lässt sich in Millisekunden und ohne Browser prüfen.
+
+### 11. Teststrategie
+
+| Art | Werkzeug | Prüft |
+|---|---|---|
+| Unit-Tests | Vitest | einzelne Regeln mit konkreten Beispielen |
+| Property-Tests | fast-check | Regeln, die für alle Eingaben gelten, z. B. gleiche Bewegung bei jeder Bildrate |
+| Worker-Tests | Vitest in der Workers-Laufzeit | HTTP-Schnittstelle, WebSockets und Durable Objects |
+| End-to-End-Tests | Playwright | das gebaute Spiel im Browser, auch mit zwei Browsern zugleich |
+| Mutationstests | Stryker | ob die Tests für `kern` und `protokoll` Fehler tatsächlich bemerken |
+| Ungenutzter Code | Knip | tote Dateien, Exporte und Abhängigkeiten |
+
+Mindestwerte für `kern` und `protokoll`: 95 % Zeilen- und Zweigabdeckung, Mutationswert 85 %. Für Phaser-Ansichten gelten keine Prozentwerte; sie werden über End-to-End-Tests geprüft, weil Unit-Tests dort vor allem Attrappen testen würden.
 
 ## Risks / Trade-offs
 

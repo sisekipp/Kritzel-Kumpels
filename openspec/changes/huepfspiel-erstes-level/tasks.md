@@ -2,16 +2,17 @@
 
 ## 1. Grundlage
 
-- [ ] 1.1 Projekt mit TypeScript, Vite, `cf` CLI und Worker anlegen; geprüft, wenn `npm ci && npm run build` fehlerfrei läuft und `npm run dev` eine Seite ausliefert
-- [ ] 1.2 Vitest, Playwright, Typprüfung und Linting einrichten und in GitHub Actions ausführen; geprüft durch einen grünen Lauf mit je einem Beispieltest
-- [ ] 1.3 `vorlagen/` in `.gitignore` aufnehmen und Platzhalterfiguren anlegen; geprüft mit `git check-ignore vorlagen/test.pdf`
-- [ ] 1.4 README mit Start, Test und Build schreiben; geprüft, indem jeder Befehl daraus ausgeführt wird
+- [x] 1.1 Projekt mit pnpm, TypeScript, Vite+, `cf` CLI und Worker anlegen; geprüft, wenn `pnpm install --frozen-lockfile && pnpm build` fehlerfrei läuft und `pnpm dev` eine Seite ausliefert
+- [x] 1.2 Typprüfung, Linting und Formatierung mit den Schicht- und Größenregeln aus design.md einrichten; geprüft, indem je ein absichtlicher Verstoß gegen Schichten, Dateigröße und Zyklen gemeldet wird
+- [ ] 1.3 Unit-, Property-, Worker-, End-to-End- und Mutationstests samt Mindestwerten einrichten und in GitHub Actions ausführen; geprüft durch einen grünen Lauf mit mindestens einem Test jeder Art
+- [x] 1.4 `vorlagen/` in `.gitignore` aufnehmen und Platzhalterfiguren anlegen; geprüft mit `git check-ignore vorlagen/test.pdf`
+- [x] 1.5 README mit Start, Test und Build schreiben; geprüft, indem jeder Befehl daraus ausgeführt wird
 
 ## 2. Technik-Prototyp auf dem iPad
 
-- [ ] 2.1 Testszene mit fünf Tiefenebenen, 40 Papierfiguren und 150 Partikeln in Phaser 4 bauen; geprüft durch Playwright ohne Konsolenfehler
-- [ ] 2.2 Messanzeige `?messung=1` mit Zusammenfassung einbauen; geprüft durch Unit-Tests der Statistik mit bekannten Bildabständen
-- [ ] 2.3 Zweite Figur über WebSocket und eine einfache Weiterleitung in einem Durable Object bewegen; geprüft durch einen Playwright-Test mit zwei Browsern, in dem jede Seite die Figur der anderen sieht
+- [x] 2.1 Testszene mit fünf Tiefenebenen, 40 Papierfiguren und 150 Partikeln in Phaser 4 bauen; geprüft durch Playwright ohne Konsolenfehler
+- [x] 2.2 Messanzeige `?messung=1` mit Zusammenfassung einbauen; geprüft durch Unit-Tests der Statistik mit bekannten Bildabständen
+- [x] 2.3 Zweite Figur über WebSocket und eine einfache Weiterleitung in einem Durable Object bewegen; geprüft durch einen Playwright-Test mit zwei Browsern, in dem jede Seite die Figur der anderen sieht
 - [ ] 2.4 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
 - [ ] 2.5 Messlauf auf dem echten iPad Pro 1 allein durchführen; geprüft, wenn die Grenzwerte aus `darstellung` eingehalten und Bildschirmfrequenz, iPadOS-Version und Ergebnis in `docs/messungen.md` notiert sind. Andernfalls Wechsel auf Phaser 3 und Wiederholung
 - [ ] 2.6 Messlauf mit einem zweiten Gerät im heimischen WLAN durchführen; geprüft, wenn dieselben Grenzwerte gelten und die gemessene Verzögerung in `docs/messungen.md` steht. Danach die einfache Weiterleitung entfernen

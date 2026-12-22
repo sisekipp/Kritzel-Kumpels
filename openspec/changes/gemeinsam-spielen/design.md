@@ -2,7 +2,7 @@
 
 ## Context
 
-Voraussetzung ist `huepfspiel-erstes-level`. Dessen Design (Entscheidung 9) trennt bereits Figur und Antrieb, führt den Levelzustand als wiederholbare Ereignisse und hat zwei Figuren über das Netz im Prototyp auf dem iPad gemessen. Vorhanden sind außerdem Worker, Tests in der Workers-Laufzeit und das Durable Object für Spielstände.
+Voraussetzung ist `huepfspiel-erstes-level`. Dessen Design (Entscheidung 9) trennt bereits Figur und Antrieb, führt den Levelzustand als wiederholbare Ereignisse und hat zwei Figuren über das Netz im Prototyp auf dem iPad gemessen. Vorhanden sind außerdem Worker, Tests in der Workers-Laufzeit und das Durable Object für Spielstände. Schichten, Dateigrößen und Teststrategie (dort Entscheidungen 10 und 11) gelten hier unverändert.
 
 Zielgruppe sind Kinder, die womöglich noch nicht lesen, und ihnen bekannte Mitspieler.
 
