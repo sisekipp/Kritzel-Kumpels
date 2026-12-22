@@ -1,0 +1,73 @@
+# Tasks
+
+## 1. Grundlage
+
+- [ ] 1.1 Projekt mit TypeScript, Vite, `cf` CLI und Worker anlegen; geprüft, wenn `npm ci && npm run build` fehlerfrei läuft und `npm run dev` eine Seite ausliefert
+- [ ] 1.2 Vitest, Playwright, Typprüfung und Linting einrichten und in GitHub Actions ausführen; geprüft durch einen grünen Lauf mit je einem Beispieltest
+- [ ] 1.3 `vorlagen/` in `.gitignore` aufnehmen und Platzhalterfiguren anlegen; geprüft mit `git check-ignore vorlagen/test.pdf`
+- [ ] 1.4 README mit Start, Test und Build schreiben; geprüft, indem jeder Befehl daraus ausgeführt wird
+
+## 2. Technik-Prototyp auf dem iPad
+
+- [ ] 2.1 Testszene mit fünf Tiefenebenen, 40 Papierfiguren und 150 Partikeln in Phaser 4 bauen; geprüft durch Playwright ohne Konsolenfehler
+- [ ] 2.2 Messanzeige `?messung=1` mit Zusammenfassung einbauen; geprüft durch Unit-Tests der Statistik mit bekannten Bildabständen
+- [ ] 2.3 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
+- [ ] 2.4 Messlauf auf dem echten iPad Pro 1 durchführen; geprüft, wenn die Grenzwerte aus `darstellung` eingehalten und Bildschirmfrequenz, iPadOS-Version und Ergebnis in `docs/messungen.md` notiert sind. Andernfalls Wechsel auf Phaser 3 und Wiederholung
+
+## 3. Figuren
+
+- [ ] 3.1 Eingebettete Figuren aus den drei PDF-Bögen entnehmen und freistellen; geprüft anhand eines Kontaktbogens mit 36 Figuren ohne Schneidelinien und Beschriftung
+- [ ] 3.2 Vier Originalfotos freistellen und Weißpunkt angleichen; geprüft durch Sichtvergleich mit den Fotos
+- [ ] 3.3 Papierkante, Schatten und Atlanten erzeugen; geprüft durch einen Test auf höchstens 2048 × 2048 je Atlas
+- [ ] 3.4 Figurendaten für 40 Figuren anlegen; geprüft durch einen Test auf Anzahl, eindeutige Kennungen und vorhandene Bilder
+- [ ] 3.5 Zustimmung zur Veröffentlichung der Zeichnungen einholen und erst danach die aufbereiteten Figuren einchecken; geprüft durch dokumentierte Entscheidung in `docs/herkunft.md`
+
+## 4. Spielfigur und Steuerung
+
+- [ ] 4.1 Laufen und Springen mit festem Zeitschritt und verzeihenden Sprüngen umsetzen; geprüft durch Unit-Tests für die 100-ms-Fenster und gleiche Sprunghöhe bei 60 und 120 Hz
+- [ ] 4.2 Papierpuppen-Bewegungen für Stehen, Laufen, Springen, Landen und Fähigkeit umsetzen; geprüft anhand von Screenshots je Zustand
+- [ ] 4.3 Touch-Tasten und Tastatur umsetzen; geprüft durch Playwright-Tests mit zwei gleichzeitigen Berührungen und jeder Taste
+- [ ] 4.4 Pause, Hintergrundwechsel und Hochformat-Hinweis umsetzen; geprüft durch Playwright-Tests für alle drei Fälle
+
+## 5. Fähigkeiten und Wechsel
+
+- [ ] 5.1 Superhund-Flug umsetzen; geprüft durch Tests für Verbrauch, Gleiten und Auffüllen
+- [ ] 5.2 Doppelsprung des Pups-Manns mit Wolke und Geräusch umsetzen; geprüft durch einen Test, dass kein dritter Sprung möglich ist
+- [ ] 5.3 Aufräumen des Müllmanns umsetzen; geprüft durch einen Test, dass andere Figuren nichts bewirken
+- [ ] 5.4 Figurenwechsel mit Platzprüfung umsetzen; geprüft durch Tests für freien und zu engen Platz
+
+## 6. Welt und Level 1
+
+- [ ] 6.1 Bastelwelt-Grafiken (Pappe, Watte, Buntstiftbäume, Hintergründe) erstellen und Herkunft dokumentieren; geprüft durch Eintrag jeder Datei in `docs/herkunft.md`
+- [ ] 6.2 Laden von Tiled-Karten samt Kartenprüfung umsetzen; geprüft durch Tests mit gültiger und fehlerhafter Karte
+- [ ] 6.3 Level 1 mit 100 Buntstiften, acht Figuren und mindestens drei Rücksetzpunkten bauen; geprüft durch die Kartenprüfung
+- [ ] 6.4 Buntstifte, Figurenfund, Gefahren und Rücksetzen umsetzen; geprüft durch Playwright-Tests, dass Funde nach einem Sturz erhalten bleiben
+- [ ] 6.5 Erreichbarkeit prüfen: ein aufgezeichneter Durchlauf nur mit der Startfigur und einer mit allen Funden; geprüft, wenn beide in der CI das Ziel erreichen
+- [ ] 6.6 Windstoß-Szene und Levelabschluss mit Kärtchen umsetzen; geprüft durch Playwright-Tests für Ablauf und Überspringen
+- [ ] 6.7 Sammelalbum mit 40 Plätzen umsetzen; geprüft durch einen Test mit drei gefundenen Figuren
+- [ ] 6.8 Musik, Geräusche und getrennte Schalter ergänzen; geprüft durch einen Test, dass die Auswahl nach Neuladen bleibt
+
+## 7. Leistung
+
+- [ ] 7.1 Automatische Qualitätsstufen umsetzen; geprüft durch Unit-Tests mit simulierten Bildabständen
+- [ ] 7.2 Budgets für Downloadgröße und Zeichenaufrufe in der CI prüfen; geprüft, indem eine absichtliche Überschreitung den Lauf fehlschlagen lässt
+- [ ] 7.3 Zweiter Messlauf auf dem iPad mit fertigem Level 1; geprüft durch eingehaltene Grenzwerte in `docs/messungen.md`
+
+## 8. Spielstand
+
+- [ ] 8.1 Lokales Speichern mit Formatversion umsetzen; geprüft durch Tests für Neuladen und beschädigte Daten
+- [ ] 8.2 Durable Object mit Laden, Zusammenführen, Löschmarke und Ablauf nach 12 Monaten umsetzen; geprüft durch Tests in der Workers-Laufzeit einschließlich Alarm und getrennter Codes
+- [ ] 8.3 Worker-Schnittstelle mit Prüfung, 8-KB-Grenze und Drosselung umsetzen; geprüft durch HTTP-Tests für 200, 400, 404, 410, 413 und 429
+- [ ] 8.4 Abgleich im Spiel mit Wiederholung bei fehlender Verbindung umsetzen; geprüft durch Playwright-Test mit zwei Browsern, die offline verschiedene Figuren finden
+- [ ] 8.5 Elternbereich mit Spielcode, Eingabe und Löschen umsetzen; geprüft durch Tests für kurzes Tippen, unbekannten Code und Löschen ohne Verbindung
+- [ ] 8.6 Kurze Datenschutzbeschreibung im Elternbereich ergänzen; geprüft durch Abgleich mit den tatsächlich gespeicherten Feldern
+
+## 9. Abnahme und Veröffentlichung
+
+- [ ] 9.1 Alle Szenarien der fünf Spezifikationen auf der Vorschauversion durchgehen; geprüft durch eine ausgefüllte Liste in `docs/abnahme.md`
+- [ ] 9.2 Abnahme auf dem iPad Pro 1 mit Messlauf, 20 Minuten Dauerspiel und Ladezeit; geprüft durch Werte in `docs/messungen.md`
+- [ ] 9.3 Produktiv veröffentlichen; geprüft durch einen vollständigen Durchlauf auf der endgültigen Adresse
+
+## Workflow follow-up
+
+- Nach bestandener Abnahme die Änderung archivieren.
