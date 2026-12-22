@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "requirement.allein_spielbar": {
+      "verifier_symbols": {
+        "tests::e2e::zu-zweit.spec::spielt_allein_weiter_wenn_der_raum_voll_ist": {
+          "file": "tests/e2e/zu-zweit.spec.ts",
+          "body_hash": "cfb79ba2a7a1f3b614049668162a105d7fed8d24172b178c7ee4b5d85ea1afba"
+        }
+      }
+    },
+    "requirement.bastel_look": {
+      "verifier_symbols": {
+        "tests::e2e::prototyp.spec::zeichnet_eine_bunte_bewegte_welt_ohne_fehler": {
+          "file": "tests/e2e/prototyp.spec.ts",
+          "body_hash": "07032213d994b3c7afc846a351a8ed5dbcf1d1ee232e3b9bf858339b8b2ce740"
+        }
+      }
+    },
+    "requirement.zu_zweit_sichtbar": {
+      "verifier_symbols": {
+        "tests::e2e::zu-zweit.spec::zwei_browser_sehen_einander_und_bemerken_den_abschied": {
+          "file": "tests/e2e/zu-zweit.spec.ts",
+          "body_hash": "4298558aac14fc7528a6e2c9c3f8d50ce92afd7ac4beaa28895a976c5054cce6"
+        }
+      }
+    },
+    "constraint.grafikbudget": {
+      "verifier_symbols": {
+        "tests::e2e::prototyp.spec::zeigt_nach_der_messung_ein_ergebnis_und_h_lt_das_budget_an_zeichenaufrufen_ein": {
+          "file": "tests/e2e/prototyp.spec.ts",
+          "body_hash": "1e77408c8af4bc4d4117308f79608a166239e152d2c9636b22fb7b4aa3d2c968"
+        }
+      }
+    },
+    "invariant.aufloesung_begrenzt": {
+      "verifier_symbols": {
+        "tests::kern::leinwand.test::berechneleinwand::beh_lt_bei_jedem_fenster_das_format_und_die_obergrenze": {
+          "file": "tests/kern/leinwand.test.ts",
+          "body_hash": "47983e3e10c222cc4f746c3a5d4ba2da422746a63b1fe70e850c599429be6a3b"
+        },
+        "tests::kern::leinwand.test::berechneleinwand::zeichnet_nie_feiner_als_der_bildschirm": {
+          "file": "tests/kern/leinwand.test.ts",
+          "body_hash": "e7580b1c0c31a05b8cff6899b52f69b3e16fb3d89c500f66dd032aa863b49b40"
+        }
+      }
+    },
+    "invariant.eingaben_geprueft": {
+      "verifier_symbols": {
+        "tests::protokoll::nachrichten.test::lesenachricht::bernimmt_keine_zus_tzlichen_felder": {
+          "file": "tests/protokoll/nachrichten.test.ts",
+          "body_hash": "2eebf8e23d73489c57d43c5e67e72918be6d107476b70c2a0e1f3721d024dc46"
+        },
+        "tests::protokoll::nachrichten.test::lesenachricht::wirft_bei_beliebigem_text_nie_einen_fehler": {
+          "file": "tests/protokoll/nachrichten.test.ts",
+          "body_hash": "1ead0f77283cda03e4ac92c9076c33fa9de3dbd4453e047ee5166dc15d0c6666"
+        },
+        "tests::worker::weiterleitung.test::weiterleitung::trennt_ger_te_die_ung_ltiges_senden": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "69d16ac01a9ddb4b98a2d3cbbad447a0ac34885f25f5612d9fa7f800e4d3f917"
+        }
+      }
+    },
+    "invariant.gleiches_tempo": {
+      "verifier_symbols": {
+        "tests::kern::zeitschritt.test::zeitschritt::kappt_lange_h_nger_und_verwirft_den_rest": {
+          "file": "tests/kern/zeitschritt.test.ts",
+          "body_hash": "7fe87eaf0931049ad1220770e0afbf30da2ba8b343fe76b534197ea88aba8df9"
+        },
+        "tests::kern::zeitschritt.test::zeitschritt::verliert_bei_schwankenden_bildabst_nden_keine_zeit": {
+          "file": "tests/kern/zeitschritt.test.ts",
+          "body_hash": "b97c0e6b44ab6907aec518b765c7199540d3486cddd3e970ff009d4d03eeac0f"
+        }
+      }
+    },
+    "invariant.hoechstens_zwei": {
+      "verifier_symbols": {
+        "tests::worker::weiterleitung.test::weiterleitung::meldet_dem_anderen_ger_t_den_abschied_und_gibt_den_platz_frei": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "660413a8193e8aa7fc63827ed8c40d815239d458333944c5d0f5e4cb9e6d9aa9"
+        },
+        "tests::worker::weiterleitung.test::weiterleitung::nimmt_h_chstens_zwei_ger_te_auf": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "fc89432e18a14b14797dacad0972030efc1ac64b8132ac7562ca4fad8b727873"
+        }
+      }
+    },
+    "measure.anteil_langer_bilder": {
+      "verifier_symbols": {
+        "tests::kern::bericht.test::kennzahlen::z_hlt_nur_werte_echt_ber_der_grenze": {
+          "file": "tests/kern/bericht.test.ts",
+          "body_hash": "00082742a444f896328d10629445eac045348d7e2520d1ea06e93c2c8bec6b42"
+        }
+      }
+    },
+    "measure.bildrate": {
+      "verifier_symbols": {
+        "tests::kern::bericht.test::erstellebericht::besteht_bei_gleichm_igen_60_bildern": {
+          "file": "tests/kern/bericht.test.ts",
+          "body_hash": "e211fa3c6eb3d616b97f5df21391dff2225a5b165040a66da5102eb5852c607f"
+        }
+      }
+    },
+    "measure.zeichenaufrufe": {
+      "verifier_symbols": {
+        "tests::e2e::prototyp.spec::zeigt_nach_der_messung_ein_ergebnis_und_h_lt_das_budget_an_zeichenaufrufen_ein": {
+          "file": "tests/e2e/prototyp.spec.ts",
+          "body_hash": "1e77408c8af4bc4d4117308f79608a166239e152d2c9636b22fb7b4aa3d2c968"
+        }
+      }
+    },
+    "interface.raumnachrichten": {
+      "signatures": {
+        "src::protokoll::nachrichten::Nachricht": {
+          "file": "src/protokoll/nachrichten.ts",
+          "signature_hash": "ef0154b3df3812b62fb70fd212477a90c6a46eba320d11c8e1ab45899f58c963"
+        },
+        "src::protokoll::raum::istRaumname": {
+          "file": "src/protokoll/raum.ts",
+          "signature_hash": "fee761943ae999c8443195f547bcac8307fd0d41c87e925fd84a94b71235709f"
+        },
+        "src::protokoll::raum::raumpfad": {
+          "file": "src/protokoll/raum.ts",
+          "signature_hash": "8d2472bdd19d168bf0b6b8bbb167baa67638fc15967a21e1bdbfd8e707fc3854"
+        }
+      }
+    },
+    "state.kern::empfangene_zustaende": {
+      "signatures": {
+        "src::spiel::kern::zustandspuffer::Zustandspuffer": {
+          "file": "src/spiel/kern/zustandspuffer.ts",
+          "signature_hash": "10dcbb7786ad06142030be5a66724cd62e749e107d9fad19b107960a5bfa3555"
+        }
+      }
+    },
+    "state.worker::verbindungen": {
+      "signatures": {
+        "src::worker::weiterleitung::Weiterleitung": {
+          "file": "src/worker/weiterleitung.ts",
+          "signature_hash": "3478239dae50a2cad320774164071a0fdb00df70cc634b9ad28886dda122ab99"
+        }
+      }
+    },
+    "operation.kern::berechne_leinwand": {
+      "signatures": {
+        "src::spiel::kern::leinwand::berechneLeinwand": {
+          "file": "src/spiel/kern/leinwand.ts",
+          "signature_hash": "e42fb5768c2bbd39c38f8735590cefb1b510dc273b3d5d9a1e9ecb209cbbc856"
+        }
+      },
+      "verifier_symbols": {
+        "tests::kern::leinwand.test::berechneleinwand::bleibt_auch_bei_winzigen_fenstern_zeichenbar": {
+          "file": "tests/kern/leinwand.test.ts",
+          "body_hash": "dde9b4aed1c6062848fcda30c4bcbff6dde7d2ce7b2c6bf8229592426c302996"
+        }
+      }
+    },
+    "operation.kern::erstelle_bericht": {
+      "signatures": {
+        "src::spiel::kern::bericht::erstelleBericht": {
+          "file": "src/spiel/kern/bericht.ts",
+          "signature_hash": "5cccb6dc7ceea23da5ad0df9e0bd881565af738e5116db9b2ee4233540983a81"
+        }
+      },
+      "verifier_symbols": {
+        "tests::kern::bericht.test::erstellebericht::f_llt_durch_wenn_die_mittlere_bildrate_zu_niedrig_ist": {
+          "file": "tests/kern/bericht.test.ts",
+          "body_hash": "b6c8c8d4461aaa112df5f4e2d9f20feda0cb5c561d4ba0dbcb25bcf894641303"
+        },
+        "tests::kern::bericht.test::erstellebericht::f_llt_durch_wenn_mehr_als_1_der_bilder_zu_lange_dauern": {
+          "file": "tests/kern/bericht.test.ts",
+          "body_hash": "1ff2381df5396c96f426a39712e2fdaf2f29daf119391bdcaa8197ff8814b093"
+        },
+        "tests::kern::bericht.test::erstellebericht::f_llt_ohne_messwerte_durch": {
+          "file": "tests/kern/bericht.test.ts",
+          "body_hash": "6d601b79cca846c1275e9ddba41ad74359ac36771fde07c7299f0a63c29a190f"
+        }
+      }
+    },
+    "operation.kern::lies_einstellungen": {
+      "signatures": {
+        "src::spiel::kern::einstellungen::leseEinstellungen": {
+          "file": "src/spiel/kern/einstellungen.ts",
+          "signature_hash": "e3782e92c303267f5721f7e5d3bd5b5532585a9045b2395faebf2cf04a129640"
+        }
+      },
+      "verifier_symbols": {
+        "tests::kern::einstellungen.test::leseeinstellungen::bernimmt_g_ltige_angaben": {
+          "file": "tests/kern/einstellungen.test.ts",
+          "body_hash": "48649b5e8a6f83a21d096eac220f3dd9ac692642f243acd37417d5f0fcdc2d9c"
+        },
+        "tests::kern::einstellungen.test::leseeinstellungen::kommt_mit_jedem_adresszusatz_zurecht": {
+          "file": "tests/kern/einstellungen.test.ts",
+          "body_hash": "9bea742f58c4f8ae0bd7146cc3b483493ac932eb380f72cc23f55f1137f8abb3"
+        }
+      }
+    },
+    "operation.kern::mische_zustand": {
+      "signatures": {
+        "src::spiel::kern::zustandspuffer::Zustandspuffer::lies": {
+          "file": "src/spiel/kern/zustandspuffer.ts",
+          "signature_hash": "e2a115880c05f39e5d27118388d78936c6ce2a6886a76fda87d05ceade3478fa"
+        }
+      },
+      "verifier_symbols": {
+        "tests::kern::zustandspuffer.test::zustandspuffer::bleibt_beim_letzten_zustand_stehen_wenn_nichts_mehr_kommt": {
+          "file": "tests/kern/zustandspuffer.test.ts",
+          "body_hash": "60a651e7b03086e4b02b23fce8f2805eb6fb64b172658c451c1892c0a65d4973"
+        },
+        "tests::kern::zustandspuffer.test::zustandspuffer::springt_nie_ber_die_empfangenen_orte_hinaus": {
+          "file": "tests/kern/zustandspuffer.test.ts",
+          "body_hash": "1a0b8c580aa36db64e2d287eb64cefa1b3f08bcaad51961d0d64dc15cfe5c35b"
+        },
+        "tests::kern::zustandspuffer.test::zustandspuffer::zeigt_den_stand_von_vor_150_ms_gemischt_aus_den_nachbarn": {
+          "file": "tests/kern/zustandspuffer.test.ts",
+          "body_hash": "5cf94cac5a4bb5f47b05837747a3b72d03e6b206ba1015ee516a6a9e99d4f842"
+        }
+      }
+    },
+    "operation.kern::zaehle_schritte": {
+      "signatures": {
+        "src::spiel::kern::zeitschritt::Zeitschritt::vergangen": {
+          "file": "src/spiel/kern/zeitschritt.ts",
+          "signature_hash": "a0a1b629ecd9ee1c91b803ac733b551bbc0bff860fb2f7326c0125a940ced497"
+        }
+      },
+      "verifier_symbols": {
+        "tests::kern::zeitschritt.test::zeitschritt::holt_f_nf_f_llige_schritte_noch_vollst_ndig_nach": {
+          "file": "tests/kern/zeitschritt.test.ts",
+          "body_hash": "eee7d908aff4192b2a1f925618847117392f47c4ed78b0a33fa4fc499273d1d4"
+        }
+      }
+    },
+    "operation.netz::lies_mitspieler": {
+      "signatures": {
+        "src::spiel::netz::verbindung::Verbindung::mitspieler": {
+          "file": "src/spiel/netz/verbindung.ts",
+          "signature_hash": "298f8d9636dcc3c58cf40941fdba56ef48da91f1b5bf265972bee9d17c803627"
+        }
+      }
+    },
+    "operation.netz::sende_zustand": {
+      "signatures": {
+        "src::spiel::netz::verbindung::Verbindung::sende": {
+          "file": "src/spiel/netz/verbindung.ts",
+          "signature_hash": "6540a618417ba1f36afc312195e3274ec1a855601670c304db9a4730f48e3e59"
+        }
+      }
+    },
+    "operation.protokoll::lies_nachricht": {
+      "signatures": {
+        "src::protokoll::nachrichten::leseNachricht": {
+          "file": "src/protokoll/nachrichten.ts",
+          "signature_hash": "58e1f454b1c7444f65e97f82971067003a4f03ed93790193d17c4394dd033924"
+        }
+      },
+      "verifier_symbols": {
+        "tests::protokoll::nachrichten.test::lesenachricht::liest_jede_geschriebene_nachricht_unver_ndert_zur_ck": {
+          "file": "tests/protokoll/nachrichten.test.ts",
+          "body_hash": "cfe5cad5273267694a68dac2a329a5dbbc8f633337841beb0b1408a8f413c323"
+        },
+        "tests::protokoll::nachrichten.test::lesenachricht::nimmt_genau_die_h_chstl_nge_an_und_ein_zeichen_mehr_nicht": {
+          "file": "tests/protokoll/nachrichten.test.ts",
+          "body_hash": "678be1cc5218f21f41dcb6e9eb0310d0c94f49af4477203597bc3a0e4a19bd68"
+        }
+      }
+    },
+    "operation.worker::betrete_raum": {
+      "signatures": {
+        "src::worker::weiterleitung::Weiterleitung::fetch": {
+          "file": "src/worker/weiterleitung.ts",
+          "signature_hash": "94b1113af96cc74e985416a617cd081d31d7cda8ea482dc4d155e7e45b7d256c"
+        }
+      },
+      "verifier_symbols": {
+        "tests::protokoll::raum.test::raumnamen::findet_jeden_g_ltigen_namen_im_eigenen_pfad_wieder": {
+          "file": "tests/protokoll/raum.test.ts",
+          "body_hash": "b88c00362de2cc12f0ceeca2b88668b07ffb2573ace2d69bb227858a5cf5f069"
+        },
+        "tests::worker::weiterleitung.test::http_schnittstelle::antwortet_auf_unbekannte_pfade_mit_404": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "9d259067804d1b09b01146a14064f8a2c47c88695f9f15f2cf0c9884a3fe83e6"
+        },
+        "tests::worker::weiterleitung.test::http_schnittstelle::verlangt_eine_websocket_verbindung": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "969ee0aeaa4a4887e98811337a3ac5549af387ade78c9905432e184288011646"
+        }
+      }
+    },
+    "operation.worker::leite_weiter": {
+      "signatures": {
+        "src::worker::weiterleitung::Weiterleitung::webSocketMessage": {
+          "file": "src/worker/weiterleitung.ts",
+          "signature_hash": "0e648e589eee6d7d867c29fa9d3427b1c9ec7345c43257368c8624137548e46f"
+        }
+      },
+      "verifier_symbols": {
+        "tests::worker::weiterleitung.test::weiterleitung::reicht_zust_nde_an_das_andere_ger_t_weiter": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "826073917fa2165453665ae5601db60d21811f3f9ec1b668bd44a132d0de4cd3"
+        },
+        "tests::worker::weiterleitung.test::weiterleitung::schickt_ein_echo_nur_an_den_absender_zur_ck": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "dd21e56713e771e2e6d20076f9b0d40f726028341330eba996a83be5b0a8375c"
+        },
+        "tests::worker::weiterleitung.test::weiterleitung::trennt_ger_te_die_zu_oft_senden": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "187785b0f193348aa3750ab6ca35d5755065d8bcb4f860a4faec6875c71b9cb3"
+        },
+        "tests::worker::weiterleitung.test::weiterleitung::trennt_verschiedene_r_ume": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "08cdea9e1107fa353d13f5407f9c6bd14e80753d62ee3ac104648bd5eb79e7a4"
+        }
+      }
+    },
+    "operation.worker::melde_abschied": {
+      "signatures": {
+        "src::worker::weiterleitung::Weiterleitung::webSocketClose": {
+          "file": "src/worker/weiterleitung.ts",
+          "signature_hash": "8c86a269d82313c2d5e73081511b5c4dd5cc348232570738a8867ce5b85ae911"
+        }
+      },
+      "verifier_symbols": {
+        "tests::worker::weiterleitung.test::weiterleitung::meldet_dem_anderen_ger_t_den_abschied_und_gibt_den_platz_frei": {
+          "file": "tests/worker/weiterleitung.test.ts",
+          "body_hash": "660413a8193e8aa7fc63827ed8c40d815239d458333944c5d0f5e4cb9e6d9aa9"
+        }
+      }
+    },
+    "config.kern::stufe": {
+      "signatures": {
+        "src::spiel::kern::leinwand::Stufe": {
+          "file": "src/spiel/kern/leinwand.ts",
+          "signature_hash": "99c29fef8ea2c532c0a65cff4fb3e2a426b960c55f7fbd335695f5e37d0d481e"
+        }
+      }
+    }
+  }
+}
