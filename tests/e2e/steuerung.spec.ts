@@ -97,7 +97,7 @@ test('wechselt mit Q die Figur, fliegt mit E und pausiert mit Escape', async ({ 
   await page.keyboard.press('Escape');
   await expect(fenster(page, 'Pause')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(fenster(page, 'Pause')).toBeHidden();
+  await expect(wurzel).toHaveAttribute('data-pause', 'nein');
   await page.keyboard.press('KeyQ');
   await expect(wurzel).toHaveAttribute('data-figur', 'original1');
 });

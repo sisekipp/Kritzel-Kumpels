@@ -7,6 +7,7 @@ import {
   liesOrt,
   oeffneLevel,
   oeffneSpiel,
+  warteAufHoehe,
 } from './hilfe.ts';
 
 test('erzählt beim ersten Start die Geschichte und beginnt danach das Level', async ({ page }) => {
@@ -99,9 +100,9 @@ test('bleibt bei der alten Figur, wenn die neue nicht in den Schacht passt', asy
   await page.keyboard.press('KeyQ');
   await expect(wurzel).toHaveAttribute('data-figur', 'pupsmann');
   await page.keyboard.press('Space');
-  await page.waitForTimeout(300);
+  await warteAufHoehe(page, 150);
   await page.keyboard.press('Space');
-  await page.waitForTimeout(250);
+  await warteAufHoehe(page, 250);
   await page.keyboard.press('KeyQ');
   await expect(page.locator('.hinweis')).toContainText('zu eng');
   await expect(wurzel).toHaveAttribute('data-figur', 'pupsmann');

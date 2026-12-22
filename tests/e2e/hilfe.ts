@@ -36,6 +36,14 @@ export async function liesOrt(seite: Page): Promise<number> {
   return Number(await seite.locator('html').getAttribute('data-ort'));
 }
 
+/** Wartet, bis die Figur hoch genug ist. Feste Wartezeiten träfen auf langsamen Rechnern nicht zu. */
+export async function warteAufHoehe(seite: Page, hoehe: number): Promise<void> {
+  await seite.waitForFunction(
+    (ziel) => Number(document.documentElement.dataset['hoehe']) >= ziel,
+    hoehe,
+  );
+}
+
 /** Öffnet das Album über die Pause und liest die Namen der gefundenen Figuren. */
 export async function liesAlbum(seite: Page): Promise<string[]> {
   await knopf(seite, 'Pause').click();

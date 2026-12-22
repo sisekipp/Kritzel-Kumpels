@@ -8,6 +8,7 @@ let zuletztSichtbar: boolean | undefined;
 let zuletztGelaufen: Eingabe['laufen'] | undefined;
 let inDerLuft = false;
 let zuletztRaster: number | undefined;
+let zuletztHoehe: number | undefined;
 
 /** Zustände am Dokument, an denen End-to-End-Tests das gezeichnete Spiel erkennen. */
 export function meldeBereit(szene: string): void {
@@ -15,7 +16,13 @@ export function meldeBereit(szene: string): void {
   wurzel.dataset['spiel'] = 'bereit';
 }
 
-export function meldeLevelort({ x, amBoden }: { x: number; amBoden: boolean }): void {
+interface Levelort {
+  readonly x: number;
+  readonly y: number;
+  readonly amBoden: boolean;
+}
+
+export function meldeLevelort({ x, y, amBoden }: Levelort): void {
   if (amBoden === inDerLuft) {
     inDerLuft = !amBoden;
     wurzel.dataset['luft'] = inDerLuft ? 'ja' : 'nein';
@@ -24,6 +31,11 @@ export function meldeLevelort({ x, amBoden }: { x: number; amBoden: boolean }): 
   if (raster !== zuletztRaster) {
     zuletztRaster = raster;
     wurzel.dataset['ort'] = String(raster * ORTSRASTER);
+  }
+  const hoehe = Math.floor(y / ORTSRASTER);
+  if (hoehe !== zuletztHoehe) {
+    zuletztHoehe = hoehe;
+    wurzel.dataset['hoehe'] = String(hoehe * ORTSRASTER);
   }
 }
 
