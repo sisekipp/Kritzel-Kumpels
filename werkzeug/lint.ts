@@ -56,6 +56,11 @@ export const lint: Lint = {
     schicht(['src/worker/**'], ['**/spiel/**'], ['phaser']),
     schicht(['src/spiel/kern/**'], ['**/netz/**', '**/ansicht/**', '**/worker/**'], ['phaser']),
     schicht(['src/spiel/netz/**'], ['**/ansicht/**', '**/worker/**'], ['phaser']),
+    schicht(
+      ['src/spiel/dienst/**'],
+      ['**/kern/**', '**/netz/**', '**/ansicht/**', '**/worker/**'],
+      ['phaser'],
+    ),
     schicht(['src/spiel/ansicht/**'], ['**/worker/**']),
     // Die Regel meint Array#fill und verwechselt es mit dem Füllen auf der Zeichenfläche
     {

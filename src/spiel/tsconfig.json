@@ -1,5 +1,6 @@
 {
   "extends": "../../tsconfig.basis.json",
   "compilerOptions": { "lib": ["es2022", "dom", "dom.iterable"], "types": ["vite/client"] },
-  "include": ["."]
+  "include": ["."],
+  "exclude": ["dienst"]
 }

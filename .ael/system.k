@@ -65,7 +65,7 @@ ael.Constraint("safari_16") {
     category = "platform"
     title = "Safari 16 und WebGL"
     statement = "Der ausgelieferte Code läuft in Safari 16 und zeichnet mit WebGL, weil das Referenzgerät nichts Neueres erhält."
-    scope = [ref.component("start"), ref.component("ansicht"), ref.component("papier"), ref.component("kern"), ref.component("netz"), ref.component("messanzeige")]
+    scope = [ref.component("start"), ref.component("ansicht"), ref.component("papier"), ref.component("kern"), ref.component("netz"), ref.component("dienst"), ref.component("messanzeige")]
 }
 
 ael.Constraint("nichts_persoenliches") {
@@ -161,6 +161,21 @@ ael.Component("netz") {
         ael.Forbid(ref.component("ansicht")) {per = [ref.decision("klare_schichten")]}
         ael.Forbid(ref.component("papier")) {per = [ref.decision("klare_schichten")]}
         ael.Forbid(ref.component("messanzeige")) {per = [ref.decision("klare_schichten")]}
+        ael.Forbid(ref.component("phaser")) {per = [ref.decision("klare_schichten")]}
+    ]
+}
+
+ael.Component("dienst") {
+    parent = ref.component("spiel")
+    title = "Service Worker"
+    statement = "Der Service Worker hält die Spieldateien einer Fassung auf dem Gerät bereit und fasst Anfragen unter /api/ nicht an."
+    description = "Die Seite kommt zuerst aus dem Netz, Dateien kommen zuerst vom Gerät. Eine neue Fassung übernimmt erst, wenn die Seite fertig geladen ist."
+    satisfies = [ref.requirement("allein_spielbar")]
+    uses = [ael.Use(ref.component("protokoll")) {purpose = "Wählt je Anfrage den Weg über Netz oder Gerät"}]
+    forbids = [
+        ael.Forbid(ref.component("kern")) {reason = "Was Spiel und Service Worker teilen, landet beim Bauen in einer eigenen Datei, die der Service Worker nicht laden kann."}
+        ael.Forbid(ref.component("netz")) {per = [ref.decision("klare_schichten")]}
+        ael.Forbid(ref.component("ansicht")) {per = [ref.decision("klare_schichten")]}
         ael.Forbid(ref.component("phaser")) {per = [ref.decision("klare_schichten")]}
     ]
 }
@@ -308,6 +323,7 @@ impl.Bind(ref.component("worker")) {owns = [impl.glob("src/worker/**")]}
 impl.Bind(ref.component("start")) {owns = [impl.glob("src/spiel/start.ts")]}
 impl.Bind(ref.component("kern")) {owns = [impl.glob("src/spiel/kern/**")]}
 impl.Bind(ref.component("netz")) {owns = [impl.glob("src/spiel/netz/**")]}
+impl.Bind(ref.component("dienst")) {owns = [impl.glob("src/spiel/dienst/**")]}
 impl.Bind(ref.component("ansicht")) {owns = [impl.glob("src/spiel/ansicht/*.ts")]}
 impl.Bind(ref.component("papier")) {owns = [impl.glob("src/spiel/ansicht/papier/**")]}
 impl.Bind(ref.component("messanzeige")) {owns = [impl.glob("src/spiel/ansicht/messanzeige/**")]}

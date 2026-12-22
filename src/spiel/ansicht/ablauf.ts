@@ -3,6 +3,7 @@ import type { Ablage } from '../kern/ablage.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
 import type { Level } from '../kern/level.ts';
+import { Fassungswaechter } from '../netz/fassung.ts';
 import type { Fortschritt } from '../netz/fortschritt.ts';
 import { Abschluss } from './abschluss.ts';
 import { Album } from './album.ts';
@@ -15,6 +16,7 @@ import type { Levelbeobachter } from './levelszene.ts';
 import { Pausenmenue } from './pausenmenue.ts';
 import { istFensterOffen } from './seitenteile.ts';
 import type { Steuerung } from './steuerung.ts';
+import { Vollbild } from './vollbild.ts';
 
 interface Spielteile {
   readonly ablage: Ablage;
@@ -39,6 +41,7 @@ export class Spielablauf implements Levelbeobachter {
   readonly #abschluss: Abschluss;
   readonly #steuerung: Steuerung;
   readonly #szenen: Szenensteuerung;
+  readonly #fassung = new Fassungswaechter(() => this.#pause.bieteNeueFassungAn());
   #laeuft = false;
 
   constructor(teile: Spielteile, steuerung: Steuerung, szenen: Szenensteuerung) {
@@ -51,6 +54,7 @@ export class Spielablauf implements Levelbeobachter {
     const oeffneAlbum = () => {
       album.oeffne(new Set([STARTFIGUR, ...fortschritt.stand.figuren]));
     };
+    const vollbild = new Vollbild(!szenen.selbstlaufend);
     this.#anzeige = new Anzeige(level.stifte.length, {
       wechsle: szenen.wechsle,
       pausiere: () => this.pausiere(),
@@ -62,10 +66,23 @@ export class Spielablauf implements Levelbeobachter {
         klang.wahl = wahl;
         ablage.tonwahl = wahl;
       },
+      ladeNeueFassung: () => location.reload(),
+      vollbild,
     });
     this.#abschluss = new Abschluss(oeffneAlbum);
-    this.#abschluss.fenster.addEventListener('close', szenen.beginneNeu);
+    this.#abschluss.fenster.addEventListener('close', () => this.#beginneNeu());
+    // Escape und Wischgesten beenden das Vollbild, ohne dass das Spiel davon erfährt
+    vollbild.beobachte((an) => {
+      if (!an) {
+        this.pausiere();
+      }
+    });
     this.#beobachteUnterbrechungen();
+  }
+
+  /** Alles ist geladen: Ab jetzt stört es nicht, die nächste Fassung zu holen. */
+  allesGeladen(): void {
+    void this.#fassung.beginne();
   }
 
   /** Im Hintergrund, im Hochformat und auf Knopfdruck. Vor und nach dem Level gibt es kein Menü. */
@@ -114,6 +131,15 @@ export class Spielablauf implements Levelbeobachter {
     }
     this.#abschluss.oeffne(durchgang, this.#teile.fortschritt.stand.stifte);
     this.#passeAn();
+  }
+
+  /** Zwischen zwei Durchgängen geht beim Neuladen nichts verloren. */
+  #beginneNeu(): void {
+    if (this.#fassung.neueBereit) {
+      location.reload();
+    } else {
+      this.#szenen.beginneNeu();
+    }
   }
 
   #beobachteUnterbrechungen(): void {

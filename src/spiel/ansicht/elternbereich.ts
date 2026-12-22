@@ -1,6 +1,7 @@
 import { leseSpielcode, zeigeSpielcode } from '../../protokoll/spielcode.ts';
 import type { Fortschritt } from '../netz/fortschritt.ts';
 import { DATENSCHUTZ } from './datenschutz.ts';
+import { baueEinrichtung } from './einrichtung.ts';
 import { baueLoeschbereich } from './loeschbereich.ts';
 import { baue, baueFenster, baueKnopf } from './seitenteile.ts';
 
@@ -36,6 +37,7 @@ export class Elternbereich {
       baue('h3', '', 'Auf diesem Gerät weiterspielen'),
       this.#baueEingabe(),
       this.#meldung,
+      baueEinrichtung(),
       baueLoeschbereich(fortschritt, neuBeginnen),
       baue('h3', '', 'Datenschutz'),
       ...DATENSCHUTZ.map((absatz) => baue('p', '', absatz)),

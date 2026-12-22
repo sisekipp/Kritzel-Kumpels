@@ -77,6 +77,15 @@ Danach bauen und veröffentlichen. Das `run` ist nötig, weil `pnpm deploy` ein 
 pnpm build && pnpm run deploy
 ```
 
+Gespielt wird unter <https://kritzel-kumpels.kipping-sebastian.workers.dev/>. Was auf `main` landet, veröffentlicht Cloudflare von selbst.
+
+## App, Vollbild und neue Versionen
+
+- **Als App:** Der Elternbereich (Pause, dann „Für Eltern“ halten) erklärt den Weg. Auf iPad und iPhone führt er in Safari über „Teilen“ zu „Zum Home-Bildschirm“.
+- **Vollbild im Browser:** auf Android nach der ersten Berührung, sonst mit dem Knopf in der Pause. Auf dem iPhone geht es nur als App.
+- **Neue Versionen:** Beim Öffnen mit Netz startet die neueste. Ein laufendes Spiel lädt sie im Hintergrund und übernimmt sie nach dem Level oder in der Pause mit „Neue Version laden“.
+- **Ohne Netz:** Nach dem ersten Besuch startet das Spiel auch offline. Zuständig ist der Service Worker in `src/spiel/dienst`; im Entwicklungsserver ist er aus.
+
 ## Level bearbeiten
 
 `karten/level1.json` lässt sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
@@ -103,11 +112,13 @@ src/protokoll/     Nachrichten und Prüfungen, von Spiel und Worker genutzt
 src/worker/        HTTP-Schnittstelle und Durable Objects
 src/spiel/kern/    reine Spielregeln, ohne Phaser, Browser oder Netz
 src/spiel/netz/    Verbindung und Abgleich des Spielstands
+src/spiel/dienst/  Service Worker für neue Versionen und Start ohne Netz
 src/spiel/ansicht/ Phaser-Szenen, Bilder, Klang, Menüs, Messanzeige
 karten/            Level und aufgezeichnete Durchgänge
 tests/             gleiche Aufteilung, dazu tests/e2e für den Browser
                    und tests/durchlauf für die Erreichbarkeit
-werkzeug/          Regeln für Linter und Formatierer
+public/            Manifest und App-Symbole
+werkzeug/          Regeln für Linter und Formatierer, Bauschritt, Figurenaufbereitung
 ```
 
 Abhängigkeiten zeigen nur nach unten. Dateien haben höchstens 200, Funktionen höchstens 40 Zeilen. Der Linter erzwingt beides.

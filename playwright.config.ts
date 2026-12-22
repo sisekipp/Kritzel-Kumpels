@@ -15,7 +15,8 @@ export default defineConfig({
   expect: { timeout: inCi ? 60_000 : 5_000 },
   forbidOnly: inCi,
   reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: adresse, trace: 'off', screenshot: 'only-on-failure' },
+  // An einem Service Worker vorbei lassen sich Antworten nicht nachahmen; `app.spec.ts` erlaubt ihn
+  use: { serviceWorkers: 'block', baseURL: adresse, trace: 'off', screenshot: 'only-on-failure' },
   webServer: {
     command: 'pnpm preview --port 4173 --strictPort',
     url: adresse,

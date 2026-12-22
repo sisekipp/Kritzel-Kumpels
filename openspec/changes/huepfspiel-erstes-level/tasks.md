@@ -70,7 +70,7 @@
 
 - [ ] 9.1 Alle Szenarien der fünf Spezifikationen auf der Vorschauversion durchgehen; geprüft durch eine ausgefüllte Liste in `docs/abnahme.md`
 - [ ] 9.2 Abnahme auf dem iPad Pro 1 mit Messlauf, 20 Minuten Dauerspiel und Ladezeit; geprüft durch Werte in `docs/messungen.md`
-- [ ] 9.3 Produktiv veröffentlichen; geprüft durch einen vollständigen Durchlauf auf der endgültigen Adresse
+- [x] 9.3 Produktiv veröffentlichen; geprüft durch einen vollständigen Durchlauf auf der endgültigen Adresse
 
 ## Workflow follow-up
 

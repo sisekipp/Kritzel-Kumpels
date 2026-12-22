@@ -12,12 +12,13 @@ drei Bögen.
 - Der Vorname des Kindes ist davon nicht erfasst und kommt weder in Code noch Dokumentation vor.
 - Die Bilddateien enthalten keine Metadaten wie Aufnahmeort oder Gerät.
 
-| Datei                         | Herkunft                                                          |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `zeichnungen/figuren/*.jpg`   | 36 Zeichnungen aus den drei Bögen der Familie                     |
-| `zeichnungen/fotos/*.jpg`     | Fotos der vier Originalzeichnungen                                |
-| `zeichnungen/fotos/*.txt`     | von Hand gesetzte Schnittkanten zu den Fotos                      |
-| `zeichnungen/bogen/figuren.*` | mit `pnpm figuren` aus den Zeichnungen erzeugt, wird ausgeliefert |
+| Datei                         | Herkunft                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `zeichnungen/figuren/*.jpg`   | 36 Zeichnungen aus den drei Bögen der Familie                            |
+| `zeichnungen/fotos/*.jpg`     | Fotos der vier Originalzeichnungen                                       |
+| `zeichnungen/fotos/*.txt`     | von Hand gesetzte Schnittkanten zu den Fotos                             |
+| `public/symbole/*.png`        | App-Symbole, mit `pnpm figuren` aus der Zeichnung der Startfigur erzeugt |
+| `zeichnungen/bogen/figuren.*` | mit `pnpm figuren` aus den Zeichnungen erzeugt, wird ausgeliefert        |
 
 ## Bastelwelt
 

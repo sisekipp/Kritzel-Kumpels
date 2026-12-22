@@ -1,11 +1,14 @@
 import type { Tonwahl } from '../kern/ablage.ts';
 import { baueHalteknopf } from './halteknopf.ts';
 import { baue, baueFenster, baueKnopf } from './seitenteile.ts';
+import type { Vollbild } from './vollbild.ts';
 
 interface Auswahl {
   readonly album: () => void;
   readonly eltern: () => void;
   readonly toene: (wahl: Tonwahl) => void;
+  readonly ladeNeueFassung: () => void;
+  readonly vollbild: Vollbild;
 }
 
 function baueSchalter(name: string, an: boolean, schalte: (an: boolean) => void) {
@@ -19,11 +22,32 @@ function baueSchalter(name: string, an: boolean, schalte: (an: boolean) => void)
   return knopf;
 }
 
-/** Pause mit Tonschaltern, Album und dem Zugang für Eltern. */
+/** Schaltet das Vollbild ein und spielt gleich weiter, denn es würde das offene Fenster verdecken. */
+function baueVollbildknopf(vollbild: Vollbild, schliesse: () => void): HTMLButtonElement {
+  const beschrifte = (an: boolean) => {
+    knopf.textContent = an ? 'Vollbild beenden' : 'Vollbild';
+  };
+  const knopf = baueKnopf('', () => {
+    if (vollbild.an) {
+      vollbild.beende();
+    } else {
+      schliesse();
+      vollbild.beginne();
+    }
+  });
+  knopf.hidden = !vollbild.moeglich;
+  beschrifte(vollbild.an);
+  vollbild.beobachte(beschrifte);
+  return knopf;
+}
+
+/** Pause mit Tonschaltern, Album, Vollbild und dem Zugang für Eltern. */
 export class Pausenmenue {
   readonly fenster = baueFenster('pausenmenue', 'Pause');
+  readonly #neueFassung: HTMLButtonElement;
 
-  constructor(tonwahl: Tonwahl, { album, eltern, toene }: Auswahl) {
+  constructor(tonwahl: Tonwahl, auswahl: Auswahl) {
+    const { album, eltern, toene, ladeNeueFassung, vollbild } = auswahl;
     let wahl = tonwahl;
     const aendere = (teil: Partial<Tonwahl>) => {
       wahl = { ...wahl, ...teil };
@@ -31,9 +55,17 @@ export class Pausenmenue {
     };
     const weiter = baueKnopf('Weiterspielen', () => this.fenster.close(), 'knopf wichtig');
     weiter.autofocus = true;
+    this.#neueFassung = baueKnopf('Neue Version laden', ladeNeueFassung);
+    this.#neueFassung.hidden = true;
     this.fenster.append(
       weiter,
-      baueKnopf('Album', album),
+      this.#neueFassung,
+      baue(
+        'div',
+        'knopfreihe',
+        baueKnopf('Album', album),
+        baueVollbildknopf(vollbild, () => this.fenster.close()),
+      ),
       baue(
         'div',
         'knopfreihe',
@@ -47,6 +79,10 @@ export class Pausenmenue {
         'Laufen: ← → oder A D · Springen: Leertaste · Fähigkeit: E · Wechseln: Q · Pause: Esc',
       ),
     );
+  }
+
+  bieteNeueFassungAn(): void {
+    this.#neueFassung.hidden = false;
   }
 
   oeffne(): void {

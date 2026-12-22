@@ -59,7 +59,11 @@ function verfolgeEingaben(steuerung: Steuerung): { naechste(): Eingabe } {
 }
 
 /** Führt vom Ladebalken zur Geschichte oder, wenn sie schon bekannt ist, direkt ins Level. */
-function baueLadeszene({ einstellungen, beginn, fortschritt }: Vorgaben, level: Level): Ladeszene {
+function baueLadeszene(
+  { einstellungen, beginn, fortschritt }: Vorgaben,
+  level: Level,
+  allesGeladen: () => void,
+): Ladeszene {
   const mitGeschichte = fortschritt.istNeu && beginn.ort === undefined && !einstellungen.messung;
   return new Ladeszene({
     auftraege: (texturen) => [...malauftraege(texturen), ...levelauftraege(texturen, level)],
@@ -67,6 +71,7 @@ function baueLadeszene({ einstellungen, beginn, fortschritt }: Vorgaben, level: 
     fertig: (szene) => {
       if (!einstellungen.messung) {
         fortschritt.beginneAbgleich();
+        allesGeladen();
       }
       szene.scene.start(mitGeschichte ? 'geschichte' : 'level');
     },
@@ -115,6 +120,6 @@ export function starteSpiel(vorgaben: Vorgaben): Phaser.Game {
     },
   });
   fortschritt.beobachte(() => levelszene.uebernimmFunde(fortschritt.stand.figuren));
-  const laden = baueLadeszene(vorgaben, level);
+  const laden = baueLadeszene(vorgaben, level, () => ablauf.allesGeladen());
   return fenster.starte([laden, new Geschichte({ level, klang, anhalter }), levelszene]);
 }

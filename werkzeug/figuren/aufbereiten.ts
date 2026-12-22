@@ -3,6 +3,7 @@ import { basename, extname, join } from 'node:path';
 import sharp from 'sharp';
 import { beschreibe, druckeBogen, ordneAn } from './bogen.ts';
 import type { Teil } from './bogen.ts';
+import { druckeSymbole } from './symbole.ts';
 import { klebeAufPappe, UEBERFEIN } from './papierfigur.ts';
 import { schneideFoto, schneideZeichnung } from './zuschnitt.ts';
 import type { Ausschnitt } from './bild.ts';
@@ -13,6 +14,9 @@ import type { Ausschnitt } from './bild.ts';
  */
 const ZEICHNUNGEN = 'zeichnungen';
 const ZIEL = join(ZEICHNUNGEN, 'bogen');
+/** Die Startfigur steht auch auf dem App-Symbol. */
+const SYMBOLFIGUR = 'original1';
+const SYMBOLE = join('public', 'symbole');
 const SCAN = 0.275 * UEBERFEIN;
 const FOTO = 0.24 * UEBERFEIN;
 
@@ -38,4 +42,9 @@ const plaetze = ordneAn([...zeichnungen, ...fotos]);
 await mkdir(ZIEL, { recursive: true });
 await writeFile(join(ZIEL, 'figuren.json'), beschreibe(plaetze));
 await druckeBogen(plaetze, join(ZIEL, 'figuren.webp'));
+const symbolfigur = fotos.find(({ name }) => name === SYMBOLFIGUR);
+if (symbolfigur === undefined) {
+  throw new Error(`Für die App-Symbole fehlt ${SYMBOLFIGUR}`);
+}
+await druckeSymbole(symbolfigur, SYMBOLE);
 process.stdout.write(`${plaetze.length} Figuren in ${ZIEL}\n`);
