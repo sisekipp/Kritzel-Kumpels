@@ -21,11 +21,11 @@ export function kammhoehe(x: number, { mitte, hub, wellen, versatz }: Welle): nu
 /** Hügelfläche, die über beide Ränder hinausreicht, damit dort kein Umriss sichtbar wird. */
 export function huegelpfad(welle: Welle, hoehe: number): Path2D {
   const pfad = new Path2D();
-  pfad.moveTo(-40, hoehe + 40);
-  for (let x = -40; x <= KACHELBREITE + 40; x += SCHRITT) {
+  pfad.moveTo(-80, hoehe + 80);
+  for (let x = -80; x <= KACHELBREITE + 80; x += SCHRITT) {
     pfad.lineTo(x, kammhoehe(x, welle));
   }
-  pfad.lineTo(KACHELBREITE + 40, hoehe + 40);
+  pfad.lineTo(KACHELBREITE + 80, hoehe + 80);
   pfad.closePath();
   return pfad;
 }

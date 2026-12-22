@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FIGURENBOGEN, SCHNIPSEL } from './bilder.ts';
+import { SCHNIPSEL } from './bilder.ts';
 
 const ANZAHL = 150;
 const LEBENSDAUER_MS = 5000;
@@ -7,8 +7,7 @@ const FARBEN = [0xd8_43_4e, 0x2f_78_c4, 0xf2_bd_1d, 0x2f_9a_56, 0xe7_7f_a8];
 
 /** Bunte Papierschnipsel in der Höchstzahl aus dem Grafikbudget. */
 export function lasseSchnipselRegnen(szene: Phaser.Scene, weltbreite: number, hoehe: number): void {
-  szene.add.particles(0, -20, FIGURENBOGEN, {
-    frame: SCHNIPSEL,
+  szene.add.particles(0, -20, SCHNIPSEL, {
     x: { min: 0, max: weltbreite },
     lifespan: LEBENSDAUER_MS,
     frequency: LEBENSDAUER_MS / ANZAHL,

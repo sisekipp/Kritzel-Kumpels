@@ -2,7 +2,7 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Derzeit gibt es einen Technik-Prototyp mit Platzhalterfiguren. Er soll zeigen, dass die Grafik auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft.
+Derzeit gibt es einen Technik-Prototyp mit den gezeichneten Figuren. Er soll zeigen, dass die Grafik auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft.
 
 ## Loslegen
 
@@ -15,6 +15,24 @@ pnpm install
 ```bash
 pnpm dev
 ```
+
+## Bedienung
+
+| Eingabe  | Laufen                           | Springen                          |
+| -------- | -------------------------------- | --------------------------------- |
+| Touch    | gelbe Pfeiltasten, linker Daumen | rote Taste oder ein Tipp ins Bild |
+| Tastatur | Pfeiltasten oder A und D         | Leertaste, Pfeil nach oben oder W |
+
+## Gezeichnete Figuren
+
+Alle Figuren sind echte Zeichnungen, siehe [docs/herkunft.md](docs/herkunft.md):
+
+- `zeichnungen/figuren/<name>.jpg`: gescannte Zeichnungen auf weißem Grund
+- `zeichnungen/fotos/<name>.jpg` mit `<name>.txt`: Fotos und die Schnittkante als Punktliste
+- `zeichnungen/bogen/`: der fertige Bogen, den das Spiel lädt
+
+Nach einer Änderung schneidet `pnpm figuren` alles neu aus. Neue Fotos vorher von Metadaten wie dem
+Aufnahmeort befreien, denn das Repository ist öffentlich.
 
 ## Befehle
 

@@ -23,7 +23,7 @@
 - [ ] 3.2 Vier Originalfotos freistellen und Weißpunkt angleichen; geprüft durch Sichtvergleich mit den Fotos
 - [ ] 3.3 Papierkante, Schatten und Atlanten erzeugen; geprüft durch einen Test auf höchstens 2048 × 2048 je Atlas
 - [ ] 3.4 Figurendaten für 40 Figuren anlegen; geprüft durch einen Test auf Anzahl, eindeutige Kennungen und vorhandene Bilder
-- [ ] 3.5 Zustimmung zur Veröffentlichung der Zeichnungen einholen und erst danach die aufbereiteten Figuren einchecken; geprüft durch dokumentierte Entscheidung in `docs/herkunft.md`
+- [x] 3.5 Zustimmung zur Veröffentlichung der Zeichnungen einholen und erst danach die aufbereiteten Figuren einchecken; geprüft durch dokumentierte Entscheidung in `docs/herkunft.md`
 
 ## 4. Spielfigur und Steuerung
 

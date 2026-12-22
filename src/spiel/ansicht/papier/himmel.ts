@@ -1,77 +1,84 @@
 import { erzeugeZufall, zwischen } from '../../kern/zufall.ts';
-import { maleAus, zieheNach } from './buntstift.ts';
+import { haengeBallon } from './ballon.ts';
+import { haengeSchnur } from './bastelteile.ts';
 import { KACHELBREITE, ueberDieNaht } from './kachel.ts';
-import { legeAuf } from './papier.ts';
+import { legePappe, rechteck, streueFasern } from './papier.ts';
 import type { Stift } from './zeichenblatt.ts';
 
-function maleSonne(stift: Stift): void {
+/** Sonne aus einem Pappteller mit angeklebten Strahlen, an einer Schnur. */
+function haengeSonne(stift: Stift, x: number, y: number): void {
   const zufall = erzeugeZufall(4);
-  const scheibe = new Path2D();
-  scheibe.arc(1130, 170, 74, 0, 2 * Math.PI);
-  stift.strokeStyle = '#f08a24';
-  stift.lineWidth = 11;
-  for (let strahl = 0; strahl < 12; strahl += 1) {
-    const winkel = (strahl / 12) * 2 * Math.PI;
+  const rahmen = { x: x - 150, y: y - 150, breite: 300, hoehe: 300 };
+  haengeSchnur(stift, x, y - 100);
+  const strahlen = new Path2D();
+  for (let i = 0; i < 28; i += 1) {
+    const [winkel, weite] = [(i / 28) * 2 * Math.PI, i % 2 === 0 ? 142 : 98];
+    strahlen.lineTo(x + Math.cos(winkel) * weite, y + Math.sin(winkel) * weite);
+  }
+  strahlen.closePath();
+  legePappe(stift, {
+    pfad: strahlen,
+    rahmen,
+    farbe: '#ff9d2e',
+    dicke: 5,
+    kante: '#c56a14',
+    zufall,
+  });
+  const teller = new Path2D();
+  teller.arc(x, y, 88, 0, 2 * Math.PI);
+  legePappe(stift, { pfad: teller, rahmen, farbe: '#ffd23e', dicke: 6, kante: '#d99a1c', zufall });
+  stift.strokeStyle = 'rgb(190 120 10 / 35%)';
+  stift.lineWidth = 2.5;
+  for (let i = 0; i < 48; i += 1) {
+    const winkel = (i / 48) * 2 * Math.PI;
     stift.beginPath();
-    stift.moveTo(1130 + Math.cos(winkel) * 96, 170 + Math.sin(winkel) * 96);
-    stift.lineTo(1130 + Math.cos(winkel) * 134, 170 + Math.sin(winkel) * 134);
+    stift.moveTo(x + Math.cos(winkel) * 68, y + Math.sin(winkel) * 68);
+    stift.lineTo(x + Math.cos(winkel) * 85, y + Math.sin(winkel) * 85);
     stift.stroke();
   }
-  legeAuf(stift, scheibe, '#fff3c4', 10);
-  maleAus(stift, scheibe, zufall, {
-    rahmen: { x: 1056, y: 96, breite: 148, hoehe: 148 },
-    farbe: '#fbc52d',
-    abstand: 4,
-  });
-  zieheNach(stift, scheibe);
+  stift.beginPath();
+  stift.arc(x, y, 66, 0, 2 * Math.PI);
+  stift.stroke();
 }
 
+/** Bemalter Fotokarton als Rückwand, wie im Schuhkarton-Theater. */
 export function maleHimmel(stift: Stift, hoehe: number): void {
-  const flaeche = new Path2D();
-  flaeche.rect(0, 0, KACHELBREITE, hoehe);
-  stift.fillStyle = '#e8f6fd';
-  stift.fill(flaeche);
-  maleAus(stift, flaeche, erzeugeZufall(3), {
-    rahmen: { x: 0, y: 0, breite: KACHELBREITE, hoehe },
-    farbe: '#8fcbea',
-    abstand: 4,
-  });
-  maleSonne(stift);
+  const wand = { x: -80, y: -80, breite: KACHELBREITE + 160, hoehe: hoehe + 160 };
+  const verlauf = stift.createLinearGradient(0, 0, 0, hoehe * 0.8);
+  verlauf.addColorStop(0, '#4fb0e6');
+  verlauf.addColorStop(0.55, '#a5dcf4');
+  verlauf.addColorStop(1, '#fdf1cf');
+  stift.fillStyle = verlauf;
+  stift.fillRect(wand.x, wand.y, wand.breite, wand.hoehe);
+  streueFasern(stift, rechteck(wand), erzeugeZufall(3), wand);
+  haengeSonne(stift, 1090, 190);
+  haengeBallon(stift, 330, 285, 74);
 }
 
-function maleWolke(stift: Stift, x: number, y: number, saat: number): void {
+/** Wolke aus Wattebäuschen: viele weiche Kugeln, unten bläulich, oben weiß. */
+function haengeWatte(stift: Stift, x: number, y: number, saat: number): void {
   const zufall = erzeugeZufall(saat);
-  const watte = new Path2D();
-  for (let i = 0; i < 9; i += 1) {
-    const radius = zwischen(zufall, 28, 52);
-    const mitteX = x + (i - 4) * 27;
-    const mitteY = y + zwischen(zufall, -16, 16) - (i > 2 && i < 6 ? 24 : 0);
-    watte.moveTo(mitteX + radius, mitteY);
-    watte.arc(mitteX, mitteY, radius, 0, 2 * Math.PI);
-  }
-  legeAuf(stift, watte, '#ffffff', -16);
-  stift.save();
-  stift.clip(watte);
+  haengeSchnur(stift, x - 50, y);
+  haengeSchnur(stift, x + 55, y);
   for (let i = 0; i < 90; i += 1) {
-    stift.strokeStyle = i % 3 === 0 ? 'rgb(150 180 205 / 35%)' : 'rgb(255 255 255 / 80%)';
-    stift.lineWidth = zwischen(zufall, 1, 3);
-    stift.beginPath();
-    stift.arc(
-      x + zwischen(zufall, -140, 140),
-      y + zwischen(zufall, -60, 60),
-      zwischen(zufall, 6, 20),
-      zufall() * 6,
-      zufall() * 6 + 2,
-    );
-    stift.stroke();
+    const vorne = i / 90;
+    const quer = zwischen(zufall, -1, 1);
+    const huegel = 1 - quer * quer * 0.75;
+    const radius = zwischen(zufall, 24, 44) * (0.6 + huegel * 0.45);
+    const [mx, my] = [x + quer * 128, y + zwischen(zufall, -36, 26) * huegel - vorne * 14];
+    const bausch = stift.createRadialGradient(mx - radius / 3, my - radius / 3, 0, mx, my, radius);
+    bausch.addColorStop(0, `rgb(255 255 255 / ${0.5 + vorne * 0.45})`);
+    bausch.addColorStop(0.55, `rgb(${236 + vorne * 16} ${242 + vorne * 10} 252 / 55%)`);
+    bausch.addColorStop(1, 'rgb(190 208 232 / 0%)');
+    stift.fillStyle = bausch;
+    stift.fillRect(mx - radius, my - radius, radius * 2, radius * 2);
   }
-  stift.restore();
 }
 
 export function maleWolken(stift: Stift): void {
   ueberDieNaht(stift, (versetzt) => {
-    maleWolke(versetzt, 200, 120, 11);
-    maleWolke(versetzt, 660, 200, 12);
-    maleWolke(versetzt, 1120, 110, 13);
+    haengeWatte(versetzt, 190, 120, 11);
+    haengeWatte(versetzt, 620, 205, 12);
+    haengeWatte(versetzt, 1010, 95, 13);
   });
 }
