@@ -13,7 +13,7 @@
 - [x] 2.1 Testszene mit fünf Tiefenebenen, 40 Papierfiguren und 150 Partikeln in Phaser 4 bauen; geprüft durch Playwright ohne Konsolenfehler
 - [x] 2.2 Messanzeige `?messung=1` mit Zusammenfassung einbauen; geprüft durch Unit-Tests der Statistik mit bekannten Bildabständen
 - [x] 2.3 Zweite Figur über WebSocket und eine einfache Weiterleitung in einem Durable Object bewegen; geprüft durch einen Playwright-Test mit zwei Browsern, in dem jede Seite die Figur der anderen sieht
-- [ ] 2.4 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
+- [x] 2.4 Vorschauversion auf Cloudflare bereitstellen; geprüft durch Aufruf der Adresse
 - [ ] 2.5 Messlauf auf dem echten iPad Pro 1 allein durchführen; geprüft, wenn die Grenzwerte aus `darstellung` eingehalten und Bildschirmfrequenz, iPadOS-Version und Ergebnis in `docs/messungen.md` notiert sind. Andernfalls Wechsel auf Phaser 3 und Wiederholung
 - [ ] 2.6 Messlauf mit einem zweiten Gerät im heimischen WLAN durchführen; geprüft, wenn dieselben Grenzwerte gelten und die gemessene Verzögerung in `docs/messungen.md` steht. Danach die einfache Weiterleitung entfernen
 

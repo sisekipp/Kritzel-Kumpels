@@ -52,7 +52,9 @@ export class Eingabeantrieb implements Antrieb {
   }
 
   schreite(lage: Lage): readonly Ereignis[] {
-    const { figur, ereignisse } = spieleSchritt(this.#figur, this.#eingaben.naechste(), lage);
+    // Zuerst die Eingabe: Ein Selbstlauf wechselt dabei womöglich die Figur
+    const eingabe = this.#eingaben.naechste();
+    const { figur, ereignisse } = spieleSchritt(this.#figur, eingabe, lage);
     this.#figur = figur;
     return ereignisse;
   }
