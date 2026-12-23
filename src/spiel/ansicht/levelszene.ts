@@ -68,6 +68,10 @@ export class Levelszene extends Phaser.Scene {
     buehne.stelleVorneAuf(qualitaet.stufe, SCHNIPSELDICHTE);
     const schau = new Ereignisschau({ durchgang, fundstuecke, effekte, klang, beobachter });
     this.#aufbau = { durchgang, buehne, fundstuecke, spieler, schau };
+    // Danach gibt es die Bilder nicht mehr, Funde anderer Geräte kommen aber weiter an
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.#aufbau = undefined;
+    });
     beobachter.beginnt(durchgang);
     meldeBereit('level');
     anhalter.begleite(this);

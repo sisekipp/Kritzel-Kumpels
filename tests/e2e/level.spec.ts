@@ -10,14 +10,16 @@ import {
   warteAufHoehe,
 } from './hilfe.ts';
 
-test('erzählt beim ersten Start die Geschichte und beginnt danach das Level', async ({ page }) => {
+test('erzählt beim ersten Start die Geschichte und läuft danach auf der Karte zu Level 1', async ({
+  page,
+}) => {
   const fehler = await oeffneSpiel(page, '?stufe=4');
   const wurzel = page.locator('html');
   await expect(wurzel).toHaveAttribute('data-szene', 'geschichte');
-  await expect(wurzel).toHaveAttribute('data-szene', 'level', { timeout: 20_000 });
-  await expect(wurzel).toHaveAttribute('data-figur', 'original1');
+  await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 20_000 });
+  await expect(wurzel).toHaveAttribute('data-station', '1');
   await page.reload();
-  await expect(wurzel).toHaveAttribute('data-szene', 'level');
+  await expect(wurzel).toHaveAttribute('data-szene', 'karte');
   expect(fehler).toEqual([]);
 });
 
@@ -30,7 +32,7 @@ for (const [womit, ueberspringe] of [
     const wurzel = page.locator('html');
     await expect(wurzel).toHaveAttribute('data-szene', 'geschichte');
     await ueberspringe(page);
-    await expect(wurzel).toHaveAttribute('data-szene', 'level', { timeout: 3000 });
+    await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 3000 });
   });
 }
 

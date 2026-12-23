@@ -39,6 +39,11 @@ export function meldeLevelort({ x, y, amBoden }: Levelort): void {
   }
 }
 
+/** Nummer der Station, auf der die Figur steht. */
+export function meldeStation(station: number | undefined): void {
+  wurzel.dataset['station'] = String(station ?? 'unterwegs');
+}
+
 export function meldeMitspieler(zustand: Figurzustand | undefined): void {
   const sichtbar = zustand !== undefined;
   if (sichtbar !== zuletztSichtbar) {

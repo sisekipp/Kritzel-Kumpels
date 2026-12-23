@@ -6,6 +6,7 @@ import type { Vollbild } from './vollbild.ts';
 interface Auswahl {
   readonly album: () => void;
   readonly eltern: () => void;
+  readonly zurKarte: () => void;
   readonly toene: (wahl: Tonwahl) => void;
   readonly ladeNeueFassung: () => void;
   readonly vollbild: Vollbild;
@@ -21,6 +22,9 @@ function baueSchalter(name: string, an: boolean, schalte: (an: boolean) => void)
   knopf.ariaPressed = String(an);
   return knopf;
 }
+
+/** Rückgabewert des Fensters. Erst nach dem Schließen ist die Pause vorbei und die Szene darf wechseln. */
+const ZUR_KARTE = 'karte';
 
 /** Schaltet das Vollbild ein und spielt gleich weiter, denn es würde das offene Fenster verdecken. */
 function baueVollbildknopf(vollbild: Vollbild, schliesse: () => void): HTMLButtonElement {
@@ -45,9 +49,10 @@ function baueVollbildknopf(vollbild: Vollbild, schliesse: () => void): HTMLButto
 export class Pausenmenue {
   readonly fenster = baueFenster('pausenmenue', 'Pause');
   readonly #neueFassung: HTMLButtonElement;
+  readonly #zurKarte = baueKnopf('Zur Karte', () => this.fenster.close(ZUR_KARTE));
 
   constructor(tonwahl: Tonwahl, auswahl: Auswahl) {
-    const { album, eltern, toene, ladeNeueFassung, vollbild } = auswahl;
+    const { album, eltern, zurKarte, toene, ladeNeueFassung, vollbild } = auswahl;
     let wahl = tonwahl;
     const aendere = (teil: Partial<Tonwahl>) => {
       wahl = { ...wahl, ...teil };
@@ -57,8 +62,14 @@ export class Pausenmenue {
     weiter.autofocus = true;
     this.#neueFassung = baueKnopf('Neue Version laden', ladeNeueFassung);
     this.#neueFassung.hidden = true;
+    this.fenster.addEventListener('close', () => {
+      if (this.fenster.returnValue === ZUR_KARTE) {
+        zurKarte();
+      }
+    });
     this.fenster.append(
       weiter,
+      this.#zurKarte,
       this.#neueFassung,
       baue(
         'div',
@@ -85,8 +96,14 @@ export class Pausenmenue {
     this.#neueFassung.hidden = false;
   }
 
+  /** Auf der Karte selbst führt kein Knopf dorthin. */
+  bieteKarteAn(an: boolean): void {
+    this.#zurKarte.hidden = !an;
+  }
+
   oeffne(): void {
     if (!this.fenster.open) {
+      this.fenster.returnValue = '';
       this.fenster.showModal();
     }
   }

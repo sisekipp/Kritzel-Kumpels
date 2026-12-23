@@ -18,6 +18,8 @@ import { Anhalter } from './anhalter.ts';
 import { Spielablauf } from './ablauf.ts';
 import { malauftraege } from './bilder.ts';
 import { Geschichte } from './geschichte.ts';
+import { kartenauftraege } from './kartenbilder.ts';
+import { Kartenszene } from './kartenszene.ts';
 import { Klang } from './klang.ts';
 import { Ladeszene } from './ladeszene.ts';
 import { levelauftraege } from './levelbilder.ts';
@@ -58,22 +60,31 @@ function verfolgeEingaben(steuerung: Steuerung): { naechste(): Eingabe } {
   };
 }
 
-/** Führt vom Ladebalken zur Geschichte oder, wenn sie schon bekannt ist, direkt ins Level. */
-function baueLadeszene(
-  { einstellungen, beginn, fortschritt }: Vorgaben,
-  level: Level,
-  allesGeladen: () => void,
-): Ladeszene {
-  const mitGeschichte = fortschritt.istNeu && beginn.ort === undefined && !einstellungen.messung;
+/** Messläufe und Adressen mit einem Ort oder Level überspringen Geschichte und Karte. */
+function waehleErsteSzene({ einstellungen, beginn, fortschritt }: Vorgaben): string {
+  if (einstellungen.messung || beginn.imLevel || beginn.ort !== undefined) {
+    return 'level';
+  }
+  return fortschritt.istNeu ? 'geschichte' : 'karte';
+}
+
+/** Führt vom Ladebalken zur Geschichte oder, wenn sie schon bekannt ist, zur Karte. */
+function baueLadeszene(vorgaben: Vorgaben, level: Level, allesGeladen: () => void): Ladeszene {
+  const { einstellungen, fortschritt } = vorgaben;
+  const ersteSzene = waehleErsteSzene(vorgaben);
   return new Ladeszene({
-    auftraege: (texturen) => [...malauftraege(texturen), ...levelauftraege(texturen, level)],
+    auftraege: (texturen) => [
+      ...malauftraege(texturen),
+      ...levelauftraege(texturen, level),
+      ...(einstellungen.messung ? [] : kartenauftraege(texturen)),
+    ],
     zeige: zeigeLadestand,
     fertig: (szene) => {
       if (!einstellungen.messung) {
         fortschritt.beginneAbgleich();
         allesGeladen();
       }
-      szene.scene.start(mitGeschichte ? 'geschichte' : 'level');
+      szene.scene.start(ersteSzene);
     },
   });
 }
@@ -90,36 +101,45 @@ function beginneSelbstlauf(level: Level): Durchgang {
   return durchgang;
 }
 
-/** Setzt das Spiel zusammen und startet es: laden, Geschichte beim ersten Mal, dann Level 1. */
+const findeBuehne = () => document.querySelector<HTMLElement>('#spiel') ?? document.body;
+
+/** Setzt das Spiel zusammen und startet es: laden, Geschichte beim ersten Mal, dann die Karte. */
 export function starteSpiel(vorgaben: Vorgaben): Phaser.Game {
   const { einstellungen, beginn, ablage, fortschritt } = vorgaben;
-  const level = leseKarte(level1);
-  const [klang, anhalter] = [new Klang(ablage.tonwahl), new Anhalter()];
-  const buehne = document.querySelector<HTMLElement>('#spiel') ?? document.body;
+  const [level, klang, anhalter] = [leseKarte(level1), new Klang(ablage.tonwahl), new Anhalter()];
   const selbstlaufend = einstellungen.messung && beginn.ort === undefined;
   const wechsle = () => levelszene.wechsle();
-  const steuerung = new Steuerung(buehne, (befehl) =>
+  const steuerung = new Steuerung(findeBuehne(), (befehl) =>
     befehl === 'pause' ? ablauf.pausiere() : wechsle(),
   );
   const teile = { ablage, fortschritt, klang, anhalter, level };
-  const beginneNeu = () => void levelszene.scene.restart();
-  const ablauf = new Spielablauf(teile, steuerung, { wechsle, beginneNeu, selbstlaufend });
+  const ablauf = new Spielablauf(teile, steuerung, {
+    wechsle,
+    beginneNeu: () => void levelszene.scene.restart(),
+    zurKarte: () => void levelszene.scene.start('karte'),
+    selbstlaufend,
+  });
   const fenster = oeffneSpielfenster(einstellungen.stufe);
   const tasten = verfolgeEingaben(steuerung);
   const start = findeStart(level, beginn.ort);
-  const levelszene = new Levelszene({
+  const umgebung = {
     klang,
     anhalter,
     beobachter: ablauf,
     qualitaet: baueQualitaet(vorgaben, fenster),
-    neuerDurchgang: () => {
-      const { figuren: funde } = fortschritt.stand;
-      return selbstlaufend
+  };
+  const karte = new Kartenszene({ ...umgebung, steuerung, tasten, fortschritt, level });
+  const levelszene = new Levelszene({
+    ...umgebung,
+    neuerDurchgang: () =>
+      selbstlaufend
         ? beginneSelbstlauf(level)
-        : new Durchgang(level, { eingaben: tasten, funde, start });
-    },
+        : new Durchgang(level, { eingaben: tasten, funde: fortschritt.stand.figuren, start }),
   });
-  fortschritt.beobachte(() => levelszene.uebernimmFunde(fortschritt.stand.figuren));
+  fortschritt.beobachte(() => {
+    levelszene.uebernimmFunde(fortschritt.stand.figuren);
+    karte.frischeAuf();
+  });
   const laden = baueLadeszene(vorgaben, level, () => ablauf.allesGeladen());
-  return fenster.starte([laden, new Geschichte({ level, klang, anhalter }), levelszene]);
+  return fenster.starte([laden, new Geschichte({ level, klang, anhalter }), karte, levelszene]);
 }

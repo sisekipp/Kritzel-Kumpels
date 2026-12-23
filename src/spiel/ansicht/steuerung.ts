@@ -23,6 +23,8 @@ function zeigeTouchtasten(sichtbar: boolean): void {
 /** Bildschirmtasten für zwei Daumen, dazu Tastatur. Ein Tipp ins Bild lässt die Figur ebenfalls springen. */
 export class Steuerung {
   readonly stand = new Tastenstand();
+  /** Auf der Weltkarte meint ein Tipp ins Bild einen Ort und keinen Sprung. */
+  beiTipp: ((x: number, y: number) => void) | undefined;
   readonly #tasten: ReadonlyMap<HTMLButtonElement, Spielaktion>;
   readonly #befiehl: (befehl: Befehl) => void;
   #aktiv = true;
@@ -56,8 +58,12 @@ export class Steuerung {
         zeigeTouchtasten(true);
       }
     });
-    buehne.addEventListener('pointerdown', ({ pointerId }) => {
-      this.stand.druecke(`finger${pointerId}`, 'springen');
+    buehne.addEventListener('pointerdown', ({ pointerId, clientX, clientY }) => {
+      if (this.beiTipp === undefined) {
+        this.stand.druecke(`finger${pointerId}`, 'springen');
+      } else {
+        this.beiTipp(clientX, clientY);
+      }
     });
     leiste.addEventListener('pointerdown', (ereignis) => {
       leiste.setPointerCapture(ereignis.pointerId);
@@ -114,6 +120,10 @@ export class Steuerung {
       }
       ereignis.preventDefault();
       zeigeTouchtasten(false);
+      if (aktion === 'springen' && ereignis.repeat) {
+        // Eine noch gehaltene Taste darf nach Szenenwechsel oder Pause nichts Neues auslösen
+        return;
+      }
       if (aktion !== 'wechseln' && aktion !== 'pause') {
         this.stand.druecke(ereignis.code, aktion);
       } else if (!ereignis.repeat) {
