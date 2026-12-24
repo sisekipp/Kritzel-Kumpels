@@ -7,20 +7,26 @@ import type { Welt } from './welt.ts';
 
 const RUECKEN = 10;
 
-/** Startfigur und gefundene Figuren mit Fähigkeit, immer in derselben Reihenfolge. */
-export function spielbareFiguren(funde: ReadonlySet<Figurkennung>): Figurkennung[] {
+/**
+ * Startfigur und gefundene Figuren mit Fähigkeit, immer in derselben Reihenfolge. Bringt ein Level
+ * sein eigenes Team mit, stehen genau diese Figuren bereit, ob gefunden oder nicht.
+ */
+export function spielbareFiguren(
+  funde: ReadonlySet<Figurkennung>,
+  team: readonly Figurkennung[] = [],
+): Figurkennung[] {
+  const dabei = team.length > 0 ? new Set(team) : funde;
   return FIGURENKENNUNGEN.filter(
     (kennung) =>
       kennung === STARTFIGUR ||
-      (funde.has(kennung) && figurdaten(kennung).faehigkeit !== undefined),
+      (dabei.has(kennung) && figurdaten(kennung).faehigkeit !== undefined),
   );
 }
 
 export function naechsteFigur(
   aktuelle: Figurkennung,
-  funde: ReadonlySet<Figurkennung>,
+  auswahl: readonly Figurkennung[],
 ): Figurkennung {
-  const auswahl = spielbareFiguren(funde);
   return auswahl[(auswahl.indexOf(aktuelle) + 1) % auswahl.length] ?? aktuelle;
 }
 

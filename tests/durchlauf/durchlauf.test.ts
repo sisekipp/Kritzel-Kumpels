@@ -47,10 +47,17 @@ function erwarteAlles({ zustand }: Partie, nummer: number): void {
 }
 
 describe.each(NUMMERN)('Aufgezeichnete Durchgänge durch Level %i', (nummer) => {
-  it('erreicht das Ziel allein mit der Startfigur', () => {
-    const { ende, stuerze } = spieleAb(nummer, 'nur-startfigur');
+  const mitTeam = liesLevel(nummer).team.length > 0;
+
+  it(`erreicht das Ziel ${mitTeam ? 'mit dem Team' : 'allein mit der Startfigur'}`, () => {
+    const name = mitTeam ? 'mit-team' : 'nur-startfigur';
+    const { ende, stuerze } = spieleAb(nummer, name);
     expect(ende.zustand.geschafft).toBe(true);
-    expect(ende.figur.koerper.kennung).toBe('original1');
+    expect(
+      lies(name === 'mit-team' ? `level${nummer}-${name}` : `level${nummer}-nur-startfigur`).some(
+        (teil) => typeof teil === 'string',
+      ),
+    ).toBe(mitTeam);
     expect(stuerze).toBe(0);
   });
 

@@ -6,7 +6,6 @@ import { groesseVon, mitRand } from '../levelbilder.ts';
 import {
   FEDERMALER,
   maleKlangtaste,
-  maleNote,
   maleWippbock,
   maleWippbrett,
   SINKMALER,
@@ -34,7 +33,6 @@ import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
 
 export const NEUBILD = {
-  note: 'note',
   blase: 'seifenblase',
   pusteblume: 'pusteblume',
   rohrwand: 'rohrwand',
@@ -111,19 +109,16 @@ function nachgiebige(teile: Bauteile, { sinkt = 'stein' }: Weltbild): Bild[] {
         maleKlangtaste(stift, groesse, ton),
       );
     }),
-    ...(klangtasten.length > 0
-      ? [{ name: NEUBILD.note, masse: { breite: 64, hoehe: 74 }, male: maleNote }]
-      : []),
   ];
 }
 
-function lorenbilder({ reittiere }: Bauteile): Bild[] {
+function lorenbilder({ reittiere }: Bauteile, lore = maleLore): Bild[] {
   const gleise = reittiere.flatMap(({ gleis }) => (gleis === undefined ? [] : [gleis]));
   if (gleise.length === 0) {
     return [];
   }
   return [
-    { name: NEUBILD.lore, masse: LORENBLATT, male: maleLore },
+    { name: NEUBILD.lore, masse: LORENBLATT, male: lore },
     { name: NEUBILD.rad, masse: LORENRAD, male: maleLorenrad },
     { name: NEUBILD.gleis, masse: GLEISKACHEL, male: (stift) => maleGleis(stift, GLEISKACHEL) },
     ...gleise.flatMap(findeBoecke).map(({ y }) => {
@@ -163,6 +158,6 @@ function reisebilder({ griffe }: Bauteile): Bild[] {
 export const neubilder = (teile: Bauteile, weltbild: Weltbild): Bild[] => [
   ...federnde(teile),
   ...nachgiebige(teile, weltbild),
-  ...lorenbilder(teile),
+  ...lorenbilder(teile, weltbild.lore),
   ...reisebilder(teile),
 ];

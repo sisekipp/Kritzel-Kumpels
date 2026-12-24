@@ -33,7 +33,7 @@ export function spiele(level: Level, partie: Partie, eingabe: Eingabe): Partie {
 export function tausche(level: Level, partie: Partie, zu: Figurkennung): Partie {
   const { figur, zustand } = partie;
   const koerper = wechsle(figur.koerper, zu, begehbareWelt(level, zustand));
-  if (koerper === undefined || !spielbareFiguren(zustand.funde).includes(zu)) {
+  if (koerper === undefined || !spielbareFiguren(zustand.funde, level.team).includes(zu)) {
     throw new Error(`Wechsel zu ${zu} ist bei x = ${figur.koerper.x} nicht möglich`);
   }
   return { ...partie, figur: { ...figur, koerper } };

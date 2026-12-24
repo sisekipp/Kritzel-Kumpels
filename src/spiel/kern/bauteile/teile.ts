@@ -1,5 +1,13 @@
 import type { Hoehenlinie, Kasten, Punkt } from '../welt.ts';
-import type { Gleis, Klangtaste, Reise, Sinkbrett, Stroemung, Wippe } from './neuteile.ts';
+import type {
+  Gleis,
+  Klangtaste,
+  Reise,
+  Sinkbrett,
+  Stroemung,
+  Taktbrett,
+  Wippe,
+} from './neuteile.ts';
 
 /** Gleichmäßiger Weg zwischen zwei Orten; `weg` führt vom Ort zum Umkehrpunkt. */
 export interface Fahrt {
@@ -92,7 +100,7 @@ interface Kanone extends Punkt {
 }
 
 export interface Belag {
-  readonly art: 'eis' | 'links' | 'rechts';
+  readonly art: 'eis' | 'honig' | 'links' | 'rechts';
   readonly flaeche: Kasten;
 }
 
@@ -126,7 +134,7 @@ interface Hinweis extends Punkt {
 }
 
 /** Was der Zauberstern für kurze Zeit mit der Figur macht. */
-export type Zauberart = 'mond' | 'flitz' | 'huepf';
+export type Zauberart = 'mond' | 'flitz' | 'huepf' | 'magnet';
 
 /** Alles im Level, was von selbst etwas tut oder auf Berührung antwortet. */
 export interface Bauteile {
@@ -147,6 +155,7 @@ export interface Bauteile {
   readonly wippen: readonly Wippe[];
   readonly sinkbretter: readonly Sinkbrett[];
   readonly klangtasten: readonly Klangtaste[];
+  readonly taktbretter: readonly Taktbrett[];
   readonly wunderkisten: readonly Wunderkiste[];
   readonly schalter: readonly Schalter[];
   readonly tore: readonly Tor[];
@@ -178,6 +187,7 @@ export const KEINE_BAUTEILE: Bauteile = {
   wippen: [],
   sinkbretter: [],
   klangtasten: [],
+  taktbretter: [],
   wunderkisten: [],
   schalter: [],
   tore: [],

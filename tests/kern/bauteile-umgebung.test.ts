@@ -4,7 +4,7 @@ import { setzeEin, ZAUBERDAUER } from '../../src/spiel/kern/spielfigur.ts';
 import { fuehreVor, gipfel, LEVEL, mal, mitTeilen, steht } from './hilfe.ts';
 
 const ueberall = { links: 0, rechts: 4000, unten: 0, oben: 872 };
-const belag = (art: 'eis' | 'links' | 'rechts') =>
+const belag = (art: 'eis' | 'honig' | 'links' | 'rechts') =>
   mitTeilen({ belaege: [{ art, flaeche: { ...ueberall, oben: 20 } }] });
 const verzaubert = (zauber: Bauteile['zauber'], teile: Partial<Bauteile> = {}) =>
   mitTeilen({ zauber, zaubersterne: [{ x: 500, y: 100 }], ...teile });
@@ -61,6 +61,11 @@ describe('Aufwind', () => {
 });
 
 describe('Beläge', () => {
+  it('Honig lässt nur halb so schnell laufen', () => {
+    const verlauf = fuehreVor(belag('honig'), mal(60, { laufen: 1 }));
+    expect(verlauf.at(-1)?.x).toBeCloseTo(500 + 420 * 0.5);
+  });
+
   it('Eis lässt langsam anlaufen und lange weiterrutschen', () => {
     const verlauf = fuehreVor(belag('eis'), [...mal(60, { laufen: 1 }), ...mal(60)]);
     const [mitte, ende] = [verlauf[59]?.x ?? 0, verlauf.at(-1)?.x ?? 0];
@@ -101,6 +106,20 @@ describe('Zauberstern', () => {
     expect(verlauf[1]?.figur.vorfaelle).toEqual([{ art: 'gefedert', id: '' }]);
     expect(gipfel(verlauf)).toBeGreaterThan(260);
     expect(gipfel(verlauf)).toBeLessThan(295);
+  });
+
+  it('zieht mit dem Magnetzauber Stifte von weitem an, sonst nur beim Berühren', () => {
+    // Halbe Breite der Figur: 29; ihr Kopf reicht bis 200
+    const stifte = [
+      { id: 'nah', x: 500 + 29 + 239, y: 100 },
+      { id: 'fern', x: 500 + 29 + 241, y: 100 },
+    ];
+    const gesammelt = (zauber: Bauteile['zauber']) => {
+      const level = { ...verzaubert(zauber), stifte };
+      return [...(fuehreVor(level, mal(5)).at(-1)?.zustand.stifte ?? [])];
+    };
+    expect(gesammelt('magnet')).toEqual(['nah']);
+    expect(gesammelt('mond')).toEqual([]);
   });
 
   it('macht Zauberbretter fest und wirkt nur eine Weile', () => {

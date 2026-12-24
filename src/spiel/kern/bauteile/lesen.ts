@@ -7,9 +7,9 @@ import { KEINE_BAUTEILE } from './teile.ts';
 import type { Bauteile, Belag, Trampolin, Wunderkiste, Zauberart } from './teile.ts';
 import { Umrechner, waehle, zahl } from './umrechner.ts';
 
-const BELAEGE: readonly Belag['art'][] = ['eis', 'links', 'rechts'];
+const BELAEGE: readonly Belag['art'][] = ['eis', 'honig', 'links', 'rechts'];
 const TRAMPOLINE: readonly Trampolin['art'][] = ['tuch', 'pudding', 'wolke', 'pilz', 'trommel'];
-const ZAUBER: readonly Zauberart[] = ['mond', 'flitz', 'huepf'];
+const ZAUBER: readonly Zauberart[] = ['mond', 'flitz', 'huepf', 'magnet'];
 
 function leseKiste(objekt: Tiledobjekt, flaeche: Kasten): Wunderkiste {
   const stern = objekt.werte.get('stern');

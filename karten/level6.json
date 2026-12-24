@@ -1697,18 +1697,6 @@
           "point": true
         },
         {
-          "id": 47,
-          "name": "tierarzt",
-          "type": "",
-          "x": 3820,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 73,
           "name": "astronaut",
           "type": "",

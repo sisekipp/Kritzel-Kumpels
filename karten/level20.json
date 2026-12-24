@@ -2030,18 +2030,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 56,
-          "name": "original2",
-          "type": "",
-          "x": 6750,
-          "y": 552,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

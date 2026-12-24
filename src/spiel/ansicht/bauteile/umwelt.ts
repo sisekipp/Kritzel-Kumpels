@@ -20,7 +20,7 @@ interface Windstrich {
   readonly versatz: number;
 }
 
-/** Eis, Laufbänder, Aufwind und Wasser. */
+/** Eis, Honig, Laufbänder, Aufwind und Wasser. */
 export class Umwelt {
   readonly #szene: Phaser.Scene;
   readonly #baender: readonly Bahn[];
@@ -34,7 +34,7 @@ export class Umwelt {
     this.#gewaesser = teile.gewaesser;
     this.#baender = teile.belaege.flatMap((belag) => {
       const bahn = this.#legeBelag(belag);
-      return belag.art === 'eis' ? [] : [bahn];
+      return belag.art === 'links' || belag.art === 'rechts' ? [bahn] : [];
     });
     this.#stroemungen = new Stroemungsschau(szene, teile.stroemungen, windfarbe);
     this.#striche = teile.aufwinde.flatMap((saeule) => this.#stelleSaeule(saeule, windfarbe));
@@ -65,7 +65,7 @@ export class Umwelt {
   }
 
   #legeBelag({ art, flaeche: { links, rechts } }: Belag): Bahn {
-    const name = art === 'eis' ? TEILBILD.eis : TEILBILD.band;
+    const name = art === 'links' || art === 'rechts' ? TEILBILD.band : TEILBILD[art];
     const bahn = this.#szene.add
       .tileSprite(links, BODENLINIE - 8, rechts - links, BELAGSTIEFE, name)
       .setOrigin(0)

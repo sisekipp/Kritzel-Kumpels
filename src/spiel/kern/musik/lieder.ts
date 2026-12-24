@@ -1,6 +1,10 @@
 import { lied } from './kurzschrift.ts';
 import { LIEDER_11_BIS_15 } from './lieder11bis15.ts';
 import { LIEDER_16_BIS_20 } from './lieder16bis20.ts';
+import { LIEDER_21_BIS_25 } from './lieder21bis25.ts';
+import { LIEDER_26_BIS_30 } from './lieder26bis30.ts';
+import { LIEDER_31_BIS_35 } from './lieder31bis35.ts';
+import { LIEDER_36_BIS_40 } from './lieder36bis40.ts';
 import { NEUE_LIEDER } from './neuelieder.ts';
 import type { Stueck } from './stueck.ts';
 
@@ -163,6 +167,10 @@ export const LIEDER = {
   ...NEUE_LIEDER,
   ...LIEDER_11_BIS_15,
   ...LIEDER_16_BIS_20,
+  ...LIEDER_21_BIS_25,
+  ...LIEDER_26_BIS_30,
+  ...LIEDER_31_BIS_35,
+  ...LIEDER_36_BIS_40,
 } satisfies Record<string, readonly [Stueck, ...Stueck[]]>;
 
 export type Spielort = keyof typeof LIEDER;

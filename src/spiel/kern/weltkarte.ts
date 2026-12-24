@@ -11,7 +11,7 @@ export interface Station extends Punkt {
   readonly ueber?: readonly Punkt[];
 }
 
-export const KARTENBREITE = 9520;
+export const KARTENBREITE = 18715;
 
 /** Von links nach rechts in Spielreihenfolge. */
 export const STATIONEN: readonly Station[] = [
@@ -36,6 +36,26 @@ export const STATIONEN: readonly Station[] = [
   { art: 'level', nummer: 18, x: 8270, y: 540, ueber: [{ x: 8057, y: 710 }] },
   { art: 'level', nummer: 19, x: 8695, y: 720, ueber: [{ x: 8482, y: 560 }] },
   { art: 'level', nummer: 20, x: 9120, y: 540, ueber: [{ x: 8907, y: 710 }] },
+  { art: 'level', nummer: 21, x: 9680, y: 720, ueber: [{ x: 9510, y: 640 }] },
+  { art: 'level', nummer: 22, x: 10105, y: 540, ueber: [{ x: 9892, y: 710 }] },
+  { art: 'level', nummer: 23, x: 10530, y: 720, ueber: [{ x: 10317, y: 560 }] },
+  { art: 'level', nummer: 24, x: 10955, y: 540, ueber: [{ x: 10742, y: 710 }] },
+  { art: 'level', nummer: 25, x: 11380, y: 720, ueber: [{ x: 11167, y: 560 }] },
+  { art: 'level', nummer: 26, x: 11805, y: 540, ueber: [{ x: 11592, y: 710 }] },
+  { art: 'level', nummer: 27, x: 12230, y: 720, ueber: [{ x: 12017, y: 560 }] },
+  { art: 'level', nummer: 28, x: 12655, y: 540, ueber: [{ x: 12442, y: 710 }] },
+  { art: 'level', nummer: 29, x: 13080, y: 720, ueber: [{ x: 12867, y: 560 }] },
+  { art: 'level', nummer: 30, x: 13505, y: 540, ueber: [{ x: 13292, y: 710 }] },
+  { art: 'level', nummer: 31, x: 14490, y: 720, ueber: [{ x: 13995, y: 640 }] },
+  { art: 'level', nummer: 32, x: 14915, y: 540, ueber: [{ x: 14702, y: 710 }] },
+  { art: 'level', nummer: 33, x: 15340, y: 720, ueber: [{ x: 15127, y: 560 }] },
+  { art: 'level', nummer: 34, x: 15765, y: 540, ueber: [{ x: 15552, y: 710 }] },
+  { art: 'level', nummer: 35, x: 16190, y: 720, ueber: [{ x: 15977, y: 560 }] },
+  { art: 'level', nummer: 36, x: 16615, y: 540, ueber: [{ x: 16402, y: 710 }] },
+  { art: 'level', nummer: 37, x: 17040, y: 720, ueber: [{ x: 16827, y: 560 }] },
+  { art: 'level', nummer: 38, x: 17465, y: 540, ueber: [{ x: 17252, y: 710 }] },
+  { art: 'level', nummer: 39, x: 17890, y: 720, ueber: [{ x: 17677, y: 560 }] },
+  { art: 'level', nummer: 40, x: 18315, y: 540, ueber: [{ x: 18102, y: 710 }] },
 ];
 
 export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boolean {
@@ -57,11 +77,28 @@ export function findeAnfang(stationen: readonly Station[], stand: Spielstand): n
   return Math.max(1, (naechste === -1 ? stationen.length : naechste) - 1);
 }
 
+interface Sicht {
+  readonly links: number;
+  readonly rechts: number;
+}
+
 interface Blattwahl {
   readonly nummern: readonly number[];
   /** Zu sehen und deshalb sofort zu malen. */
   readonly eilig: boolean;
 }
+
+/** Wie weit ein Blatt vom sichtbaren Ausschnitt entfernt liegt. */
+const entferne = (nummer: number, breite: number, { links, rechts }: Sicht): number =>
+  Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
+
+/** Blätter, die so weit weg sind, dass ihr Speicher frei werden darf. */
+export const findeFerne = (
+  gemalt: Iterable<number>,
+  breite: number,
+  sicht: Sicht,
+): readonly number[] =>
+  [...gemalt].filter((nummer) => entferne(nummer, breite, sicht) > breite * 2.5);
 
 /**
  * Welche Blätter der Landschaft jetzt zu malen sind: alle sichtbaren auf einmal, danach einzeln, was
@@ -70,10 +107,9 @@ interface Blattwahl {
 export function waehleBlaetter(
   fehlend: ReadonlySet<number>,
   breite: number,
-  { links, rechts }: { readonly links: number; readonly rechts: number },
+  sicht: Sicht,
 ): Blattwahl {
-  const weg = (nummer: number) =>
-    Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
+  const weg = (nummer: number) => entferne(nummer, breite, sicht);
   const kuerzester = Math.min(...[...fehlend].map(weg));
   const naechste = [...fehlend].filter((nummer) => weg(nummer) === kuerzester);
   if (kuerzester === 0) {

@@ -18,6 +18,26 @@ import lauf17 from '../../../karten/durchlauf/level17-alles-gefunden.json';
 import lauf18 from '../../../karten/durchlauf/level18-alles-gefunden.json';
 import lauf19 from '../../../karten/durchlauf/level19-alles-gefunden.json';
 import lauf20 from '../../../karten/durchlauf/level20-alles-gefunden.json';
+import lauf21 from '../../../karten/durchlauf/level21-alles-gefunden.json';
+import lauf22 from '../../../karten/durchlauf/level22-alles-gefunden.json';
+import lauf23 from '../../../karten/durchlauf/level23-alles-gefunden.json';
+import lauf24 from '../../../karten/durchlauf/level24-alles-gefunden.json';
+import lauf25 from '../../../karten/durchlauf/level25-alles-gefunden.json';
+import lauf26 from '../../../karten/durchlauf/level26-alles-gefunden.json';
+import lauf27 from '../../../karten/durchlauf/level27-alles-gefunden.json';
+import lauf28 from '../../../karten/durchlauf/level28-alles-gefunden.json';
+import lauf29 from '../../../karten/durchlauf/level29-alles-gefunden.json';
+import lauf30 from '../../../karten/durchlauf/level30-alles-gefunden.json';
+import lauf31 from '../../../karten/durchlauf/level31-alles-gefunden.json';
+import lauf32 from '../../../karten/durchlauf/level32-alles-gefunden.json';
+import lauf33 from '../../../karten/durchlauf/level33-alles-gefunden.json';
+import lauf34 from '../../../karten/durchlauf/level34-alles-gefunden.json';
+import lauf35 from '../../../karten/durchlauf/level35-alles-gefunden.json';
+import lauf36 from '../../../karten/durchlauf/level36-alles-gefunden.json';
+import lauf37 from '../../../karten/durchlauf/level37-alles-gefunden.json';
+import lauf38 from '../../../karten/durchlauf/level38-alles-gefunden.json';
+import lauf39 from '../../../karten/durchlauf/level39-alles-gefunden.json';
+import lauf40 from '../../../karten/durchlauf/level40-alles-gefunden.json';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { leseAufzeichnung } from '../kern/aufzeichnung.ts';
 import { Durchgang } from '../kern/durchgang.ts';
@@ -52,6 +72,26 @@ const LAEUFE: readonly unknown[] = [
   lauf18,
   lauf19,
   lauf20,
+  lauf21,
+  lauf22,
+  lauf23,
+  lauf24,
+  lauf25,
+  lauf26,
+  lauf27,
+  lauf28,
+  lauf29,
+  lauf30,
+  lauf31,
+  lauf32,
+  lauf33,
+  lauf34,
+  lauf35,
+  lauf36,
+  lauf37,
+  lauf38,
+  lauf39,
+  lauf40,
 ];
 /** Ab Level 2 rechnen die Aufzeichnungen mit den Figuren, die etwas Besonderes können. */
 const KOENNER: readonly Figurkennung[] = ['pupsmann', 'superhund', 'muellmann'];

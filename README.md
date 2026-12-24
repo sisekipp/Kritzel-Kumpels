@@ -2,7 +2,20 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In zwanzig Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
+Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In vierzig Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Acht Figuren können etwas Besonderes:
+
+| Figur              | Fähigkeit                               |
+| ------------------ | --------------------------------------- |
+| Superhund          | fliegt eine Weile                       |
+| Pups-Mann          | springt in der Luft ein zweites Mal     |
+| Müllmann           | räumt Müllhaufen weg                    |
+| Feuerwehrmann      | löscht Feuer                            |
+| Rockstar           | weckt schlafende Riesen mit der Gitarre |
+| Bauarbeiter        | baut Brücken                            |
+| Ritter             | geht in seiner Rüstung durch Dornen     |
+| Extralanger Dackel | kriecht durch niedrige Tunnel           |
+
+In neun Team-Leveln stehen die passenden Figuren von Anfang an bereit, und nur wer an der richtigen Stelle wechselt, kommt weiter. Schilder und der gelb leuchtende Wechselknopf zeigen, wer gebraucht wird.
 
 Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Ein geschafftes Level öffnet das nächste.
 
@@ -28,8 +41,28 @@ Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Sta
 | 18    | Im Zauberwald         | hohle Bäume, Lianen, Leuchtpilze, Pusteblumen          |
 | 19    | Musikland             | Riesenklavier und Trommeln, die klingen                |
 | 20    | Das große Traumfest   | von allem etwas                                        |
+| 21    | Auf dem Bauernhof     | Traktor fahren, Magnetstern                            |
+| 22    | Bei der Feuerwehr     | Team: Feuerwehrmann, Pups-Mann                         |
+| 23    | Im Wilden Westen      | mit der Westernbahn über Schluchten springen, Kanone   |
+| 24    | Im Ritterland         | Team: Ritter, Superhund                                |
+| 25    | Unter der Stadt       | Team: Dackel, Müllmann; Rohre                          |
+| 26    | Auf der Großbaustelle | Team: Bauarbeiter, Pups-Mann                           |
+| 27    | Im Uhrwerk            | Bretter, die im Takt erscheinen und verschwinden       |
+| 28    | Die Leuchthöhle       | dunkel, eine Lampe leuchtet rund um die Figur          |
+| 29    | Am Drachenberg        | Team: Rockstar, Ritter                                 |
+| 30    | Im Weihnachtsdorf     | Schlittenfahrt, glattes Eis                            |
+| 31    | Im Malbuch            | wird mit jedem Buntstift bunter                        |
+| 32    | In der Wüste          | auf dem Kamel reiten                                   |
+| 33    | Im Kinderzimmer       | Seilbahnen                                             |
+| 34    | In der Roboterstadt   | Portale                                                |
+| 35    | Manege frei!          | Team: Pups-Mann, Superhund, Dackel                     |
+| 36    | Die versunkene Stadt  | Tauchen, Strömungen, Seifenblase                       |
+| 37    | Im Bienenstock        | Honig, der an den Füßen klebt; Pusteblumen             |
+| 38    | In der Monsterschule  | Team: Rockstar, Dackel, Müllmann                       |
+| 39    | In der Riesenküche    | Team: Superhund, Feuerwehrmann, Bauarbeiter            |
+| 40    | Das große Kumpelfest  | Team aus allen acht Figuren                            |
 
-In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt oder hüpft von selbst. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Alle Figuren bewegen Kopf, Arme, Beine und Füße. Bälle, Dosen und Bauklötze lassen sich umrennen. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
+In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt, hüpft von selbst oder zieht Buntstifte an. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Alle Figuren bewegen Kopf, Arme, Beine und Füße. Bälle, Dosen und Bauklötze lassen sich umrennen. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
 
 Dass alles auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft, ist das Ziel, aber dort noch nicht gemessen.
 
@@ -51,13 +84,13 @@ Jede Welt hat eine eigene Playlist mit drei Liedern, die Karte zwei. Die Titelka
 
 ## Bedienung
 
-| Aktion    | Touch                          | Tastatur                          |
-| --------- | ------------------------------ | --------------------------------- |
-| Laufen    | gelbe Pfeiltasten              | Pfeiltasten oder A und D          |
-| Springen  | rote Taste oder Tipp aufs Bild | Leertaste, Pfeil nach oben oder W |
-| Fähigkeit | grüne Taste mit Stern          | E                                 |
-| Wechseln  | runder Knopf mit Figur         | Q                                 |
-| Pause     | runder Knopf oben rechts       | Escape                            |
+| Aktion    | Touch                                                             | Tastatur                          |
+| --------- | ----------------------------------------------------------------- | --------------------------------- |
+| Laufen    | gelbe Pfeiltasten                                                 | Pfeiltasten oder A und D          |
+| Springen  | rote Taste oder Tipp aufs Bild                                    | Leertaste, Pfeil nach oben oder W |
+| Fähigkeit | grüne Taste mit Stern                                             | E                                 |
+| Wechseln  | runder Knopf mit Figur, im Team auch die Leiste mit allen Figuren | Q                                 |
+| Pause     | runder Knopf oben rechts                                          | Escape                            |
 
 Auf der Karte führt Laufen zur nächsten Station, Springen oder Enter betritt sie. Antippen geht auch: einmal zum Hinlaufen, noch einmal zum Betreten.
 
@@ -121,14 +154,18 @@ Gespielt wird unter <https://kritzel-kumpels.kipping-sebastian.workers.dev/>. Wa
 
 ## Level bearbeiten
 
-Die Karten `karten/level1.json` bis `level20.json` lassen sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
+Die Karten `karten/level1.json` bis `level40.json` lassen sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur (in Team-Leveln mit dem Team) und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
 
 ### Ein Level ergänzen
 
-1. Karte `karten/level21.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
+1. Karte `karten/level41.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
 2. In `src/spiel/kern/levelverzeichnis.ts` Name und Welt eintragen, in `weltkarte.ts` die Station, `LEVELZAHL` in `src/protokoll/spielstand.ts` erhöhen.
-3. `pnpm durchlauf 21` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
+3. `pnpm durchlauf 41` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
 4. Eine neue Welt braucht außerdem ein Weltbild in `ansicht/papier/welten` mit Farben für die Titelkarte in `menue.css` und Lieder in `kern/musik`.
+
+### Ein Team-Level bauen
+
+Die Karteneigenschaft `team` nennt die Figuren, etwa `ritter,superhund`. Die Ebene `hindernisse` enthält Feuer, Schläfer und Bauplätze, die Ebene `kumpelstellen` die Bereiche, in denen eine Figur gebraucht wird; sie sollen an beiden Enden etwa 150 über das Hindernis hinausreichen. `tests/durchlauf/team.test.ts` weist nach, dass die Startfigur allein nicht vorbeikommt.
 
 Umfallendes Spielzeug kommt in die Punktebene `spielzeug`, erlaubt sind `ball`, `dose` und `klotz`. Es wird mit Matter.js berechnet und darf für keinen Weg nötig sein, denn die Spielregeln kennen es nicht.
 

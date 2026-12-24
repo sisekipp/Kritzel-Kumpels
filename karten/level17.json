@@ -1871,18 +1871,6 @@
       "name": "figuren",
       "objects": [
         {
-          "id": 42,
-          "name": "pizzabote",
-          "type": "",
-          "x": 3950,
-          "y": 372,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 66,
           "name": "feuerwehrmann",
           "type": "",

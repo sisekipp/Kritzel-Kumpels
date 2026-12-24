@@ -18,11 +18,14 @@ import {
   maleZauberbrett,
 } from '../papier/laufteile.ts';
 import type { Groesse } from '../papier/pappteile.ts';
+import { maleHonig } from '../papier/wegteile.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
 import { fahrbilder } from './fahrbilder.ts';
+import { hindernisbilder } from './hindernisbilder.ts';
 import { neubilder } from './neubilder.ts';
 import { kulissenbilder, maleTierbild } from './tierbilder.ts';
+import { wegbilder } from './wegbilder.ts';
 
 export const TEILBILD = {
   kisteVoll: 'wunderkiste-voll',
@@ -32,6 +35,7 @@ export const TEILBILD = {
   kanone: 'kanone',
   schild: 'hinweisschild',
   eis: 'eis',
+  honig: 'honig',
   band: 'laufband',
   saeule: 'saeule',
 } as const;
@@ -65,6 +69,7 @@ function flaechen(): Bild[] {
   const saeule = { breite: 64, hoehe: 8 };
   return [
     { name: TEILBILD.eis, masse: kachel, male: (stift) => maleEis(stift, kachel) },
+    { name: TEILBILD.honig, masse: kachel, male: (stift) => maleHonig(stift, kachel) },
     { name: TEILBILD.band, masse: kachel, male: (stift) => maleLaufband(stift, kachel) },
     { name: TEILBILD.saeule, masse: saeule, male: (stift) => maleSaeule(stift, saeule) },
   ];
@@ -102,7 +107,8 @@ function einzelteile({ wunderkisten, tore, trampoline }: Level['teile'], art: 't
 }
 
 /** Bilder für alles im Level, was sich bewegt oder auf Berührung antwortet. */
-export function bauteilbilder({ teile }: Level, weltbild: Weltbild): Bild[] {
+export function bauteilbilder(level: Level, weltbild: Weltbild): Bild[] {
+  const { teile } = level;
   const zauberbreiten = teile.zauberbretter.map(
     (linie) => (linie.at(-1)?.x ?? 0) - (linie[0]?.x ?? 0),
   );
@@ -120,6 +126,8 @@ export function bauteilbilder({ teile }: Level, weltbild: Weltbild): Bild[] {
     ...teile.tiere.map(({ art }) => maleTierbild(art)),
     ...fahrbilder(teile, weltbild),
     ...neubilder(teile, weltbild),
+    ...wegbilder(teile),
+    ...hindernisbilder(level),
     ...kulissenbilder(weltbild),
   ];
 }

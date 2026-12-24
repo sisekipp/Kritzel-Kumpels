@@ -12,7 +12,7 @@ const karte = liesLevel(1);
 const lauf = { naechste: () => taste({ laufen: 1 }) };
 const ruhe = { naechste: () => RUHE };
 
-const leer: Level = { ...karte, stifte: [], verstecke: [], muell: [], gefahren: [] };
+const leer: Level = { ...karte, stifte: [], verstecke: [], hindernisse: [], gefahren: [] };
 
 describe('Durchgang', () => {
   it('meldet jedes Ereignis nur einmal', () => {
@@ -28,7 +28,7 @@ describe('Durchgang', () => {
   it('gibt den Weg frei, sobald der Müll geräumt ist', () => {
     const durchgang = new Durchgang(karte, { eingaben: ruhe, funde: [] });
     const vorher = durchgang.welt.kaesten.length;
-    expect(durchgang.melde({ art: 'geraeumt', id: karte.muell[0]?.id ?? '' })).toBe(true);
+    expect(durchgang.melde({ art: 'geraeumt', id: karte.hindernisse[0]?.id ?? '' })).toBe(true);
     expect(durchgang.welt.kaesten).toHaveLength(vorher - 1);
   });
 

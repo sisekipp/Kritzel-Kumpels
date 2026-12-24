@@ -5,7 +5,15 @@ import type { Bauteile, Griff, Reittier, Riesenrad } from './teile.ts';
 import { waehle, zahl } from './umrechner.ts';
 import type { Umrechner } from './umrechner.ts';
 
-const GRIFFE: readonly Griff['art'][] = ['liane', 'ballon', 'blase', 'pusteblume', 'rohr'];
+const GRIFFE: readonly Griff['art'][] = [
+  'liane',
+  'ballon',
+  'blase',
+  'pusteblume',
+  'rohr',
+  'portal',
+  'seilbahn',
+];
 
 export type Lies = <Teil>(name: string, baue: (objekt: Tiledobjekt) => Teil) => Teil[];
 

@@ -1842,18 +1842,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 48,
-          "name": "vampir",
-          "type": "",
-          "x": 4380,
-          "y": 472,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

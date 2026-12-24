@@ -1817,18 +1817,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 102,
-          "name": "klopapiermann",
-          "type": "",
-          "x": 10420,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

@@ -26,6 +26,8 @@ describe('Bauteile einer Karte', () => {
           objekt(29, 'blase', [41, 772], { wegX: 5, wegY: 90, dauer: 100 }),
           objekt(30, 'pusteblume', [42, 772], { wegX: 5, wegY: 90, dauer: 100 }),
           objekt(31, 'rohr', [43, 772], { wegX: 5, wegY: 90, dauer: 100 }),
+          objekt(38, 'portal', [44, 772], { wegX: 5, wegY: 90, dauer: 100 }),
+          objekt(39, 'seilbahn', [45, 772], { wegX: 5, wegY: 90, dauer: 100 }),
         ),
         ebene('reittiere', objekt(23, 'dino', [60, 872], { laenge: 900 }), {
           ...objekt(32, 'lore', [80, 772]),
@@ -39,6 +41,7 @@ describe('Bauteile einer Karte', () => {
         ebene('wippen', objekt(34, '', [20, 672, 300, 24])),
         ebene('sinkbretter', objekt(35, '', [30, 672, 150, 24], { tiefe: 90 })),
         ebene('klangtasten', objekt(36, '', [40, 832, 80, 24], { ton: 5 })),
+        ebene('taktbretter', objekt(37, '', [50, 672, 150, 24], { dauer: 180, versatz: 90 })),
         ebene('geysire', objekt(24, '', [70, 372, 100, 500], { dauer: 200 })),
         ebene('broeselbretter', objekt(5, '', [300, 772, 100, 24])),
         ebene('tiere', objekt(6, 'krabbe', [400, 872], { wegX: 50, wegY: 0, dauer: 120 })),
@@ -78,6 +81,8 @@ describe('Bauteile einer Karte', () => {
         { id: '29', art: 'blase', ort: { x: 41, y: 100 }, weg: { x: 5, y: 90 }, dauer: 100 },
         { id: '30', art: 'pusteblume', ort: { x: 42, y: 100 }, weg: { x: 5, y: 90 }, dauer: 100 },
         { id: '31', art: 'rohr', ort: { x: 43, y: 100 }, weg: { x: 5, y: 90 }, dauer: 100 },
+        { id: '38', art: 'portal', ort: { x: 44, y: 100 }, weg: { x: 5, y: 90 }, dauer: 100 },
+        { id: '39', art: 'seilbahn', ort: { x: 45, y: 100 }, weg: { x: 5, y: 90 }, dauer: 100 },
       ],
       reittiere: [
         { id: '23', art: 'dino', ort: { x: 60, y: 0 }, laenge: 900 },
@@ -97,6 +102,7 @@ describe('Bauteile einer Karte', () => {
       wippen: [{ id: '34', drehpunkt: { x: 170, y: 200 }, breite: 300 }],
       sinkbretter: [{ id: '35', links: 30, rechts: 180, oben: 200, tiefe: 90 }],
       klangtasten: [{ id: '36', links: 40, rechts: 120, oben: 40, ton: 5 }],
+      taktbretter: [{ id: '37', links: 50, rechts: 200, oben: 200, dauer: 180, versatz: 90 }],
       geysire: [{ id: '24', flaeche: { links: 70, rechts: 170, unten: 0, oben: 500 }, dauer: 200 }],
       broeselbretter: [{ id: '5', links: 300, rechts: 400, oben: 100 }],
       tiere: [{ id: '6', art: 'krabbe', ort: { x: 400, y: 0 }, weg: { x: 50, y: 0 }, dauer: 120 }],

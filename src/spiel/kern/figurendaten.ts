@@ -1,7 +1,17 @@
 import { FIGURENKENNUNGEN } from '../../protokoll/figuren.ts';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 
-type Faehigkeit = 'fliegen' | 'doppelsprung' | 'aufraeumen';
+export type Faehigkeit =
+  | 'fliegen'
+  | 'doppelsprung'
+  | 'aufraeumen'
+  | 'loeschen'
+  | 'wecken'
+  | 'bauen'
+  /** Reißzwecken und Dornen machen nichts aus. */
+  | 'ruestung'
+  /** Niedrig genug für jeden Tunnel. */
+  | 'kriechen';
 
 export interface Figurdaten {
   readonly kennung: Figurkennung;
@@ -26,16 +36,16 @@ const FIGUREN: Readonly<Record<Figurkennung, Eintrag>> = {
   polizist: ['Polizist', 100, 175],
   koenig: ['König', 98, 190],
   fussballer: ['Fußballer', 92, 180],
-  feuerwehrmann: ['Feuerwehrmann', 130, 215],
+  feuerwehrmann: ['Feuerwehrmann', 130, 215, 'loeschen'],
   koch: ['Koch', 116, 215],
   taucher: ['Taucher', 118, 215],
-  ritter: ['Ritter', 110, 200],
+  ritter: ['Ritter', 110, 200, 'ruestung'],
   pirat: ['Pirat', 105, 195],
   zauberer: ['Zauberer', 102, 220],
   astronaut: ['Astronaut', 105, 190],
-  bauarbeiter: ['Bauarbeiter', 102, 155],
+  bauarbeiter: ['Bauarbeiter', 102, 155, 'bauen'],
   fastfood: ['Fastfood-Angestellter', 110, 180],
-  rockstar: ['Rockstar', 130, 210],
+  rockstar: ['Rockstar', 130, 210, 'wecken'],
   vampir: ['Vampir', 128, 200],
   roboter: ['Roboter', 100, 215],
   taxifahrer: ['Taxifahrer', 220, 185],
@@ -57,7 +67,7 @@ const FIGUREN: Readonly<Record<Figurkennung, Eintrag>> = {
   eisesser: ['Eis-Esser', 98, 205],
   spaghettimann: ['Spaghetti-Mann', 108, 205],
   superhund: ['Superhund', 145, 112, 'fliegen'],
-  dackel: ['Extralanger Dackel', 175, 78],
+  dackel: ['Extralanger Dackel', 175, 78, 'kriechen'],
 };
 
 export function figurdaten(kennung: Figurkennung): Figurdaten {

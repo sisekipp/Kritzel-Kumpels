@@ -1,5 +1,5 @@
 import type { Kasten } from '../welt.ts';
-import type { Bauteile, Geysir } from './teile.ts';
+import type { Bauteile, Belag, Geysir } from './teile.ts';
 
 /** Was an einer Stelle anders ist als auf gewöhnlichem Boden. */
 export interface Umgebung {
@@ -28,6 +28,8 @@ const BRUSTHOEHE = 0.4;
 const MONDANTEIL = 0.45;
 const FLITZTEMPO = 1.6;
 const BANDTEMPO = 190;
+/** Honig klebt an den Füßen. */
+const HONIGTEMPO = 0.5;
 
 function enthaelt({ links, rechts, unten, oben }: Kasten, x: number, y: number): boolean {
   return x >= links && x <= rechts && y >= unten && y <= oben;
@@ -58,6 +60,8 @@ function findeStroemung({ stroemungen }: Bauteile, { links, rechts, unten, oben 
     .reduce((summe, { tempo }) => summe + tempo, 0);
 }
 
+const findeZaehigkeit = (belag?: Belag['art']): number => (belag === 'honig' ? HONIGTEMPO : 1);
+
 /** Schaut, worin und worauf eine Figur gerade steht. `flaeche` ist ihr Umriss. */
 export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean, uhr = 0): Umgebung {
   const x = (flaeche.links + flaeche.rechts) / 2;
@@ -67,7 +71,7 @@ export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean, uhr =
   const zauber = zaubert ? teile.zauber : undefined;
   return {
     schwerkraft: teile.schwerkraft * (zauber === 'mond' ? MONDANTEIL : 1),
-    lauftempo: zauber === 'flitz' ? FLITZTEMPO : 1,
+    lauftempo: (zauber === 'flitz' ? FLITZTEMPO : 1) * findeZaehigkeit(belag),
     auftrieb: findeAuftrieb(teile, flaeche, uhr),
     glatt: belag === 'eis',
     schub: band + findeStroemung(teile, flaeche),

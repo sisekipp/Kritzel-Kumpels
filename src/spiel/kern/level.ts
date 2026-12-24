@@ -1,6 +1,7 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Bauteile } from './bauteile/teile.ts';
-import type { Muellhaufen } from './faehigkeiten/aufraeumen.ts';
+import type { Hindernis } from './faehigkeiten/hindernisse.ts';
+import type { Kumpelstelle } from './team.ts';
 import type { Kasten, Punkt, Welt } from './welt.ts';
 
 interface Fundort extends Punkt {
@@ -20,7 +21,10 @@ export interface Level {
   readonly welt: Welt;
   readonly boden: readonly Kasten[];
   readonly kisten: readonly Kasten[];
-  readonly muell: readonly Muellhaufen[];
+  readonly hindernisse: readonly Hindernis[];
+  /** Figuren, die dieses Level mitbringt. Leer heißt: Es gelten die gefundenen. */
+  readonly team: readonly Figurkennung[];
+  readonly kumpelstellen: readonly Kumpelstelle[];
   readonly gefahren: readonly Kasten[];
   readonly stifte: readonly Fundort[];
   readonly verstecke: readonly Versteck[];
@@ -95,14 +99,22 @@ export function zaehleStifte({ stifte, teile }: Level): number {
   return teile.wunderkisten.reduce((summe, kiste) => summe + kiste.stifte.length, stifte.length);
 }
 
-/** Die Welt samt allen Müllhaufen und Toren, die noch im Weg sind. */
+/** Die Welt samt allem, was noch im Weg ist, und den schon gebauten Brücken. */
 export function begehbareWelt(
-  { welt, muell, teile }: Level,
+  { welt, hindernisse, teile }: Level,
   { geraeumt, geschaltet }: Levelzustand,
 ): Welt {
   const imWeg = [
-    ...muell.filter(({ id }) => !geraeumt.has(id)),
+    ...hindernisse.filter(({ id, art }) => art !== 'bauplatz' && !geraeumt.has(id)),
     ...teile.tore.filter(({ gruppe }) => !geschaltet.has(gruppe)),
   ].map(({ flaeche }) => flaeche);
-  return imWeg.length === 0 ? welt : { ...welt, kaesten: [...welt.kaesten, ...imWeg] };
+  const bruecken = hindernisse
+    .filter(({ id, art }) => art === 'bauplatz' && geraeumt.has(id))
+    .map(({ flaeche: { links, rechts, oben } }) => [
+      { x: links, y: oben },
+      { x: rechts, y: oben },
+    ]);
+  return imWeg.length + bruecken.length === 0
+    ? welt
+    : { ...welt, kaesten: [...welt.kaesten, ...imWeg], linien: [...welt.linien, ...bruecken] };
 }

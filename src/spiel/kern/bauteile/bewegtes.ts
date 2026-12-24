@@ -5,6 +5,7 @@ import { nachgiebige } from './lagen.ts';
 import type { Lagen } from './lagen.ts';
 import { reitlinien } from './reittiere.ts';
 import type { Ritte } from './reittiere.ts';
+import { taktlinien } from './taktbretter.ts';
 import type { Bauteile, Broeselbrett, Fahrbrett, Tier } from './teile.ts';
 
 export const TIERMASSE = { breite: 90, hoehe: 70 } as const;
@@ -81,6 +82,7 @@ export function weltImAugenblick(
     ...reitlinien(teile, ritte),
     ...nachgiebige(teile, lagen),
     ...tastenlinien(teile),
+    ...taktlinien(teile.taktbretter, uhr),
     ...(zaubert ? teile.zauberbretter : []),
   ];
   return linien.length === 0 ? welt : { ...welt, linien: [...welt.linien, ...linien] };

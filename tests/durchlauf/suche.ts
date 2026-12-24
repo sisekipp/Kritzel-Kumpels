@@ -12,6 +12,8 @@ const TEMPO = 7;
 const HOECHSTENS = 60_000;
 
 export interface Ziel extends Punkt {
+  /** Wo es nach einem Fund in der Luft wieder Boden gibt. */
+  readonly landung?: readonly Punkt[];
   readonly erreicht: (partie: Partie) => boolean;
 }
 
@@ -39,7 +41,7 @@ interface Taktgeber {
   readonly dauer: number;
 }
 
-function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[] {
+function findeTaktgeber({ fahrbretter, griffe, geysire, taktbretter }: Bauteile): Taktgeber[] {
   return [
     ...fahrbretter.map(({ ort, weg, breite, kreis, dauer }) => {
       const radius = kreis?.radius ?? 0;
@@ -54,6 +56,7 @@ function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[]
       const weite = griff.art === 'liane' ? griff.laenge : Math.abs(griff.weg.x);
       return [{ von: griff.ort.x - weite, bis: griff.ort.x + weite, dauer: griff.dauer }];
     }),
+    ...taktbretter.map(({ links, rechts, dauer }) => ({ von: links, bis: rechts, dauer })),
     ...geysire.map(({ flaeche, dauer }) => ({ von: flaeche.links, bis: flaeche.rechts, dauer })),
   ];
 }
@@ -96,6 +99,15 @@ function schluessel(level: Level, partie: Partie): string {
 
 function entfernung({ figur: { koerper } }: Partie, { x, y }: Punkt): number {
   return (Math.abs(koerper.x - x) + Math.abs(koerper.y - y) * 0.6) / TEMPO;
+}
+
+/** Wer den Fund schon hat und noch fliegt, soll zuerst landen dürfen. */
+const VORTRITT = 400;
+
+function schaetze(partie: Partie, ziel: Ziel): number {
+  return ziel.erreicht(partie)
+    ? Math.min(...(ziel.landung ?? [ziel]).map((ort) => entfernung(partie, ort))) - VORTRITT
+    : entfernung(partie, ziel);
 }
 
 /** Fächer nach Schätzung: billiger als eine sortierte Liste und für die Suche genau genug. */
@@ -158,7 +170,7 @@ export function sucheWeg(
   hoechstens = HOECHSTENS,
 ): { partie: Partie; weg: readonly Tastenfolge[] } | undefined {
   const [vorrat, besucht] = [new Vorrat(), new Set<string>()];
-  vorrat.lege({ partie: von, weg: [], kosten: 0, schaetzung: entfernung(von, ziel) });
+  vorrat.lege({ partie: von, weg: [], kosten: 0, schaetzung: schaetze(von, ziel) });
   for (let i = 0; i < hoechstens; i += 1) {
     const knoten = vorrat.nimm();
     if (knoten === undefined || istAmZiel(level, knoten.partie, ziel)) {
@@ -166,11 +178,11 @@ export function sucheWeg(
     }
     for (const zug of ZUEGE) {
       const partie = fuehreAus(level, knoten.partie, zug);
-      const kennung = schluessel(level, partie);
+      const kennung = `${schluessel(level, partie)},${ziel.erreicht(partie)}`;
       if (partie.figur.wartet === 0 && !besucht.has(kennung)) {
         besucht.add(kennung);
         const kosten = knoten.kosten + zug[0];
-        const schaetzung = entfernung(partie, ziel);
+        const schaetzung = schaetze(partie, ziel);
         vorrat.lege({ partie, weg: [...knoten.weg, zug], kosten, schaetzung });
       }
     }

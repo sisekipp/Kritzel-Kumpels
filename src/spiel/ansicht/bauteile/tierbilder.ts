@@ -15,6 +15,10 @@ import {
   ZEPPELINBLATT,
 } from '../papier/spielzeugtiere.ts';
 import { TIERBLATT, TIERE_AM_TAG } from '../papier/tiere.ts';
+import { TIERE_AUF_DEM_HOF } from '../papier/hoftiere.ts';
+import { TIERE_IN_DEN_BERGEN } from '../papier/uhrentiere.ts';
+import { TIERE_AUS_DEM_KINDERZIMMER } from '../papier/basteltiere.ts';
+import { TIERE_AUS_DER_KUECHE } from '../papier/festtiere.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
 
@@ -29,6 +33,10 @@ const TIERE = new Map<string, (stift: Stift) => void>(
     ...TIERE_IM_MEER,
     ...TIERE_IM_GARTEN,
     ...TIERE_AUS_DER_SPIELKISTE,
+    ...TIERE_AUF_DEM_HOF,
+    ...TIERE_IN_DEN_BERGEN,
+    ...TIERE_AUS_DEM_KINDERZIMMER,
+    ...TIERE_AUS_DER_KUECHE,
   }),
 );
 

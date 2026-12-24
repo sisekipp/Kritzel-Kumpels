@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import { FIGURENKENNUNGEN } from '../../src/protokoll/figuren.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from '../../src/spiel/kern/level.ts';
-import type { Ereignis } from '../../src/spiel/kern/level.ts';
+import type { Ereignis, Level } from '../../src/spiel/kern/level.ts';
 import { LEVEL } from './hilfe.ts';
 
 const ereignis: fc.Arbitrary<Ereignis> = fc.oneof(
@@ -62,15 +62,15 @@ describe('Levelzustand', () => {
 
 describe('begehbareWelt', () => {
   const flaeche = { links: 1, rechts: 2, unten: 3, oben: 4 };
-  const level = {
+  const level: Level = {
     ...LEVEL,
-    muell: [
-      { id: 'a', flaeche },
-      { id: 'b', flaeche: { ...flaeche, links: 0 } },
+    hindernisse: [
+      { id: 'a', art: 'muell', flaeche },
+      { id: 'b', art: 'feuer', flaeche: { ...flaeche, links: 0 } },
     ],
   };
 
-  it('enthält nur Müllhaufen, die noch nicht geräumt sind', () => {
+  it('enthält nur Hindernisse, die noch nicht beseitigt sind', () => {
     const geraeumt = wendeAn(beginneLevel(), { art: 'geraeumt', id: 'b' });
     expect(begehbareWelt(level, geraeumt)).toEqual({
       ...LEVEL.welt,
@@ -78,5 +78,20 @@ describe('begehbareWelt', () => {
     });
     const alles = wendeAn(geraeumt, { art: 'geraeumt', id: 'a' });
     expect(begehbareWelt(level, alles)).toBe(level.welt);
+  });
+
+  it('bekommt am Bauplatz eine Brücke, sobald sie gebaut ist', () => {
+    const baustelle: Level = { ...LEVEL, hindernisse: [{ id: 'a', art: 'bauplatz', flaeche }] };
+    expect(begehbareWelt(baustelle, beginneLevel())).toBe(LEVEL.welt);
+    const gebaut = wendeAn(beginneLevel(), { art: 'geraeumt', id: 'a' });
+    expect(begehbareWelt(baustelle, gebaut)).toEqual({
+      ...LEVEL.welt,
+      linien: [
+        [
+          { x: 1, y: 4 },
+          { x: 2, y: 4 },
+        ],
+      ],
+    });
   });
 });

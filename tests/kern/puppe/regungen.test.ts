@@ -11,22 +11,25 @@ describe('findeRegung', () => {
 
   it('wechselt durch alle Regungen und macht dazwischen Pause', () => {
     const runde = 4.1;
-    const folge = [0, 1, 2, 3, 4, 5, 6].map((nummer) => findeRegung(nummer * runde + 3, 0).regung);
-    expect(folge).toEqual([
+    const folge = (versatz: number) =>
+      [0, 1, 2, 3, 4, 5, 6].map((nummer) => findeRegung(nummer * runde + 3, versatz).regung);
+    expect(folge(0)).toEqual([
       'umschauen',
       'winken',
       'tippeln',
       'strecken',
       'tanzen',
       'nicken',
-      'umschauen',
+      'hampeln',
     ]);
+    // Bevor sich jemand wiederholt, schläft er ein; mit Versatz kommen auch die letzten dran
+    expect(folge(6).slice(0, 4)).toEqual(['hampeln', 'verbeugen', 'salutieren', 'umschauen']);
     expect(findeRegung(runde + 1, 0).regung).toBe('keine');
   });
 
   it('beginnt je nach Versatz mit einer anderen Regung', () => {
     expect(findeRegung(3, 1.7).regung).toBe('winken');
-    expect(findeRegung(3, 8).regung).toBe('tippeln');
+    expect(findeRegung(3, 11).regung).toBe('tippeln');
   });
 
   it('schläft ein, wenn lange nichts geschieht', () => {

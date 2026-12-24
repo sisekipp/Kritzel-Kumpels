@@ -90,6 +90,67 @@
   opacity: 0.35;
 }
 
+/* Ohne diese Figur geht es hier nicht weiter */
+.gebraucht {
+  background: #ffd043;
+  animation: winken 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes winken {
+  from {
+    transform: scale(1) rotate(-5deg);
+  }
+
+  to {
+    transform: scale(1.16) rotate(5deg);
+  }
+}
+
+/* Alle Figuren des Teams untereinander, zum direkten Antippen */
+.figurenleiste {
+  position: fixed;
+  top: calc(max(16px, env(safe-area-inset-top)) + 98px);
+  left: var(--rand);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: min(56vw, 640px);
+  visibility: hidden;
+  /* Zwischen den Knöpfen soll ein Tipp weiter springen lassen */
+  pointer-events: none;
+}
+
+[data-level] .figurenleiste {
+  visibility: visible;
+}
+
+.figurenknopf {
+  box-sizing: border-box;
+  width: clamp(56px, 11vmin, 84px);
+  height: clamp(56px, 11vmin, 84px);
+  padding: 4px;
+  border: 4px solid var(--papier);
+  border-radius: 50%;
+  background: #bfe6f7;
+  box-shadow: 0 4px 0 var(--pappe);
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.figurenknopf[aria-pressed='true'] {
+  border-color: #57b95d;
+  background: #e2f6d8;
+}
+
+.figurenknopf.gebraucht {
+  background: #ffd043;
+}
+
+.figurenknopf .figurenbild {
+  width: 86%;
+  margin: auto;
+}
+
 .wechsler .figurenbild {
   width: 78%;
   margin: auto;
@@ -574,6 +635,106 @@
 
 .titelkarte[data-welt='traumland'] {
   --oben: #8a78d0;
+  --unten: #ffd0e0;
+}
+
+.titelkarte[data-welt='hof'] {
+  --oben: #8fd4f4;
+  --unten: #f6e6a0;
+}
+
+.titelkarte[data-welt='feuerwache'] {
+  --oben: #a8d8f4;
+  --unten: #ffc8b0;
+}
+
+.titelkarte[data-welt='western'] {
+  --oben: #f7b070;
+  --unten: #ffe4b0;
+}
+
+.titelkarte[data-welt='ritterland'] {
+  --oben: #9cc8f0;
+  --unten: #dcf0b8;
+}
+
+.titelkarte[data-welt='kanal'] {
+  --oben: #6aa89c;
+  --unten: #dce8b0;
+}
+
+.titelkarte[data-welt='baustelle'] {
+  --oben: #9cd0f0;
+  --unten: #ffe08a;
+}
+
+.titelkarte[data-welt='uhrwerk'] {
+  --oben: #c89a68;
+  --unten: #ffe8b8;
+}
+
+.titelkarte[data-welt='leuchthoehle'] {
+  --oben: #5a4a9c;
+  --unten: #8ce0d0;
+}
+
+.titelkarte[data-welt='drachenberg'] {
+  --oben: #d87a74;
+  --unten: #ffd49c;
+}
+
+.titelkarte[data-welt='weihnachten'] {
+  --oben: #5a78c0;
+  --unten: #fdf0f0;
+}
+
+.titelkarte[data-welt='malbuch'] {
+  --oben: #d8e8f8;
+  --unten: #fffaf0;
+}
+
+.titelkarte[data-welt='wueste'] {
+  --oben: #7cc8f0;
+  --unten: #ffe0a0;
+}
+
+.titelkarte[data-welt='kinderzimmer'] {
+  --oben: #b8dcf4;
+  --unten: #ffe0d0;
+}
+
+.titelkarte[data-welt='roboterstadt'] {
+  --oben: #6878c8;
+  --unten: #b8f0f0;
+}
+
+.titelkarte[data-welt='zirkus'] {
+  --oben: #e87880;
+  --unten: #fff0c8;
+}
+
+.titelkarte[data-welt='tiefsee'] {
+  --oben: #3a78b8;
+  --unten: #a0e4dc;
+}
+
+.titelkarte[data-welt='bienenstock'] {
+  --oben: #ffc848;
+  --unten: #fff4c0;
+}
+
+.titelkarte[data-welt='monsterschule'] {
+  --oben: #8c70c0;
+  --unten: #c8f0a0;
+}
+
+.titelkarte[data-welt='riesenkueche'] {
+  --oben: #a8dcd4;
+  --unten: #ffe8d0;
+}
+
+.titelkarte[data-welt='kumpelfest'] {
+  --oben: #6c5cc0;
   --unten: #ffd0e0;
 }
 

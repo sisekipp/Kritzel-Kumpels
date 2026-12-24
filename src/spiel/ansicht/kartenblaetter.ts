@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { WELTHOEHE } from '../kern/leinwand.ts';
-import { waehleBlaetter } from '../kern/weltkarte.ts';
+import { findeFerne, waehleBlaetter } from '../kern/weltkarte.ts';
 import { KARTENWEG } from './kartenbilder.ts';
 import { KACHELBREITE } from './papier/kachel.ts';
 import { BLATTZAHL, maleLandkarte } from './papier/landkarte.ts';
@@ -13,10 +13,12 @@ const blattbild = (nummer: number) => `landkarte-${nummer}`;
 
 /**
  * Die Landschaft der Weltkarte. Sie belegt mehr Grafikspeicher als ein ganzes Level, deshalb gibt es
- * sie nur, solange die Karte offen ist, und gemalt wird nur, was die Kamera zeigt oder bald erreicht.
+ * sie nur, solange die Karte offen ist. Gemalt wird nur, was die Kamera zeigt oder bald erreicht, und
+ * was weit hinter ihr liegt, verschwindet wieder.
  */
 export class Kartenblaetter {
   readonly #szene: Phaser.Scene;
+  readonly #gemalt = new Map<number, Phaser.GameObjects.Image>();
   #pause = 0;
   readonly #fehlend = new Set(Array.from({ length: BLATTZAHL }, (_, nummer) => nummer));
 
@@ -27,6 +29,7 @@ export class Kartenblaetter {
   /** Einmal je Bild. Zwischen zwei Blättern liegt etwas Zeit, damit die Figur flüssig läuft. */
   deckeAuf(links: number, sichtbreite: number): void {
     const sicht = { links, rechts: links + sichtbreite };
+    this.#raeumeAuf(findeFerne(this.#gemalt.keys(), KACHELBREITE, sicht));
     const { nummern, eilig } = waehleBlaetter(this.#fehlend, KACHELBREITE, sicht);
     this.#pause -= 1;
     if (this.#pause > 0 && !eilig) {
@@ -38,11 +41,21 @@ export class Kartenblaetter {
       const male = (stift: CanvasRenderingContext2D) =>
         maleLandkarte(stift, nummer, KARTENWEG.punkte);
       bemale(this.#szene.textures, blattbild(nummer), BLATT, male);
-      this.#szene.add
+      const bild = this.#szene.add
         .image(nummer * KACHELBREITE, 0, blattbild(nummer))
         .setOrigin(0)
         .setScale(1 / FEINHEIT)
         .setDepth(-1);
+      this.#gemalt.set(nummer, bild);
+    }
+  }
+
+  #raeumeAuf(nummern: readonly number[]): void {
+    for (const nummer of nummern) {
+      this.#gemalt.get(nummer)?.destroy();
+      this.#gemalt.delete(nummer);
+      this.#szene.textures.remove(blattbild(nummer));
+      this.#fehlend.add(nummer);
     }
   }
 }

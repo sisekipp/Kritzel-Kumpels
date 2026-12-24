@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { FIGURENKENNUNGEN } from '../../src/protokoll/figuren.ts';
-import { raeumeAuf } from '../../src/spiel/kern/faehigkeiten/aufraeumen.ts';
+import { beseitige } from '../../src/spiel/kern/faehigkeiten/hindernisse.ts';
+import type { Hindernis } from '../../src/spiel/kern/faehigkeiten/hindernisse.ts';
 import { gipfel, letzter, mal, spiele, steht, taste } from './hilfe.ts';
 
 describe('Superhund', () => {
@@ -78,24 +79,24 @@ describe('Pups-Mann', () => {
 });
 
 describe('Müllmann', () => {
-  const haufen = [
-    { id: 'nah', flaeche: { links: 580, rechts: 700, unten: 0, oben: 200 } },
-    { id: 'fern', flaeche: { links: 900, rechts: 1000, unten: 0, oben: 200 } },
+  const haufen: Hindernis[] = [
+    { id: 'nah', art: 'muell', flaeche: { links: 580, rechts: 700, unten: 0, oben: 200 } },
+    { id: 'fern', art: 'muell', flaeche: { links: 900, rechts: 1000, unten: 0, oben: 200 } },
   ];
   const einsatz = taste({ einsatz: true });
 
   it('räumt den Haufen direkt vor sich', () => {
-    expect(raeumeAuf(steht('muellmann'), einsatz, haufen)).toEqual(['nah']);
+    expect(beseitige(steht('muellmann'), einsatz, haufen)).toEqual(['nah']);
   });
 
   it('räumt nichts ohne Taste und nichts hinter sich', () => {
-    expect(raeumeAuf(steht('muellmann'), taste({}), haufen)).toEqual([]);
-    expect(raeumeAuf({ ...steht('muellmann'), blick: -1 }, einsatz, haufen)).toEqual([]);
+    expect(beseitige(steht('muellmann'), taste({}), haufen)).toEqual([]);
+    expect(beseitige({ ...steht('muellmann'), blick: -1 }, einsatz, haufen)).toEqual([]);
   });
 
   it('ist der Einzige, der das kann', () => {
     for (const kennung of FIGURENKENNUNGEN.filter((name) => name !== 'muellmann')) {
-      expect(raeumeAuf(steht(kennung), einsatz, haufen)).toEqual([]);
+      expect(beseitige(steht(kennung), einsatz, haufen)).toEqual([]);
     }
   });
 

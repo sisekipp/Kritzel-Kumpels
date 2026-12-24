@@ -33,7 +33,7 @@ describe('Fehler in den Bauteilen einer Karte', () => {
       'fremder Belag',
       [ebene('belaege', objekt(8, 'lava', [0, 0]))],
       {},
-      'Belag 8: „lava“ gibt es nicht, nur eis, links, rechts',
+      'Belag 8: „lava“ gibt es nicht, nur eis, honig, links, rechts',
     ],
     [
       'unbekannter Griff',

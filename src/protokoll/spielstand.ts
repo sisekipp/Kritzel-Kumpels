@@ -5,7 +5,7 @@ export const SPIELSTANDPFAD = '/api/spielstand';
 export const MAX_SPIELSTAND_BYTES = 8 * 1024;
 export const STIFTE_JE_LEVEL = 100;
 const STERNE_JE_LEVEL = 3;
-export const LEVELZAHL = 20;
+export const LEVELZAHL = 40;
 const FORMAT = 2;
 /** Mit diesem Kopf sagt ein Gerät, welches Format es versteht. Ohne ihn ist es das alte. */
 export const FORMATKOPF = { name: 'Spielstand-Format', wert: `${FORMAT}.${LEVELZAHL}` } as const;
@@ -13,6 +13,7 @@ export const FORMATKOPF = { name: 'Spielstand-Format', wert: `${FORMAT}.${LEVELZ
 const FRUEHERE_KOEPFE: ReadonlyMap<string | null, number> = new Map([
   [String(FORMAT), 6],
   [`${FORMAT}.10`, 10],
+  [`${FORMAT}.20`, 20],
 ]);
 /** Bis zur Weltkarte gab es nur Level 1. Solche Stände liegen noch auf Geräten und online. */
 const ALTES_FORMAT = 1;
