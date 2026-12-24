@@ -3,7 +3,7 @@ import { Eingabeantrieb } from './antrieb.ts';
 import type { Antrieb } from './antrieb.ts';
 import { weltImAugenblick } from './bauteile/bewegtes.ts';
 import type { Eingabe } from './eingabe.ts';
-import { figurdaten, STARTFIGUR } from './figurendaten.ts';
+import { STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from './level.ts';
 import type { Ereignis, Level, Levelzustand } from './level.ts';
 import { findeGebrauchten } from './team.ts';
@@ -12,6 +12,9 @@ import { umriss } from './welt.ts';
 import type { Punkt, Welt } from './welt.ts';
 
 export type Wechselergebnis = 'gewechselt' | 'zu-eng' | 'keine-andere';
+
+/** Für alle Figuren gleich breit, sonst käme man allein durchs Wechseln in eine Stelle hinein. */
+const STANDFLAECHE = { breite: 116, hoehe: 180 };
 
 interface Beginn {
   readonly eingaben: { naechste(): Eingabe };
@@ -118,8 +121,8 @@ export class Durchgang {
   }
 
   get #zustaendig(): Figurkennung | undefined {
-    const { kennung, ...ort } = this.spieler.auftritt;
-    return findeGebrauchten(this.level, this.#zustand, umriss(ort, figurdaten(kennung)));
+    const flaeche = umriss(this.spieler.auftritt, STANDFLAECHE);
+    return findeGebrauchten(this.level, this.#zustand, flaeche);
   }
 
   /**

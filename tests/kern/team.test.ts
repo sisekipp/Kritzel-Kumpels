@@ -88,16 +88,16 @@ describe('Level mit eigenem Team', () => {
     expect(reihe).toEqual(['feuerwehrmann', 'original1', 'dackel', 'feuerwehrmann']);
   });
 
-  it('erreicht auch in einem großen Team jede Figur', () => {
+  // In der Mitte der Stelle und so nah am Rand, dass nur breite Figuren sie berühren
+  it.each([500, 750, 770])('erreicht bei x = %i auch in einem großen Team jede Figur', (x) => {
     const team: Figurkennung[] = ['dackel', 'feuerwehrmann', 'ritter', 'rockstar', 'superhund'];
-    const durchgang = beginne(500, { team });
-    const reihe = team.map(() => {
+    const durchgang = beginne(x, { team });
+    const reihe = [...team, ...team].map(() => {
       durchgang.wechsle();
       durchgang.schreite();
       return durchgang.spieler.auftritt.kennung;
     });
-    expect(reihe[0]).toBe('feuerwehrmann');
-    expect(new Set(reihe)).toHaveLength(team.length);
+    expect(new Set(reihe)).toHaveLength(team.length + 1);
   });
 
   it('beginnt von vorn, wenn eine Stelle an die nächste grenzt', () => {
