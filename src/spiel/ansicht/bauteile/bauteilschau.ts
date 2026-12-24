@@ -6,12 +6,14 @@ import type { Weltbild } from '../papier/welten/weltbild.ts';
 import { Fahrschau } from './fahrschau.ts';
 import { Festteile } from './festteile.ts';
 import { Griffschau } from './griffschau.ts';
+import { Hindernisschau } from './hindernisschau.ts';
 import { Laufteile } from './laufteile.ts';
 import type { Augenblick } from './laufteile.ts';
 import { Lorenschau } from './lorenschau.ts';
 import { Nachgebeschau } from './nachgebeschau.ts';
 import { Reiseschau } from './reiseschau.ts';
 import { Umwelt } from './umwelt.ts';
+import { Wegschau } from './wegschau.ts';
 
 /** Zeichnet alle Bauteile eines Levels und lässt sie auf die Figur antworten. */
 export class Bauteilschau {
@@ -23,14 +25,18 @@ export class Bauteilschau {
   readonly #nachgebe: Nachgebeschau;
   readonly #loren: Lorenschau;
   readonly #reisen: Reiseschau;
+  readonly #wege: Wegschau;
+  readonly #hindernisse: Hindernisschau;
   #sekunden = 0;
 
   constructor(szene: Phaser.Scene, level: Level, zustand: Levelzustand, weltbild: Weltbild) {
     this.#umwelt = new Umwelt(szene, level.teile, weltbild.aufwind);
     this.#fahr = new Fahrschau(szene, level.teile, weltbild.aufwind);
+    this.#wege = new Wegschau(szene, level.teile);
     this.#fest = new Festteile(szene, level, zustand);
     this.#loren = new Lorenschau(szene, level.teile.reittiere);
     this.#nachgebe = new Nachgebeschau(szene, level.teile);
+    this.#hindernisse = new Hindernisschau(szene, level.hindernisse);
     this.#lauf = new Laufteile(szene, level.teile);
     this.#reisen = new Reiseschau(szene, level.teile);
     this.#griffe = new Griffschau(szene, level.teile, weltbild.ballon === 'saurier');
@@ -52,6 +58,8 @@ export class Bauteilschau {
     this.#nachgebe.zeige(augenblick.lagen, this.#sekunden);
     this.#loren.zeige(augenblick);
     this.#reisen.zeige(augenblick.gast, this.#sekunden);
+    this.#wege.zeige(augenblick.gast, augenblick.uhr, this.#sekunden);
+    this.#hindernisse.zeige(this.#sekunden);
   }
 
   zeigeVorfall({ art, id }: Vorfall): void {
@@ -82,6 +90,11 @@ export class Bauteilschau {
 
   leereKiste(id: string): Punkt | undefined {
     return this.#fest.leere(id);
+  }
+
+  /** Müll, Feuer oder Schlafriese verschwinden, am Bauplatz entsteht eine Brücke. */
+  beseitige(id: string): Punkt | undefined {
+    return this.#hindernisse.beseitige(id);
   }
 
   schalte(gruppe: string): void {

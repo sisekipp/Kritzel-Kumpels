@@ -16,6 +16,7 @@ import { baueLevelAuf, findeFerne } from './levelbau.ts';
 import type { Levelumgebung } from './levelumgebung.ts';
 import { Mitwirkender } from './mitwirkender.ts';
 import { WELTBILDER } from './papier/welten/index.ts';
+import { Teamhilfe } from './teamhilfe.ts';
 import { Sichtfeld } from './sichtfeld.ts';
 import { Spielzeug, SPIELZEUGPHYSIK } from './spielzeug.ts';
 import { meldeBereit, meldeLevelort } from './testspuren.ts';
@@ -32,6 +33,7 @@ interface Aufbau {
   readonly bauteile: Bauteilschau;
   readonly kumpel: Kumpelreihe;
   readonly spieler: Mitwirkender;
+  readonly teamhilfe: Teamhilfe;
   readonly ereignisse: Ereignisschau;
   readonly bewegungen: Bewegungsschau;
 }
@@ -97,6 +99,7 @@ export class Levelszene extends Phaser.Scene {
     belebung.zeige(zeitMs / 1000, this.cameras.main.scrollX, buehne.sichtbreite);
     aufbau.sichtfeld.zeige(this.cameras.main.scrollX, buehne.sichtbreite);
     spielzeug.zeige();
+    aufbau.teamhilfe.zeige(durchgang, zeitMs / 1000);
     this.#umgebung.melder.zauber(zauber / ZAUBERDAUER);
     meldeLevelort(gezeigt);
   }
@@ -114,10 +117,11 @@ export class Levelszene extends Phaser.Scene {
     }
   }
 
-  wechsle(): void {
+  /** Ohne Angabe kommt an die Reihe, wer gebraucht wird oder als Nächstes dran ist. */
+  wechsle(zu?: Figurkennung): void {
     const { durchgang, ereignisse } = this.#aufbau ?? {};
     if (durchgang !== undefined && !durchgang.zustand.geschafft) {
-      ereignisse?.zeigeWechsel(durchgang.wechsle());
+      ereignisse?.zeigeWechsel(durchgang.wechsle(zu));
     }
   }
 
@@ -135,6 +139,7 @@ export class Levelszene extends Phaser.Scene {
     const effekte = new Effekte(this);
     const spielzeug = new Spielzeug(this, level, durchgang.welt);
     const kumpel = new Kumpelreihe(this, durchgang.spieler.auftritt);
+    const teamhilfe = new Teamhilfe(this, level, melder);
     const spieler = new Mitwirkender(this, durchgang.spieler);
     bauteile.stelleVorneAuf();
     buehne.stelleVorneAuf(qualitaet.stufe, weltbild.wetter);
@@ -146,6 +151,7 @@ export class Levelszene extends Phaser.Scene {
       fundstuecke,
       bauteile,
       kumpel,
+      teamhilfe,
       spieler,
     };
     const mittel = { bauteile, spieler, effekte, klang, teile: level.teile };

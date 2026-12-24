@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Ablage } from '../kern/ablage.ts';
 import type { Eingabe } from '../kern/eingabe.ts';
 import type { Einstellungen } from '../kern/einstellungen.ts';
@@ -99,7 +100,7 @@ export function starteSpiel(vorgaben: Vorgaben): Phaser.Game {
   const [klang, anhalter, vorrat] = [new Klang(ablage.tonwahl), new Anhalter(), new Bildervorrat()];
   const wahl = new Levelwahl(beginn.eintrag);
   const selbstlaufend = einstellungen.messung && beginn.ort === undefined;
-  const wechsle = () => levelszene.wechsle();
+  const wechsle = (zu?: Figurkennung) => levelszene.wechsle(zu);
   const steuerung = new Steuerung(findeBuehne(), (befehl) =>
     befehl === 'pause' ? ablauf.pausiere() : wechsle(),
   );

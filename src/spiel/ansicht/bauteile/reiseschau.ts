@@ -54,7 +54,7 @@ export class Reiseschau {
     this.#szene = szene;
     const reisen = griffe.filter(istReise);
     this.#rohre = reisen.filter(({ art }) => art === 'rohr');
-    this.#luftige = reisen.filter(({ art }) => art !== 'rohr');
+    this.#luftige = reisen.filter(({ art }) => art === 'blase' || art === 'pusteblume');
     this.#rohre.forEach((rohr) => this.#legeRohr(rohr, NEUBILD.rohrwand));
   }
 

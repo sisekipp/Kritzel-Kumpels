@@ -4,10 +4,12 @@ import { beseitige } from '../../src/spiel/kern/faehigkeiten/hindernisse.ts';
 import type { Hindernis, Hindernisart } from '../../src/spiel/kern/faehigkeiten/hindernisse.ts';
 import { RUHE } from '../../src/spiel/kern/eingabe.ts';
 import { pruefeKarte } from '../../src/spiel/kern/kartenpruefung.ts';
+import { beginneLevel, wendeAn } from '../../src/spiel/kern/level.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
 import type { Figurkennung } from '../../src/protokoll/figuren.ts';
+import { findeGebrauchten } from '../../src/spiel/kern/team.ts';
 import { ebene, lies, objekt } from './kartenhilfe.ts';
-import { LEVEL, steht, taste } from './hilfe.ts';
+import { LEVEL, steht, taste, welt } from './hilfe.ts';
 
 const am = (links: number, art: Hindernisart): Hindernis => ({
   id: `${art}-${links}`,
@@ -77,7 +79,45 @@ describe('Level mit eigenem Team', () => {
     expect(beginne(2000).gebraucht).toBeUndefined();
   });
 
-  it('schlägt niemanden vor, der nicht dabei ist', () => {
+  it('lässt an einer Kumpelstelle trotzdem jede Figur an die Reihe', () => {
+    const durchgang = beginne(500);
+    const reihe = [0, 1, 2, 3].map(() => {
+      durchgang.wechsle();
+      return durchgang.spieler.auftritt.kennung;
+    });
+    expect(reihe).toEqual(['feuerwehrmann', 'original1', 'dackel', 'feuerwehrmann']);
+  });
+
+  it('schlägt beim nächsten Besuch wieder die richtige Figur vor', () => {
+    const durchgang = beginne(2000);
+    durchgang.wechsle('dackel');
+    durchgang.wechsle('original1');
+    expect(durchgang.naechste).toBe('dackel');
+    durchgang.schreite();
+    expect(durchgang.naechste).toBe('dackel');
+    const vorOrt = beginne(1000);
+    vorOrt.wechsle();
+    vorOrt.wechsle();
+    vorOrt.schreite();
+    expect(vorOrt.spieler.auftritt.kennung).toBe('feuerwehrmann');
+    expect(vorOrt.naechste).toBe('original1');
+  });
+
+  it('schlägt niemanden vor, der hier nicht hineinpasst', () => {
+    const decke = { links: 0, rechts: 4000, unten: 202, oben: 400 };
+    const durchgang = beginne(500, { welt: welt({}, decke) });
+    expect(durchgang.gebraucht).toBe('feuerwehrmann');
+    expect(durchgang.naechste).toBe('dackel');
+  });
+
+  it('hält ein fremdes Hindernis nicht für die eigene Aufgabe', () => {
+    const tunnel = { kennung: 'dackel', flaeche: stelle } as const;
+    const zustand = wendeAn(beginneLevel(), { art: 'geraeumt', id: 'feuer-620' });
+    const beide = { ...level, kumpelstellen: [...level.kumpelstellen, tunnel] };
+    expect(findeGebrauchten(beide, zustand, { ...stelle, rechts: 500 })).toBe('dackel');
+  });
+
+  it('schlägt niemanden vor, der nicht nicht dabei ist', () => {
     expect(beginne(1000, { team: ['feuerwehrmann'] }).gebraucht).toBeUndefined();
   });
 
@@ -86,6 +126,9 @@ describe('Level mit eigenem Team', () => {
     const schief = pruefeKarte({ ...level, team: ['feuerwehrmann', 'ritter'] });
     expect(schief).toContain('Extralanger Dackel fehlt im Team');
     expect(schief).toContain('Ritter hat im Team nichts zu tun');
+    expect(pruefeKarte({ ...level, team: ['koch'] })).toContain('Koch kann nichts Besonderes');
+    const schlaefer = pruefeKarte({ ...level, hindernisse: [am(620, 'schlaefer')] });
+    expect(schlaefer).toContain('Beim Hindernis schlaefer-620 fehlt die Kumpelstelle');
   });
 });
 

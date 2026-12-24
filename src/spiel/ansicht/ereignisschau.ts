@@ -1,10 +1,11 @@
 import type { Durchgang, Wechselergebnis } from '../kern/durchgang.ts';
+import type { Hindernisart } from '../kern/faehigkeiten/hindernisse.ts';
 import type { Ereignis } from '../kern/level.ts';
 import type { Punkt } from '../kern/welt.ts';
 import type { Bauteilschau } from './bauteile/bauteilschau.ts';
 import type { Effekte } from './effekte.ts';
 import type { Fundstuecke } from './fundstuecke.ts';
-import type { Klangquelle } from './geraeusch.ts';
+import type { Geraeusch, Klangquelle } from './geraeusch.ts';
 import type { Kumpelreihe } from './kumpelreihe.ts';
 import type { Levelmelder } from './levelmeldung.ts';
 import type { Mitwirkender } from './mitwirkender.ts';
@@ -19,6 +20,13 @@ interface Schauplatz {
   readonly klang: Klangquelle;
   readonly melder: Levelmelder;
 }
+
+const BESEITIGT: Readonly<Record<Hindernisart, Geraeusch>> = {
+  muell: 'aufraeumen',
+  feuer: 'loeschen',
+  schlaefer: 'wecken',
+  bauplatz: 'bauen',
+};
 
 /** So nah kommt die Figur einem Schild, bevor sein Rat erscheint. */
 const LESEWEITE = 150;
@@ -45,6 +53,7 @@ export class Ereignisschau {
     if (ergebnis === 'gewechselt') {
       klang.spiele('wechsel');
       effekte.staube(durchgang.spieler.auftritt);
+      effekte.funkle({ x: durchgang.spieler.auftritt.x, y: durchgang.spieler.auftritt.y + 80 });
       melder.figur(durchgang);
     } else if (ergebnis === 'zu-eng') {
       klang.spiele('zu-eng');
@@ -77,11 +86,20 @@ export class Ereignisschau {
         bauteile.schalte(ereignis.id);
         break;
       case 'geraeumt':
-        klang.spiele('aufraeumen');
-        fundstuecke.raeume(ereignis.id);
+        this.#beseitige(ereignis.id);
         break;
       default:
       // Hüpfer auf Tiere zeigt die Bewegungsschau bei jedem Mal aufs Neue, das Ziel die Szene
+    }
+  }
+
+  #beseitige(id: string): void {
+    const { durchgang, bauteile, klang, spieler } = this.#platz;
+    const art = durchgang.level.hindernisse.find((hindernis) => hindernis.id === id)?.art;
+    klang.spiele(BESEITIGT[art ?? 'muell']);
+    this.#juble(bauteile.beseitige(id), 18);
+    if (art !== 'muell') {
+      spieler.akrobatik.juble();
     }
   }
 

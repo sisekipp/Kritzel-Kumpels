@@ -1,3 +1,4 @@
+import type { Figurkennung } from '../../../protokoll/figuren.ts';
 import type { Eingabe } from '../eingabe.ts';
 import { figurdaten } from '../figurendaten.ts';
 import type { Faehigkeit } from '../figurendaten.ts';
@@ -27,6 +28,11 @@ const KOENNEN: Partial<Record<Faehigkeit, Koennen>> = {
   wecken: { art: 'schlaefer', weite: 340 },
   bauen: { art: 'bauplatz', weite: 170 },
 };
+export function kannBeseitigen(kennung: Figurkennung, art: Hindernisart): boolean {
+  const { faehigkeit } = figurdaten(kennung);
+  return faehigkeit !== undefined && KOENNEN[faehigkeit]?.art === art;
+}
+
 /** Bauplätze liegen auf Höhe der Füße, daher reicht der Griff ein Stück tiefer. */
 const TIEFE = 60;
 

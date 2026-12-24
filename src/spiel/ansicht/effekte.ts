@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import type { Spur } from '../kern/bewegungsspur.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import type { Punkt } from '../kern/welt.ts';
-import { BAUSCH } from './levelbilder.ts';
+import { BAUSCH, NOTENBILD } from './levelbilder.ts';
 import { SCHNIPSEL } from './bilder.ts';
 import { SCHNIPSELFARBEN } from './schnipselregen.ts';
 
 /** Anteil der Körperhöhe, in dem Luftblasen entstehen. */
 export const MUNDHOEHE = 0.8;
 
+type Gerichtet = Punkt & { readonly blick: number };
 type Wolke = Phaser.GameObjects.Particles.ParticleEmitter;
 
 const baueTropfen = (szene: Phaser.Scene): Wolke => {
@@ -51,12 +52,40 @@ const baueGlitzer = (szene: Phaser.Scene): Wolke =>
     tint: [0xff_e0_6a, 0xff_f6_c8, 0xff_b8_e0, 0xb8_e8_ff],
   });
 
+/** Wasser aus dem Schlauch: weit nach vorne und dann im Bogen hinunter. */
+const baueStrahl = (szene: Phaser.Scene): Wolke =>
+  szene.add.particles(0, 0, BAUSCH, {
+    emitting: false,
+    maxAliveParticles: 60,
+    lifespan: 520,
+    speed: { min: 560, max: 760 },
+    gravityY: 620,
+    scale: { start: 0.16, end: 0.5 },
+    alpha: { start: 0.95, end: 0.15 },
+    tint: [0x9a_e0_ff, 0xc8_f2_ff, 0x6c_c4_f4],
+  });
+
+const baueNoten = (szene: Phaser.Scene): Wolke =>
+  szene.add.particles(0, 0, NOTENBILD, {
+    emitting: false,
+    maxAliveParticles: 14,
+    lifespan: 1000,
+    speed: { min: 260, max: 420 },
+    gravityY: -160,
+    rotate: { min: -24, max: 24 },
+    scale: { start: 0.35, end: 0.75 },
+    alpha: { start: 1, end: 0 },
+    tint: [0xff_6a_78, 0xff_c2_4a, 0x8f_e0_6e, 0x5c_c4_f0, 0xb8_90_f0],
+  });
+
 /** Kurze Wölkchen und Konfetti an einer Stelle im Level. */
 export class Effekte {
   readonly #staub: Wolke;
   readonly #pups: Wolke;
   readonly #konfetti: Wolke;
   readonly #tropfen: Wolke;
+  readonly #strahl: Wolke;
+  readonly #noten: Wolke;
   readonly #spuren: Readonly<Record<'blaeschen' | 'glitzer', Wolke>>;
 
   constructor(szene: Phaser.Scene) {
@@ -91,6 +120,8 @@ export class Effekte {
       tint: SCHNIPSELFARBEN,
     });
     this.#tropfen = baueTropfen(szene);
+    this.#strahl = baueStrahl(szene);
+    this.#noten = baueNoten(szene);
     this.#spuren = { blaeschen: baueBlaeschen(szene), glitzer: baueGlitzer(szene) };
   }
 
@@ -103,11 +134,7 @@ export class Effekte {
   }
 
   /** `blick` zeigt nach vorne, `hoehe` ist die Größe der Figur. Staub und Glitzer bleiben zurück. */
-  hinterlasse(
-    spur: Spur,
-    { x, y, blick }: Punkt & { readonly blick: number },
-    hoehe: number,
-  ): void {
+  hinterlasse(spur: Spur, { x, y, blick }: Gerichtet, hoehe: number): void {
     if (spur === 'laufstaub') {
       this.#staub.emitParticleAt(x - blick * 26, BODENLINIE - y - 6, 2);
     } else if (spur === 'blaeschen') {
@@ -115,6 +142,27 @@ export class Effekte {
     } else {
       const ueberBoden = Phaser.Math.Between(hoehe * 0.1, hoehe * 0.8);
       this.#spuren.glitzer.emitParticleAt(x - blick * 22, BODENLINIE - y - ueberBoden, 2);
+    }
+  }
+
+  spritzeVoraus({ x, y, blick }: Gerichtet): void {
+    this.#strahl.setEmitterAngle(blick > 0 ? { min: -22, max: -6 } : { min: 186, max: 202 });
+    this.#strahl.emitParticleAt(x + blick * 62, BODENLINIE - y - 104, 2);
+  }
+
+  /** Die Noten fliegen abwechselnd höher und tiefer aus der Gitarre. */
+  lasseKlingen({ x, y, blick }: Gerichtet, runde: number): void {
+    const winkel = (runde % 3) * 14 + 4;
+    this.#noten.setEmitterAngle(blick > 0 ? -winkel : 180 + winkel);
+    this.#noten.emitParticleAt(x + blick * 50, BODENLINIE - y - 100, 1);
+  }
+
+  /** Ein Kranz aus Glitzer, etwa beim Wechseln der Figur. */
+  funkle({ x, y }: Punkt): void {
+    for (let i = 0; i < 12; i += 1) {
+      const winkel = (i / 12) * 2 * Math.PI;
+      const ort = { x: x + Math.cos(winkel) * 62, y: BODENLINIE - y + Math.sin(winkel) * 80 };
+      this.#spuren.glitzer.emitParticleAt(ort.x, ort.y, 1);
     }
   }
 

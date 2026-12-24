@@ -5,9 +5,10 @@ import type { Klangtaste, Sinkbrett, Wippe } from '../../kern/bauteile/neuteile.
 import type { Bauteile } from '../../kern/bauteile/teile.ts';
 import { BODENLINIE } from '../../kern/karte.ts';
 import { stelle } from '../levelbau.ts';
+import { NOTENBILD } from '../levelbilder.ts';
 import { RAND } from '../papier/pappteile.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
-import { bockbild, NEUBILD, sinkbild, tastenbild, wippbild } from './neubilder.ts';
+import { bockbild, sinkbild, tastenbild, wippbild } from './neubilder.ts';
 
 type Bild = Phaser.GameObjects.Image;
 
@@ -66,7 +67,7 @@ export class Nachgebeschau {
     }
     this.#angeschlagen.set(id, sekunden);
     const note = this.#szene.add
-      .image((taste.links + taste.rechts) / 2, BODENLINIE - taste.oben - 30, NEUBILD.note)
+      .image((taste.links + taste.rechts) / 2, BODENLINIE - taste.oben - 30, NOTENBILD)
       .setScale(MASS)
       .setTint(NOTENFARBEN[taste.ton % NOTENFARBEN.length] ?? 0xff_ff_ff);
     this.#szene.tweens.add({

@@ -54,7 +54,9 @@ export class Levelmeldung implements Levelmelder {
   }
 
   figur(durchgang: Durchgang): void {
-    this.#an.anzeige.zeigeFigur(durchgang.spieler.auftritt.kennung, durchgang.naechste);
+    const { auswahl, gebraucht, naechste, spieler } = durchgang;
+    const aktuelle = spieler.auftritt.kennung;
+    this.#an.anzeige.zeigeFigur({ aktuelle, auswahl, gebraucht, naechste });
   }
 
   stern(sterne: ReadonlySet<string>): void {

@@ -3,6 +3,8 @@ import { figurdaten } from '../kern/figurendaten.ts';
 import { zaehleStifte } from '../kern/level.ts';
 import type { Level } from '../kern/level.ts';
 import { Figurenbild } from './figurenbild.ts';
+import { Figurenleiste } from './figurenleiste.ts';
+import type { Figurenstand } from './figurenleiste.ts';
 import { baue, baueKnopf, baueZeichen } from './seitenteile.ts';
 import { Sternreihe } from './sternreihe.ts';
 
@@ -12,7 +14,8 @@ export const STIFTZEICHEN = 'M14 86 L24 58 L70 12 L88 30 L42 76 Z';
 const PAUSENZEICHEN = 'M24 16 H42 V84 H24 Z M58 16 H76 V84 H58 Z';
 
 interface Knopfdruck {
-  readonly wechsle: () => void;
+  /** Ohne Angabe kommt die nächste Figur an die Reihe. */
+  readonly wechsle: (zu?: Figurkennung) => void;
   readonly pausiere: () => void;
 }
 
@@ -25,6 +28,7 @@ export class Anzeige {
   readonly #zauber = baue('div', 'zauberbalken', this.#zauberrest);
   readonly #wechselbild = new Figurenbild(1);
   readonly #wechsler: HTMLButtonElement;
+  readonly #leiste: Figurenleiste;
   readonly #fundbild = new Figurenbild(0.85);
   readonly #fundname = baue('strong', '');
   readonly #fund: HTMLElement;
@@ -32,8 +36,9 @@ export class Anzeige {
   readonly #uhren = new Map<HTMLElement, number>();
 
   constructor({ wechsle, pausiere }: Knopfdruck) {
-    this.#wechsler = baueKnopf('', wechsle, 'rundknopf wechsler');
+    this.#wechsler = baueKnopf('', () => wechsle(), 'rundknopf wechsler');
     this.#wechsler.append(this.#wechselbild.element);
+    this.#leiste = new Figurenleiste(wechsle);
     const pause = baueKnopf('', pausiere, 'rundknopf pause');
     pause.append(baueZeichen(PAUSENZEICHEN));
     pause.ariaLabel = 'Pause';
@@ -58,7 +63,8 @@ export class Anzeige {
     }
     this.#zauber.hidden = true;
     this.#zauber.ariaLabel = 'Der Zauber wirkt';
-    document.body.append(zaehler, this.#zauber, pause, this.#wechsler, this.#fund, this.#hinweis);
+    document.body.append(zaehler, this.#zauber, this.#leiste.element, pause, this.#wechsler);
+    document.body.append(this.#fund, this.#hinweis);
   }
 
   beginneLevel(level: Level): void {
@@ -94,12 +100,15 @@ export class Anzeige {
   }
 
   /** Der Wechselknopf zeigt, wer als Nächstes dran ist. Ohne Auswahl verschwindet er. */
-  zeigeFigur(aktuelle: Figurkennung, naechste: Figurkennung): void {
+  zeigeFigur(stand: Figurenstand): void {
+    const { aktuelle, naechste, gebraucht } = stand;
     document.documentElement.dataset['figur'] = aktuelle;
     document.documentElement.dataset['faehigkeit'] = figurdaten(aktuelle).faehigkeit ?? 'keine';
     this.#wechsler.hidden = aktuelle === naechste;
     this.#wechsler.ariaLabel = `Wechseln zu ${figurdaten(naechste).name}`;
     this.#wechselbild.zeige(naechste);
+    this.#wechsler.classList.toggle('gebraucht', gebraucht === naechste);
+    this.#leiste.zeige(stand);
   }
 
   feiereFund(kennung: Figurkennung): void {

@@ -6,6 +6,7 @@ import type { Vorfall } from '../kern/bauteile/wirkung.ts';
 import type { Bauteilschau } from './bauteile/bauteilschau.ts';
 import { MUNDHOEHE } from './effekte.ts';
 import type { Effekte } from './effekte.ts';
+import { Einsatzschau } from './einsatzschau.ts';
 import type { Geraeusch, Klangquelle } from './geraeusch.ts';
 import type { Mitwirkender, Schrittpaar } from './mitwirkender.ts';
 
@@ -44,13 +45,16 @@ const BLASENWEG = 180;
 export class Bewegungsschau {
   readonly #mittel: Mittel;
   readonly #spur = new Bewegungsspur();
+  readonly #einsatz: Einsatzschau;
 
   constructor(mittel: Mittel) {
     this.#mittel = mittel;
+    this.#einsatz = new Einsatzschau({ ...mittel, akrobatik: mittel.spieler.akrobatik });
   }
 
   zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[], zaubert: boolean): void {
     const { klang } = this.#mittel;
+    this.#einsatz.folge(vorher, jetzt);
     const spuren = this.#spur.folge(vorher, jetzt, zaubert);
     spuren.forEach((spur) => this.#hinterlasse(spur, jetzt));
     vorfaelle.forEach((vorfall) => this.#zeigeVorfall(vorfall, jetzt));
@@ -65,9 +69,6 @@ export class Bewegungsschau {
     }
     if (vorher.amBoden !== jetzt.amBoden && vorfaelle.length === 0) {
       this.#zeigeAbsprung(vorher.y < jetzt.y, jetzt);
-    }
-    if (jetzt.einsatz && !vorher.einsatz) {
-      this.#zeigeEinsatz(jetzt);
     }
   }
 
@@ -89,15 +90,6 @@ export class Bewegungsschau {
     klang.spiele('platsch');
     effekte.spritze(ort);
     bauteile.platsche(ort, ort.schwimmt ? -EINTAUCHTEMPO : EINTAUCHTEMPO);
-  }
-
-  #zeigeEinsatz(jetzt: Schrittpaar['jetzt']): void {
-    const { klang, effekte, spieler } = this.#mittel;
-    if (jetzt.kennung === 'pupsmann') {
-      klang.spiele('pups');
-      effekte.pupse(jetzt);
-      spieler.akrobatik.schlageSalto();
-    }
   }
 
   #zeigeVorfall(vorfall: Vorfall, ort: Schrittpaar['jetzt']): void {

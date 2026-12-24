@@ -7,7 +7,7 @@ import { figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from './level.ts';
 import type { Ereignis, Level, Levelzustand } from './level.ts';
 import { findeGebrauchten } from './team.ts';
-import { naechsteFigur, spielbareFiguren } from './wechsel.ts';
+import { naechsteFigur, spielbareFiguren, wechsle } from './wechsel.ts';
 import { umriss } from './welt.ts';
 import type { Punkt, Welt } from './welt.ts';
 
@@ -28,6 +28,8 @@ export class Durchgang {
   #zustand: Levelzustand;
   #welt: Welt;
   #uhr = 0;
+  /** Wer an der Stelle, an der die Figur gerade steht, schon dran war. */
+  #abgeloest: Figurkennung | undefined;
 
   constructor(
     level: Level,
@@ -60,6 +62,9 @@ export class Durchgang {
   /** Bewegt alle Figuren einen Schritt weiter und meldet nur, was wirklich neu ist. */
   schreite(): Ereignis[] {
     this.#uhr += 1;
+    if (this.#zustaendig === undefined) {
+      this.#abgeloest = undefined;
+    }
     const lage = {
       level: this.level,
       zustand: this.#zustand,
@@ -82,10 +87,19 @@ export class Durchgang {
   }
 
   wechsle(zu = this.naechste): Wechselergebnis {
-    if (zu === this.spieler.auftritt.kennung) {
+    const vorher = this.spieler.auftritt.kennung;
+    if (zu === vorher) {
       return 'keine-andere';
     }
-    return this.spieler.wechsle(zu, this.#welt) ? 'gewechselt' : 'zu-eng';
+    if (!this.spieler.wechsle(zu, this.#welt)) {
+      return 'zu-eng';
+    }
+    this.#abgeloest = vorher;
+    return 'gewechselt';
+  }
+
+  #passt(kennung: Figurkennung): boolean {
+    return wechsle(this.spieler.figur.koerper, kennung, this.#welt) !== undefined;
   }
 
   /** Alle Figuren, die in diesem Level gerade zur Verfügung stehen. */
@@ -95,13 +109,25 @@ export class Durchgang {
 
   /** Eine andere Figur, ohne die es an dieser Stelle nicht weitergeht. */
   get gebraucht(): Figurkennung | undefined {
-    const { kennung, ...ort } = this.spieler.auftritt;
-    const wer = findeGebrauchten(this.level, this.#zustand, umriss(ort, figurdaten(kennung)));
+    const wer = this.#zustaendig;
+    const { kennung } = this.spieler.auftritt;
     return wer !== undefined && wer !== kennung && this.auswahl.includes(wer) ? wer : undefined;
   }
 
-  /** Wer als Nächstes an der Reihe ist; wird jemand gebraucht, kommt der zuerst. */
+  get #zustaendig(): Figurkennung | undefined {
+    const { kennung, ...ort } = this.spieler.auftritt;
+    return findeGebrauchten(this.level, this.#zustand, umriss(ort, figurdaten(kennung)));
+  }
+
+  /**
+   * Wer als Nächstes an der Reihe ist. Wird jemand gebraucht, kommt der zuerst, außer er war es
+   * gerade eben: Dann geht es reihum weiter, damit alle anderen erreichbar bleiben.
+   */
   get naechste(): Figurkennung {
-    return this.gebraucht ?? naechsteFigur(this.spieler.auftritt.kennung, this.auswahl);
+    const { gebraucht } = this;
+    if (gebraucht !== undefined && gebraucht !== this.#abgeloest && this.#passt(gebraucht)) {
+      return gebraucht;
+    }
+    return naechsteFigur(this.spieler.auftritt.kennung, this.auswahl);
   }
 }

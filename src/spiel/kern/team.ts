@@ -1,4 +1,5 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
+import { kannBeseitigen } from './faehigkeiten/hindernisse.ts';
 import type { Hindernis } from './faehigkeiten/hindernisse.ts';
 import type { Level, Levelzustand } from './level.ts';
 import { ueberschneiden } from './welt.ts';
@@ -10,11 +11,15 @@ export interface Kumpelstelle {
   readonly flaeche: Kasten;
 }
 
-/** Was an dieser Stelle zu beseitigen ist. Leer heißt: Die Figur muss selbst hindurch. */
+/** Was die Figur an dieser Stelle zu beseitigen hat. Leer heißt: Die Figur muss selbst hindurch. */
 export const hindernisseAn = (
-  { flaeche }: Kumpelstelle,
+  { flaeche, kennung }: Kumpelstelle,
   { hindernisse }: Pick<Level, 'hindernisse'>,
-): Hindernis[] => hindernisse.filter((hindernis) => ueberschneiden(hindernis.flaeche, flaeche));
+): Hindernis[] =>
+  hindernisse.filter(
+    (hindernis) =>
+      kannBeseitigen(kennung, hindernis.art) && ueberschneiden(hindernis.flaeche, flaeche),
+  );
 
 /** Wer hier gebraucht wird, solange die Stelle nicht erledigt ist. */
 export function findeGebrauchten(

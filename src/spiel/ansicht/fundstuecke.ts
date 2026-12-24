@@ -3,8 +3,7 @@ import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import type { Level, Levelzustand } from '../kern/level.ts';
 import type { Punkt } from '../kern/welt.ts';
-import { stelle } from './levelbau.ts';
-import { FAEHNCHEN, groesseVon, muellbild, stiftbild } from './levelbilder.ts';
+import { FAEHNCHEN, stiftbild } from './levelbilder.ts';
 import { RAND } from './papier/pappteile.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { Papierfigur } from './papierfigur.ts';
@@ -14,12 +13,11 @@ type Bild = Phaser.GameObjects.Image;
 /** Außerhalb dieses Rands um die Kamera wird nichts bewegt. */
 const SICHTRAND = 200;
 
-/** Alles im Level, was sich beim Spielen ändert: Stifte, Fähnchen, Müll und versteckte Figuren. */
+/** Alles im Level, was sich beim Spielen ändert: Stifte, Fähnchen und versteckte Figuren. */
 export class Fundstuecke {
   readonly #szene: Phaser.Scene;
   readonly #stifte = new Map<string, { bild: Bild; ort: Punkt }>();
   readonly #faehnchen = new Map<string, Bild>();
-  readonly #muell = new Map<string, Bild>();
   readonly #figuren = new Map<Figurkennung, { figur: Papierfigur; ort: Punkt }>();
 
   constructor(szene: Phaser.Scene, level: Level, { funde }: Levelzustand) {
@@ -27,9 +25,6 @@ export class Fundstuecke {
     for (const { id, ...ort } of level.ruecksetzpunkte) {
       const bild = szene.add.image(ort.x - RAND, BODENLINIE - ort.y + RAND, FAEHNCHEN.aus);
       this.#faehnchen.set(id, bild.setOrigin(0, 1).setScale(1 / FEINHEIT));
-    }
-    for (const { id, flaeche } of level.hindernisse) {
-      this.#muell.set(id, stelle(szene, muellbild(groesseVon(flaeche)), flaeche));
     }
     level.stifte.forEach(({ id, ...ort }, nummer) => {
       const bild = szene.add.image(ort.x, BODENLINIE - ort.y, stiftbild(nummer));
@@ -77,14 +72,6 @@ export class Fundstuecke {
     const fund = this.#figuren.get(kennung);
     fund?.figur.verblasse();
     return fund?.ort;
-  }
-
-  raeume(id: string): void {
-    const haufen = this.#muell.get(id);
-    this.#muell.delete(id);
-    if (haufen !== undefined) {
-      this.#lasseVerschwinden(haufen, { x: haufen.x - 60, scale: 0.05, angle: -40, duration: 420 });
-    }
   }
 
   hisse(id: string): void {

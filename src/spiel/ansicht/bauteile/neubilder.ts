@@ -6,7 +6,6 @@ import { groesseVon, mitRand } from '../levelbilder.ts';
 import {
   FEDERMALER,
   maleKlangtaste,
-  maleNote,
   maleWippbock,
   maleWippbrett,
   SINKMALER,
@@ -34,7 +33,6 @@ import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
 
 export const NEUBILD = {
-  note: 'note',
   blase: 'seifenblase',
   pusteblume: 'pusteblume',
   rohrwand: 'rohrwand',
@@ -111,9 +109,6 @@ function nachgiebige(teile: Bauteile, { sinkt = 'stein' }: Weltbild): Bild[] {
         maleKlangtaste(stift, groesse, ton),
       );
     }),
-    ...(klangtasten.length > 0
-      ? [{ name: NEUBILD.note, masse: { breite: 64, hoehe: 74 }, male: maleNote }]
-      : []),
   ];
 }
 

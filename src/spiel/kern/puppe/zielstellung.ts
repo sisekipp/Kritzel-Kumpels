@@ -130,6 +130,17 @@ export function findeZiel(lage: Gliederlage): Zielstellung {
   if (lage.jubelt) {
     return juble(lage);
   }
+  const unten = findeStand(lage);
+  return lage.haltung.einsatz > 0.5 ? { ...unten, ...packeAn(lage) } : unten;
+}
+
+/** Mit Schlauch, Gitarre, Hammer oder Schild: Der Arm arbeitet, die Beine tun, was sie wollen. */
+const packeAn = ({ zeit }: Gliederlage): Pick<Zielstellung, 'arm' | 'kopf'> => ({
+  arm: 0.95 + Math.sin(zeit * 18) * 0.3,
+  kopf: Math.sin(zeit * 9) * 0.14,
+});
+
+function findeStand(lage: Gliederlage): Zielstellung {
   if (lage.haltung.laufen > 0.2) {
     return laufe(lage);
   }

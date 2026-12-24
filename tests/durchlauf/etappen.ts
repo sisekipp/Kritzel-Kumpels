@@ -12,17 +12,20 @@ export interface Etappe extends Ziel {
   readonly mit: Figurkennung;
 }
 
-type Stelle = Kasten & { readonly mit: Figurkennung };
+interface Stelle {
+  readonly flaeche: Kasten;
+  readonly mit: Figurkennung;
+}
 
 /** Stellen, an denen nur eine Fähigkeit weiterhilft, je Level. */
 const STELLEN: Readonly<Record<number, readonly Stelle[]>> = {
   1: [
-    { mit: 'pupsmann', links: 4150, rechts: 4640, unten: 300, oben: 720 },
-    { mit: 'muellmann', links: 6860, rechts: 7700, unten: 0, oben: 230 },
-    { mit: 'superhund', links: 10_650, rechts: 11_300, unten: 300, oben: 872 },
+    { mit: 'pupsmann', flaeche: { links: 4150, rechts: 4640, unten: 300, oben: 720 } },
+    { mit: 'muellmann', flaeche: { links: 6860, rechts: 7700, unten: 0, oben: 230 } },
+    { mit: 'superhund', flaeche: { links: 10_650, rechts: 11_300, unten: 300, oben: 872 } },
   ],
-  3: [{ mit: 'muellmann', links: 8080, rechts: 8700, unten: 0, oben: 230 }],
-  5: [{ mit: 'pupsmann', links: 8180, rechts: 8420, unten: 390, oben: 700 }],
+  3: [{ mit: 'muellmann', flaeche: { links: 8080, rechts: 8700, unten: 0, oben: 230 } }],
+  5: [{ mit: 'pupsmann', flaeche: { links: 8180, rechts: 8420, unten: 390, oben: 700 } }],
 };
 
 /** Ab Level 2 dürfen die Figuren mit Fähigkeit als gefunden gelten. */
@@ -36,7 +39,7 @@ const wegeNur = (level: Level): Kumpelstelle[] =>
 
 const stellenIn = (nummer: number, level: Level): readonly Stelle[] => [
   ...(STELLEN[nummer] ?? []),
-  ...wegeNur(level).map((stelle): Stelle => ({ mit: stelle.kennung, ...stelle.flaeche })),
+  ...wegeNur(level).map((stelle): Stelle => ({ flaeche: stelle.flaeche, mit: stelle.kennung })),
 ];
 
 /** Was das Team unterwegs zu erledigen hat. */
@@ -64,7 +67,7 @@ function teamarbeit(level: Level): Plan {
 
 function zustaendig(nummer: number, level: Level, { x, y }: Punkt): Figurkennung {
   const punkt = { links: x, rechts: x + 1, unten: y, oben: y + 1 };
-  const stelle = stellenIn(nummer, level).find((eine) => ueberschneiden(eine, punkt));
+  const stelle = stellenIn(nummer, level).find((eine) => ueberschneiden(eine.flaeche, punkt));
   return stelle?.mit ?? STARTFIGUR;
 }
 
@@ -140,7 +143,7 @@ function ordne(plan: Plan): Etappe[] {
 
 /** Auf dem Tunneldach und im Tunnel liegen Stifte übereinander: erst unten fertig werden. */
 function zuerstDurchDenTunnel(nummer: number, etappen: readonly Etappe[]): Etappe[] {
-  const links = STELLEN[nummer]?.find(({ mit }) => mit === 'muellmann')?.links ?? 0;
+  const links = STELLEN[nummer]?.find(({ mit }) => mit === 'muellmann')?.flaeche.links ?? 0;
   const imTunnel = ({ mit }: Etappe) => mit === 'muellmann';
   return [
     ...etappen.filter((etappe) => etappe.x < links && !imTunnel(etappe)),

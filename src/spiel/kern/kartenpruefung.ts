@@ -1,9 +1,10 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
 import { fussort, istReise, istSchleuse, ortDesGriffs } from './bauteile/griffe.ts';
+import { kannBeseitigen } from './faehigkeiten/hindernisse.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
-import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
+import { istFrei, standhoehe, STUFE, ueberschneiden, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
 /** Ein Level mit eigenem Team darf ohne Versteck auskommen. */
@@ -127,7 +128,7 @@ function pruefeSpielzeug(level: Level): string[] {
 }
 
 /** Wer gebraucht wird, muss dabei sein, und wer dabei ist, wird auch gebraucht. */
-function pruefeTeam({ team, kumpelstellen }: Level): string[] {
+function pruefeTeam({ team, kumpelstellen, hindernisse }: Level): string[] {
   const gebraucht = new Set(kumpelstellen.map(({ kennung }) => kennung));
   return maengel([
     ...[...gebraucht].map((kennung): Regel => [
@@ -137,6 +138,16 @@ function pruefeTeam({ team, kumpelstellen }: Level): string[] {
     ...team.map((kennung): Regel => [
       gebraucht.has(kennung),
       `${figurdaten(kennung).name} hat im Team nichts zu tun`,
+    ]),
+    ...team.map((kennung): Regel => [
+      figurdaten(kennung).faehigkeit !== undefined,
+      `${figurdaten(kennung).name} kann nichts Besonderes`,
+    ]),
+    ...(team.length > 0 ? hindernisse : []).map(({ id, art, flaeche }): Regel => [
+      kumpelstellen.some(
+        (stelle) => kannBeseitigen(stelle.kennung, art) && ueberschneiden(stelle.flaeche, flaeche),
+      ),
+      `Beim Hindernis ${id} fehlt die Kumpelstelle`,
     ]),
   ]);
 }

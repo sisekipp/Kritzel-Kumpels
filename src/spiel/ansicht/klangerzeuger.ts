@@ -90,6 +90,19 @@ const TOENE: Readonly<Record<Geraeusch, readonly Klangteil[]>> = {
   platsch: [{ form: 'sine', von: 420, bis: 160, dauer: 0.18, laut: 0.08 }],
   plopp: [{ form: 'sine', von: 260, bis: 980, dauer: 0.09, laut: 0.2 }],
   trommel: [{ form: 'sine', von: 160, bis: 62, dauer: 0.3, laut: 0.34 }],
+  hammer: [{ form: 'square', von: 340, bis: 210, dauer: 0.07, laut: 0.07 }],
+  schild: leiter('triangle', 0.09, 1175, 1760),
+  wuff: [
+    { form: 'sawtooth', von: 330, bis: 190, dauer: 0.1, laut: 0.1 },
+    { form: 'sawtooth', von: 380, bis: 200, dauer: 0.12, laut: 0.12, nach: 0.17 },
+  ],
+  loeschen: leiter('sine', 0.12, 494, 659, 988),
+  wecken: [
+    { form: 'triangle', von: 160, bis: 520, dauer: 0.4, laut: 0.16 },
+    { form: 'triangle', von: 784, dauer: 0.16, laut: 0.12, nach: 0.35 },
+    { form: 'triangle', von: 1047, dauer: 0.16, laut: 0.12, nach: 0.44 },
+  ],
+  bauen: leiter('square', 0.06, 262, 330, 392, 523, 659),
 };
 
 const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
@@ -100,6 +113,9 @@ const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
   platsch: { von: 900, bis: 2400, dauer: 0.3, laut: 0.22 },
   trommel: { von: 500, bis: 160, dauer: 0.12, laut: 0.2 },
   wind: { von: 300, bis: 1300, dauer: 2.6, laut: 0.35 },
+  hammer: { von: 2400, bis: 900, dauer: 0.06, laut: 0.22 },
+  loeschen: { von: 3800, bis: 700, dauer: 0.8, laut: 0.3 },
+  bauen: { von: 1500, bis: 500, dauer: 0.3, laut: 0.2 },
 };
 
 const GRUNDTON = 262;

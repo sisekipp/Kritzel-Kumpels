@@ -5,10 +5,10 @@ import type { Bild } from './bilder.ts';
 import {
   maleBuntstift,
   maleFaehnchen,
-  maleMuellhaufen,
   maleReisszwecken,
   STIFTFARBEN,
 } from './papier/fundsachen.ts';
+import { maleNote } from './papier/federteile.ts';
 import { KAERTCHEN, maleKaertchen } from './papier/kaertchen.ts';
 import { maleBausch, maleWindstrich } from './papier/luftiges.ts';
 import {
@@ -28,12 +28,12 @@ const BAUSCHGROESSE = 64;
 export const FAEHNCHEN = { aus: 'faehnchen-aus', an: 'faehnchen-an' } as const;
 export const STERNBILD = { aus: 'stern-aus', an: 'stern-an' } as const;
 export const ZAUBERSTERN = 'zauberstern';
+export const NOTENBILD = 'note';
 export const KAERTCHENBILD = 'kaertchen';
 export const WINDSTRICH = 'windstrich';
 export const SCHNITTKANTE = 'schnittkante';
 export const ABGRUND = 'abgrund';
 export const REISSZWECKEN = 'reisszwecken';
-const MUELLHAUFEN = 'muellhaufen';
 const BRETTDICKE = 30;
 const WOLKENDICKE = 96;
 /** Ab dieser Breite ist ein Brett eine Wolke. */
@@ -46,7 +46,6 @@ export const groesseVon = ({ links, rechts, unten, oben }: Kasten): Groesse => (
 });
 
 export const klotzbild = ({ breite, hoehe }: Groesse) => `klotz-${breite}-${hoehe}`;
-export const muellbild = ({ breite, hoehe }: Groesse) => `${MUELLHAUFEN}-${breite}-${hoehe}`;
 export const brettbild = (breite: number) => `brett-${breite}`;
 export const huegelbild = (x: number) => `huegel-${x}`;
 export const dekobild = (name: string) => `deko-${name}`;
@@ -78,6 +77,7 @@ export function fundbilder(): Bild[] {
     { name: FAEHNCHEN.an, masse: faehnchen, male: (stift) => maleFaehnchen(stift, true) },
     { name: STERNBILD.aus, masse: STERNBLATT, male: (stift) => maleGoldstern(stift, false) },
     { name: STERNBILD.an, masse: STERNBLATT, male: (stift) => maleGoldstern(stift, true) },
+    { name: NOTENBILD, masse: { breite: 64, hoehe: 74 }, male: maleNote },
     { name: ZAUBERSTERN, masse: STERNBLATT, male: maleZauberstern },
     { name: KAERTCHENBILD, masse: kaertchen, male: maleKaertchen },
     { name: WINDSTRICH, masse: wind, male: (stift) => maleWindstrich(stift, wind) },
@@ -123,13 +123,6 @@ export function levelbilder(level: Level, weltbild: Weltbild): Bild[] {
       masse: mitRand(groesse),
       male: (stift: Stift) => weltbild.klotz(stift, groesse),
     })),
-    ...level.hindernisse
-      .map(({ flaeche }) => groesseVon(flaeche))
-      .map((groesse) => ({
-        name: muellbild(groesse),
-        masse: mitRand(groesse),
-        male: (stift: Stift) => maleMuellhaufen(stift, groesse),
-      })),
     ...level.gefahren.map(({ links, rechts, oben }) => ({
       name: `${REISSZWECKEN}-${rechts - links}`,
       masse: mitRand({ breite: rechts - links, hoehe: oben }),

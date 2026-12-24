@@ -90,6 +90,64 @@
   opacity: 0.35;
 }
 
+/* Ohne diese Figur geht es hier nicht weiter */
+.gebraucht {
+  background: #ffd043;
+  animation: winken 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes winken {
+  from {
+    transform: scale(1) rotate(-5deg);
+  }
+
+  to {
+    transform: scale(1.16) rotate(5deg);
+  }
+}
+
+/* Alle Figuren des Teams untereinander, zum direkten Antippen */
+.figurenleiste {
+  position: fixed;
+  top: calc(max(16px, env(safe-area-inset-top)) + 98px);
+  left: var(--rand);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: min(56vw, 640px);
+  visibility: hidden;
+}
+
+[data-level] .figurenleiste {
+  visibility: visible;
+}
+
+.figurenknopf {
+  box-sizing: border-box;
+  width: clamp(52px, 9vmin, 72px);
+  height: clamp(52px, 9vmin, 72px);
+  padding: 4px;
+  border: 4px solid var(--papier);
+  border-radius: 50%;
+  background: #bfe6f7;
+  box-shadow: 0 4px 0 var(--pappe);
+  touch-action: none;
+}
+
+.figurenknopf[aria-pressed='true'] {
+  border-color: #57b95d;
+  background: #e2f6d8;
+}
+
+.figurenknopf.gebraucht {
+  background: #ffd043;
+}
+
+.figurenknopf .figurenbild {
+  width: 86%;
+  margin: auto;
+}
+
 .wechsler .figurenbild {
   width: 78%;
   margin: auto;

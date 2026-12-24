@@ -20,7 +20,13 @@ export type Geraeusch =
   | 'quietsch'
   | 'platsch'
   | 'plopp'
-  | 'trommel';
+  | 'trommel'
+  | 'hammer'
+  | 'schild'
+  | 'wuff'
+  | 'loeschen'
+  | 'wecken'
+  | 'bauen';
 
 /** Der Teil des Klangs, den Szenen brauchen. */
 export interface Klangquelle {
