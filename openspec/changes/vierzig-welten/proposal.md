@@ -29,4 +29,4 @@ Ideen und Quellen stehen in [`docs/recherche.md`](../../../docs/recherche.md).
 
 - **Karten:** Elf Figuren sind in neue Level umgezogen. Schon gefundene bleiben gefunden.
 - **Spielstand:** Ältere, noch offene Seiten bekommen weiter nur die Level, die sie kennen.
-- **Leistung:** Auf dem iPad noch nicht gemessen.
+- **Leistung:** Die Karte gibt ferne Blätter wieder frei. Auf dem iPad noch nicht gemessen.
