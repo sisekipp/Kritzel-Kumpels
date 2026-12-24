@@ -1,4 +1,4 @@
-import type { Koerper } from '../koerper.ts';
+import type { Koerper } from '../koerperzustand.ts';
 import { federe } from '../koerper.ts';
 import type { Ereignis, Levelzustand } from '../level.ts';
 import { ueberschneiden, umkreis, umriss } from '../welt.ts';
@@ -10,6 +10,9 @@ import type { Bauteile, Wunderkiste } from './teile.ts';
 const FEDERHOEHE = {
   tuch: { sonst: 420, springt: 600 },
   pudding: { sonst: 210, springt: 470 },
+  wolke: { sonst: 330, springt: 560 },
+  pilz: { sonst: 380, springt: 640 },
+  trommel: { sonst: 260, springt: 520 },
 } as const;
 const TIERHOEHE = 230;
 const ZAUBERHOEHE = 280;
@@ -19,7 +22,16 @@ const SCHALTERMASSE = { breite: 80, hoehe: 40 } as const;
 
 /** Sofort sichtbare Folgen eines Schritts. Anders als Ereignisse dürfen sie sich wiederholen. */
 export interface Vorfall {
-  readonly art: 'gefedert' | 'geschossen' | 'gehuepft' | 'angestossen' | 'verzaubert' | 'gegriffen';
+  readonly art:
+    | 'gefedert'
+    | 'geschossen'
+    | 'gehuepft'
+    | 'angestossen'
+    | 'verzaubert'
+    | 'gegriffen'
+    /** Am Ende einer Reise wieder frei. */
+    | 'abgesetzt'
+    | 'geklungen';
   readonly id: string;
 }
 

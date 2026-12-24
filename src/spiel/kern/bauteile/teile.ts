@@ -1,4 +1,5 @@
 import type { Hoehenlinie, Kasten, Punkt } from '../welt.ts';
+import type { Gleis, Klangtaste, Reise, Sinkbrett, Stroemung, Wippe } from './neuteile.ts';
 
 /** Gleichmäßiger Weg zwischen zwei Orten; `weg` führt vom Ort zum Umkehrpunkt. */
 export interface Fahrt {
@@ -43,7 +44,7 @@ export interface Ballon extends Fahrt {
 }
 
 /** Daran hält sich fest, wer im Sprung dagegenfliegt. Ein Sprung lässt wieder los. */
-export type Griff = Liane | Ballon;
+export type Griff = Liane | Ballon | Reise;
 
 /** Trägt, wer auf seinen Rücken springt, bis ans Ende seines Wegs. */
 export interface Reittier {
@@ -51,6 +52,8 @@ export interface Reittier {
   readonly art: string;
   readonly ort: Punkt;
   readonly laenge: number;
+  /** Eine Lore folgt ihren Schienen; ohne Angabe geht es geradeaus. */
+  readonly gleis?: Gleis;
 }
 
 /** Pustet im Takt nach oben: die erste Hälfte an, die zweite aus. */
@@ -77,7 +80,7 @@ export interface Tier extends Fahrt {
 /** Federt jeden hoch, der darauf tritt oder fällt; Wackelpudding sanfter als ein Tuch. */
 export interface Trampolin {
   readonly id: string;
-  readonly art: 'tuch' | 'pudding';
+  readonly art: 'tuch' | 'pudding' | 'wolke' | 'pilz' | 'trommel';
   readonly flaeche: Kasten;
 }
 
@@ -140,6 +143,10 @@ export interface Bauteile {
   readonly belaege: readonly Belag[];
   readonly gewaesser: readonly Kasten[];
   readonly aufwinde: readonly Kasten[];
+  readonly stroemungen: readonly Stroemung[];
+  readonly wippen: readonly Wippe[];
+  readonly sinkbretter: readonly Sinkbrett[];
+  readonly klangtasten: readonly Klangtaste[];
   readonly wunderkisten: readonly Wunderkiste[];
   readonly schalter: readonly Schalter[];
   readonly tore: readonly Tor[];
@@ -167,6 +174,10 @@ export const KEINE_BAUTEILE: Bauteile = {
   belaege: [],
   gewaesser: [],
   aufwinde: [],
+  stroemungen: [],
+  wippen: [],
+  sinkbretter: [],
+  klangtasten: [],
   wunderkisten: [],
   schalter: [],
   tore: [],

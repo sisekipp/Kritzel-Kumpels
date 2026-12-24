@@ -50,8 +50,8 @@ export class Durchgang {
 
   /** Die Welt, wie die Spielfigur sie gerade vorfindet. */
   get welt(): Welt {
-    const { broesel, ritte, zauber } = this.spieler.figur;
-    const augenblick = { uhr: this.#uhr, broesel, ritte, zaubert: zauber > 0 };
+    const { broesel, ritte, lagen, zauber } = this.spieler.figur;
+    const augenblick = { uhr: this.#uhr, broesel, ritte, lagen, zaubert: zauber > 0 };
     return weltImAugenblick(this.#welt, this.level.teile, augenblick);
   }
 

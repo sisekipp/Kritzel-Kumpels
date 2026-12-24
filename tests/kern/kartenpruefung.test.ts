@@ -34,9 +34,9 @@ describe('pruefeKarte', () => {
 
   it.each<[string, Partial<Level>]>([
     ['Es sind 99 statt 100 Buntstifte', { stifte: gut.stifte.slice(1) }],
-    ['Es sind 2 Figuren statt 3 bis 8', verstecke((alt) => alt.slice(0, 2))],
+    ['Es sind 0 Figuren statt 1 bis 8', verstecke(() => [])],
     [
-      'Es sind 9 Figuren statt 3 bis 8',
+      'Es sind 9 Figuren statt 1 bis 8',
       verstecke((alt) => [
         ...alt,
         { kennung: 'oma', x: 1, y: 0 },
@@ -91,6 +91,15 @@ describe('pruefeKarte', () => {
     [
       'Der Buntstift 5 steckt in einem Hindernis',
       { stifte: [{ id: '5', x: 1220, y: 50 }, ...gut.stifte.slice(1)] },
+    ],
+    [
+      'Die Reise 9 endet in einem Hindernis',
+      teile({
+        griffe: [
+          { id: '8', art: 'blase', ort: { x: 1220, y: 50 }, weg: { x: -800, y: 200 }, dauer: 60 },
+          { id: '9', art: 'rohr', ort: { x: 420, y: 0 }, weg: { x: 800, y: 50 }, dauer: 60 },
+        ],
+      }),
     ],
     [
       'Spielzeug „dose“ bei x = 470 steckt in einem Hindernis',

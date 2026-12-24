@@ -5,7 +5,7 @@ import type { Umfeld } from './fortgang.ts';
 import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
 import type { Spielfigur } from './spielfigur.ts';
-import { stelleAuf } from './koerper.ts';
+import { stelleAuf } from './koerperzustand.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
 

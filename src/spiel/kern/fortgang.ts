@@ -3,6 +3,9 @@ import type { Broesel } from './bauteile/bewegtes.ts';
 import { greifeZu, haenge } from './bauteile/griffe.ts';
 import { reite, reittempo } from './bauteile/reittiere.ts';
 import type { Ritte } from './bauteile/reittiere.ts';
+import { schlageAn } from './bauteile/klangtasten.ts';
+import { gibNach } from './bauteile/lagen.ts';
+import type { Lagen } from './bauteile/lagen.ts';
 import type { Griff } from './bauteile/teile.ts';
 import { istNass, spuere } from './bauteile/umgebung.ts';
 import { wirke } from './bauteile/wirkung.ts';
@@ -10,7 +13,7 @@ import type { Wirkung } from './bauteile/wirkung.ts';
 import type { Eingabe } from './eingabe.ts';
 import { figurdaten } from './figurendaten.ts';
 import { bewege } from './koerper.ts';
-import type { Koerper } from './koerper.ts';
+import type { Koerper } from './koerperzustand.ts';
 import type { Level, Levelzustand } from './level.ts';
 import { luftDarueber, schiebe, umriss } from './welt.ts';
 import type { Kasten, Welt } from './welt.ts';
@@ -30,11 +33,13 @@ interface Bewegungsstand {
   readonly zauber: number;
   readonly broesel: Broesel;
   readonly ritte: Ritte;
+  readonly lagen: Lagen;
 }
 
 interface Fortgang extends Wirkung {
   readonly schwimmt: boolean;
   readonly ritte: Ritte;
+  readonly lagen: Lagen;
   /** Umriss bei der Landung, auch wenn ein Bauteil die Figur gleich wieder hochwirft. */
   readonly fuesse: Kasten | undefined;
 }
@@ -56,7 +61,7 @@ function fahreMit(koerper: Koerper, { level, welt, uhr = 0 }: Umfeld): Koerper {
 }
 
 function bleibeHaengen(
-  { koerper, ritte }: Bewegungsstand,
+  { koerper, ritte, lagen }: Bewegungsstand,
   griff: Griff,
   eingabe: Eingabe,
   { level, uhr = 0 }: Umfeld,
@@ -66,10 +71,11 @@ function bleibeHaengen(
   const figur = { flaeche: flaecheVon(nachher), amBoden: false };
   return {
     koerper: nachher,
-    vorfaelle: [],
+    vorfaelle: nachher.griff === '' && !eingabe.springt ? [{ art: 'abgesetzt', id: griff.id }] : [],
     ereignisse: [],
     schwimmt: false,
     ritte: reite(level.teile, ritte, figur),
+    lagen: gibNach(level.teile, lagen, undefined),
     fuesse: undefined,
   };
 }
@@ -82,7 +88,7 @@ function fange(wirkung: Wirkung, { level, uhr = 0 }: Umfeld): Wirkung {
     ? wirkung
     : {
         ...wirkung,
-        koerper: { ...koerper, griff: griff.id, steigen: 0, wurf: 0 },
+        koerper: { ...koerper, griff: griff.id, griffzeit: 0, steigen: 0, wurf: 0 },
         vorfaelle: [...vorfaelle, { art: 'gegriffen', id: griff.id }],
       };
 }
@@ -91,7 +97,7 @@ function fange(wirkung: Wirkung, { level, uhr = 0 }: Umfeld): Wirkung {
 export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: Umfeld): Fortgang {
   const { level, welt, uhr = 0 } = umfeld;
   const { teile } = level;
-  const { broesel, ritte } = stand;
+  const { broesel, ritte, lagen } = stand;
   const griff = teile.griffe.find(({ id }) => id === stand.koerper.griff);
   if (griff !== undefined) {
     return bleibeHaengen(stand, griff, eingabe, umfeld);
@@ -102,7 +108,7 @@ export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: U
   const gespuert = spuere(teile, fuesse, zaubert, uhr);
   const reitet = vorher.amBoden ? reittempo(teile, ritte, fuesse) : 0;
   const umgebung = { ...gespuert, schub: gespuert.schub + reitet };
-  const jetzt = weltImAugenblick(welt, teile, { uhr, broesel, ritte, zaubert });
+  const jetzt = weltImAugenblick(welt, teile, { uhr, broesel, ritte, lagen, zaubert });
   const nachher = bewege(vorher, eingabe, jetzt, umgebung);
   const flaeche = flaecheVon(nachher);
   const wirkung = wirke(teile, {
@@ -113,10 +119,17 @@ export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: U
     schwerkraft: umgebung.schwerkraft,
     huepft: zaubert && teile.zauber === 'huepf',
   });
+  const stehend = nachher.amBoden ? flaeche : undefined;
+  const gefangen = fange(wirkung, umfeld);
   return {
-    ...fange(wirkung, umfeld),
+    ...gefangen,
+    vorfaelle: [
+      ...gefangen.vorfaelle,
+      ...schlageAn(teile, vorher.amBoden ? fuesse : undefined, stehend),
+    ],
+    lagen: gibNach(teile, lagen, stehend),
     schwimmt: istNass(umgebung),
     ritte: reite(teile, ritte, { flaeche, amBoden: nachher.amBoden }),
-    fuesse: nachher.amBoden ? flaeche : undefined,
+    fuesse: stehend,
   };
 }

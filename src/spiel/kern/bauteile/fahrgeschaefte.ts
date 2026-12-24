@@ -1,16 +1,16 @@
 import type { Tiledobjekt } from '../tiled.ts';
 import { haengeGondeln } from './bahnen.ts';
-import type { Bauteile, Griff, Riesenrad } from './teile.ts';
+import type { Bauteile, Griff, Reittier, Riesenrad } from './teile.ts';
 import { waehle, zahl } from './umrechner.ts';
 import type { Umrechner } from './umrechner.ts';
 
-const GRIFFE: readonly Griff['art'][] = ['liane', 'ballon'];
+const GRIFFE: readonly Griff['art'][] = ['liane', 'ballon', 'blase', 'pusteblume', 'rohr'];
 
-type Lies = <Teil>(name: string, baue: (objekt: Tiledobjekt) => Teil) => Teil[];
+export type Lies = <Teil>(name: string, baue: (objekt: Tiledobjekt) => Teil) => Teil[];
 
 function leseGriff(objekt: Tiledobjekt, um: Umrechner): Griff {
   const art = waehle(GRIFFE, objekt.name, `Griff ${objekt.id}`);
-  if (art === 'ballon') {
+  if (art !== 'liane') {
     return { art, ...um.fahrt(objekt) };
   }
   return {
@@ -21,6 +21,15 @@ function leseGriff(objekt: Tiledobjekt, um: Umrechner): Griff {
     ausschlag: zahl(objekt, 'ausschlag'),
     dauer: zahl(objekt, 'dauer'),
   };
+}
+
+/** Schienen sind eine Linie; ihre Länge ergibt sich daraus von selbst. */
+function leseStrecke(objekt: Tiledobjekt, um: Umrechner): Pick<Reittier, 'laenge' | 'gleis'> {
+  const gleis = um.linie(objekt);
+  const [erste, letzte] = [gleis[0], gleis.at(-1)];
+  return erste === undefined || letzte === undefined
+    ? { laenge: zahl(objekt, 'laenge') }
+    : { laenge: letzte.x - erste.x, gleis };
 }
 
 function leseRiesenrad(objekt: Tiledobjekt, um: Umrechner): Riesenrad {
@@ -51,7 +60,7 @@ export function leseFahrgeschaefte(
       id: String(o.id),
       art: o.name,
       ort: um.punkt(o),
-      laenge: zahl(o, 'laenge'),
+      ...leseStrecke(o, um),
     })),
     geysire: lies('geysire', (o) => ({
       id: String(o.id),

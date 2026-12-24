@@ -18,6 +18,8 @@ const VORFALLKLANG: Readonly<Record<Vorfall['art'], Geraeusch>> = {
   angestossen: 'stups',
   verzaubert: 'zauber',
   gegriffen: 'stups',
+  abgesetzt: 'plopp',
+  geklungen: 'stift',
 };
 
 /** So stark drückt ein Sprung die Wasseroberfläche. */

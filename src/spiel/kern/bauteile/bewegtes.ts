@@ -1,5 +1,8 @@
 import type { Hoehenlinie, Kasten, Punkt, Welt } from '../welt.ts';
 import { ortDesFahrbretts, unterwegs } from './bahnen.ts';
+import { tastenlinien } from './klangtasten.ts';
+import { nachgiebige } from './lagen.ts';
+import type { Lagen } from './lagen.ts';
 import { reitlinien } from './reittiere.ts';
 import type { Ritte } from './reittiere.ts';
 import type { Bauteile, Broeselbrett, Fahrbrett, Tier } from './teile.ts';
@@ -59,6 +62,7 @@ export interface Augenblick {
   readonly uhr: number;
   readonly broesel: Broesel;
   readonly ritte: Ritte;
+  readonly lagen: Lagen;
   readonly zaubert: boolean;
 }
 
@@ -66,7 +70,7 @@ export interface Augenblick {
 export function weltImAugenblick(
   welt: Welt,
   teile: Bauteile,
-  { uhr, broesel, ritte, zaubert }: Augenblick,
+  { uhr, broesel, ritte, lagen, zaubert }: Augenblick,
 ): Welt {
   const linien = [
     ...teile.trampoline.map(({ flaeche }) => linie(flaeche.links, flaeche.rechts, flaeche.oben)),
@@ -75,6 +79,8 @@ export function weltImAugenblick(
       .filter(({ id }) => traegtNoch(broesel, id))
       .map(({ links, rechts, oben }) => linie(links, rechts, oben)),
     ...reitlinien(teile, ritte),
+    ...nachgiebige(teile, lagen),
+    ...tastenlinien(teile),
     ...(zaubert ? teile.zauberbretter : []),
   ];
   return linien.length === 0 ? welt : { ...welt, linien: [...welt.linien, ...linien] };

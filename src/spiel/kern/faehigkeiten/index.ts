@@ -1,6 +1,6 @@
 import type { Eingabe } from '../eingabe.ts';
 import { figurdaten } from '../figurendaten.ts';
-import type { Koerper } from '../koerper.ts';
+import type { Koerper } from '../koerperzustand.ts';
 import { springeDoppelt } from './doppelsprung.ts';
 import { fliege } from './fliegen.ts';
 

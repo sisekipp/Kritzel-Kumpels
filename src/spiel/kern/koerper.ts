@@ -1,13 +1,11 @@
-import type { Figurkennung } from '../../protokoll/figuren.ts';
-import type { Figurzustand } from '../../protokoll/nachrichten.ts';
 import { GEWOEHNLICH, istNass } from './bauteile/umgebung.ts';
 import type { Umgebung } from './bauteile/umgebung.ts';
 import type { Eingabe } from './eingabe.ts';
 import { figurdaten } from './figurendaten.ts';
-import { FLUGKRAFT_VOLL } from './faehigkeiten/flugkraft.ts';
 import { tempoDurchFaehigkeit } from './faehigkeiten/index.ts';
+import type { Koerper } from './koerperzustand.ts';
 import { luftDarueber, schiebe, standhoehe, STUFE, umriss } from './welt.ts';
-import type { Punkt, Welt } from './welt.ts';
+import type { Welt } from './welt.ts';
 import { SCHRITT_MS } from './zeitschritt.ts';
 
 const SCHRITT_S = SCHRITT_MS / 1000;
@@ -32,50 +30,6 @@ const WIND = { schub: 88, hoechstens: 560 } as const;
 const HALT_AUF_EIS = 0.045;
 /** Im Flug aus der Kanone lässt sich nur noch wenig lenken. */
 const LENKUNG = 160;
-
-/** Alles, was eine gesteuerte Figur für ihren nächsten Schritt braucht. */
-export interface Koerper extends Figurzustand {
-  readonly kennung: Figurkennung;
-  /** Geschwindigkeit nach oben in Welteinheiten je Sekunde. */
-  readonly steigen: number;
-  readonly amBoden: boolean;
-  /** Schritte, seit die Figur den Boden verlassen hat. */
-  readonly luftschritte: number;
-  readonly sprungwunsch: number;
-  /** Rest der Flugkraft zwischen 0 und 1. */
-  readonly flugkraft: number;
-  readonly luftsprungFrei: boolean;
-  /** Setzt die Figur gerade sichtbar ihre Fähigkeit ein? */
-  readonly einsatz: boolean;
-  /** Eigenes Tempo zur Seite; auf Eis hält es an, auch ohne Taste. */
-  readonly schwung: number;
-  /** Tempo aus der Kanone, bis zur Landung. */
-  readonly wurf: number;
-  /** Kennung der Liane oder des Ballons, an dem die Figur hängt; sonst leer. */
-  readonly griff: string;
-  /** Schritte, bis die Figur nach dem Loslassen wieder zugreift. */
-  readonly griffpause: number;
-}
-
-export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
-  return {
-    kennung,
-    x,
-    y,
-    blick: 1,
-    steigen: 0,
-    amBoden: true,
-    luftschritte: 0,
-    sprungwunsch: 0,
-    flugkraft: FLUGKRAFT_VOLL,
-    luftsprungFrei: true,
-    einsatz: false,
-    schwung: 0,
-    wurf: 0,
-    griff: '',
-    griffpause: 0,
-  };
-}
 
 /** Schleudert die Figur nach oben, gleich hoch bei jeder Schwerkraft. */
 export function federe(koerper: Koerper, hoehe: number, schwerkraft = 1): Koerper {

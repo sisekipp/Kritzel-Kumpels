@@ -4,7 +4,7 @@ import type { Figurkennung } from '../../src/protokoll/figuren.ts';
 import { leseAufzeichnung, spuleAb } from '../../src/spiel/kern/aufzeichnung.ts';
 import type { Aufzeichnung } from '../../src/spiel/kern/aufzeichnung.ts';
 import { Durchgang } from '../../src/spiel/kern/durchgang.ts';
-import { stelleAuf } from '../../src/spiel/kern/koerper.ts';
+import { stelleAuf } from '../../src/spiel/kern/koerperzustand.ts';
 import { beginneLevel } from '../../src/spiel/kern/level.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
 import { Selbstlauf } from '../../src/spiel/kern/selbstlauf.ts';

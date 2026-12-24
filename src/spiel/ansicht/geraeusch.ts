@@ -18,7 +18,9 @@ export type Geraeusch =
   | 'stern'
   | 'zauber'
   | 'quietsch'
-  | 'platsch';
+  | 'platsch'
+  | 'plopp'
+  | 'trommel';
 
 /** Der Teil des Klangs, den Szenen brauchen. */
 export interface Klangquelle {

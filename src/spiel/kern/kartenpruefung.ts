@@ -1,16 +1,21 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
+import { ortDesGriffs } from './bauteile/griffe.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
 import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const WENIGSTE_FIGUREN = 3;
+const WENIGSTE_FIGUREN = 1;
 const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
 const STERNE = '123';
 /** So groß ist das breiteste Spielzeug. */
 const SPIELZEUGMASS = { breite: 52, hoehe: 40 } as const;
+
+const SPIELBARE = ALLE_FIGUREN.filter(
+  ({ kennung, faehigkeit }) => kennung === STARTFIGUR || faehigkeit !== undefined,
+);
 
 function traegt(level: Level, ort: Punkt): boolean {
   return standhoehe(level.welt, umriss(ort, figurdaten(STARTFIGUR))) > -Infinity;
@@ -58,21 +63,29 @@ function pruefeBauteile({ teile }: Level): string[] {
 function pruefeOrte(level: Level): string[] {
   const { welt, start, ziel, ruecksetzpunkte, stifte } = level;
   const stehend = [start, ziel, ...ruecksetzpunkte];
-  // Nach einem Sturz muss jede spielbare Figur an ihrem Rücksetzpunkt Platz haben
-  const spielbare = ALLE_FIGUREN.filter(
-    ({ kennung, faehigkeit }) => kennung === STARTFIGUR || faehigkeit !== undefined,
-  );
   return [
     ...stehend
       .filter((ort) => !traegt(level, ort))
       .map(({ x }) => `Unter dem Ort bei x = ${x} fehlt der Boden`),
+    // Nach einem Sturz muss jede spielbare Figur an ihrem Rücksetzpunkt Platz haben
     ...[start, ...ruecksetzpunkte]
-      .filter((ort) => !spielbare.every((figur) => istFrei(welt, umriss(ort, figur))))
+      .filter((ort) => !SPIELBARE.every((figur) => istFrei(welt, umriss(ort, figur))))
       .map(({ x }) => `Bei x = ${x} ist zu wenig Platz für alle spielbaren Figuren`),
     ...stifte
       .filter((stift) => !istFrei(welt, umriss(stift, { breite: 1, hoehe: 1 })))
       .map(({ id }) => `Der Buntstift ${id} steckt in einem Hindernis`),
   ];
+}
+
+/** Am Ende eines Rohrs oder Flugs muss jede spielbare Figur Platz haben. */
+function pruefeReisen({ welt, teile }: Level): string[] {
+  return teile.griffe
+    .filter((griff) => {
+      const ende = ortDesGriffs(griff, 0, Infinity);
+      const frei = SPIELBARE.every((figur) => istFrei(welt, umriss(ende, figur)));
+      return griff.art !== 'liane' && griff.art !== 'ballon' && !frei;
+    })
+    .map(({ id }) => `Die Reise ${id} endet in einem Hindernis`);
 }
 
 /** Was in einem Tor oder einer Kiste steckt, würde beim ersten Schritt davongeschleudert. */
@@ -91,6 +104,7 @@ export function pruefeKarte(level: Level): string[] {
     ...pruefeAnzahlen(level),
     ...pruefeBauteile(level),
     ...pruefeOrte(level),
+    ...pruefeReisen(level),
     ...pruefeSpielzeug(level),
   ];
 }

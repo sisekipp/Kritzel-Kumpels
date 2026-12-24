@@ -1,6 +1,6 @@
 import type { Eingabe } from '../eingabe.ts';
 import { figurdaten } from '../figurendaten.ts';
-import type { Koerper } from '../koerper.ts';
+import type { Koerper } from '../koerperzustand.ts';
 import { ueberschneiden, umriss } from '../welt.ts';
 import type { Kasten } from '../welt.ts';
 

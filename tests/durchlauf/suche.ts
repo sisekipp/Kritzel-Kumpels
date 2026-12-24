@@ -44,9 +44,13 @@ function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[]
       const [links, rechts] = [Math.min(0, weg.x) - radius, Math.max(0, weg.x) + radius];
       return { von: ort.x + links, bis: ort.x + rechts + breite, dauer };
     }),
-    ...griffe.map((griff) => {
+    // Blasen, Pusteblumen und Rohre warten an ihrem Platz, bis jemand kommt
+    ...griffe.flatMap((griff) => {
+      if (griff.art !== 'liane' && griff.art !== 'ballon') {
+        return [];
+      }
       const weite = griff.art === 'liane' ? griff.laenge : Math.abs(griff.weg.x);
-      return { von: griff.ort.x - weite, bis: griff.ort.x + weite, dauer: griff.dauer };
+      return [{ von: griff.ort.x - weite, bis: griff.ort.x + weite, dauer: griff.dauer }];
     }),
     ...geysire.map(({ flaeche, dauer }) => ({ von: flaeche.links, bis: flaeche.rechts, dauer })),
   ];
@@ -62,8 +66,9 @@ function phase({ teile }: Level, { figur, uhr }: Partie): number {
 }
 
 function schluessel(level: Level, partie: Partie): string {
-  const { koerper, zauber, broesel, ritte } = partie.figur;
+  const { koerper, zauber, broesel, ritte, lagen } = partie.figur;
   const { zustand } = partie;
+  const { teile } = level;
   const { x, y, steigen, luftschritte, luftsprungFrei, flugkraft, schwung, wurf } = koerper;
   return [
     Math.round(x / 14),
@@ -74,12 +79,15 @@ function schluessel(level: Level, partie: Partie): string {
     Math.round(flugkraft * 8),
     zustand.geraeumt.size,
     zustand.geschaltet.size,
-    level.teile.belaege.length > 0 && Math.round(schwung / 140),
+    teile.belaege.length > 0 && Math.round(schwung / 140),
     wurf !== 0,
     zauber > 0,
     [...broesel].map(([id, seit]) => `${id}:${Math.floor(seit / 15)}`).join(';'),
     phase(level, partie),
     koerper.griff,
+    Math.floor(koerper.griffzeit / 6),
+    teile.wippen.map(({ id }) => Math.round((lagen.get(id) ?? 0) * 4)).join(';'),
+    teile.sinkbretter.map(({ id }) => Math.round((lagen.get(id) ?? 0) / 25)).join(';'),
     [...ritte].map(([id, { weg }]) => `${id}:${Math.round(weg / 60)}`).join(';'),
   ].join();
 }
