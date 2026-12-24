@@ -11,6 +11,7 @@ import type { Anhalter } from './anhalter.ts';
 import { Anzeige } from './anzeige.ts';
 import { ueberwacheFormat } from './drehhinweis.ts';
 import { Elternbereich } from './elternbereich.ts';
+import type { Kartenbeobachter } from './kartenszene.ts';
 import type { Klang } from './klang.ts';
 import type { Levelbeobachter } from './levelszene.ts';
 import { Pausenmenue } from './pausenmenue.ts';
@@ -29,12 +30,13 @@ interface Spielteile {
 interface Szenensteuerung {
   readonly wechsle: () => void;
   readonly beginneNeu: () => void;
+  readonly zurKarte: () => void;
   /** In Messläufen beginnt das Level ohne Übersicht gleich wieder von vorne. */
   readonly selbstlaufend: boolean;
 }
 
-/** Verbindet das laufende Level mit Anzeigen, Menüs und Spielstand und entscheidet über die Pause. */
-export class Spielablauf implements Levelbeobachter {
+/** Verbindet Karte und laufendes Level mit Anzeigen, Menüs und Spielstand und entscheidet über die Pause. */
+export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   readonly #teile: Spielteile;
   readonly #anzeige: Anzeige;
   readonly #pause: Pausenmenue;
@@ -42,6 +44,7 @@ export class Spielablauf implements Levelbeobachter {
   readonly #steuerung: Steuerung;
   readonly #szenen: Szenensteuerung;
   readonly #fassung = new Fassungswaechter(() => this.#pause.bieteNeueFassungAn());
+  readonly oeffneAlbum: () => void;
   #laeuft = false;
 
   constructor(teile: Spielteile, steuerung: Steuerung, szenen: Szenensteuerung) {
@@ -51,16 +54,20 @@ export class Spielablauf implements Levelbeobachter {
     this.#szenen = szenen;
     const album = new Album();
     const eltern = new Elternbereich(fortschritt, () => location.reload());
-    const oeffneAlbum = () => {
+    this.oeffneAlbum = () => {
       album.oeffne(new Set([STARTFIGUR, ...fortschritt.stand.figuren]));
+      // Auf der Karte öffnet es sich ohne Pause; auch dann gehören die Tasten dem Fenster
+      this.#passeAn();
     };
+    const zurKarte = () => this.#gehe(szenen.zurKarte);
     const vollbild = new Vollbild(!szenen.selbstlaufend);
     this.#anzeige = new Anzeige(level.stifte.length, {
       wechsle: szenen.wechsle,
       pausiere: () => this.pausiere(),
     });
     this.#pause = new Pausenmenue(klang.wahl, {
-      album: oeffneAlbum,
+      album: this.oeffneAlbum,
+      zurKarte,
       eltern: () => eltern.oeffne(),
       toene: (wahl) => {
         klang.wahl = wahl;
@@ -69,8 +76,11 @@ export class Spielablauf implements Levelbeobachter {
       ladeNeueFassung: () => location.reload(),
       vollbild,
     });
-    this.#abschluss = new Abschluss(oeffneAlbum);
-    this.#abschluss.fenster.addEventListener('close', () => this.#beginneNeu());
+    this.#abschluss = new Abschluss({
+      album: this.oeffneAlbum,
+      zurKarte,
+      nochmal: () => this.#gehe(szenen.beginneNeu),
+    });
     // Escape und Wischgesten beenden das Vollbild, ohne dass das Spiel davon erfährt
     vollbild.beobachte((an) => {
       if (!an) {
@@ -85,7 +95,7 @@ export class Spielablauf implements Levelbeobachter {
     void this.#fassung.beginne();
   }
 
-  /** Im Hintergrund, im Hochformat und auf Knopfdruck. Vor und nach dem Level gibt es kein Menü. */
+  /** Im Hintergrund, im Hochformat und auf Knopfdruck. In der Geschichte und am Ziel gibt es kein Menü. */
   pausiere(): void {
     if (this.#laeuft && !istFensterOffen()) {
       this.#pause.oeffne();
@@ -93,8 +103,19 @@ export class Spielablauf implements Levelbeobachter {
     this.#passeAn();
   }
 
+  karteBeginnt(): void {
+    this.#laeuft = true;
+    delete document.documentElement.dataset['level'];
+    this.#pause.bieteKarteAn(false);
+  }
+
+  versperrt(grund: string): void {
+    this.#anzeige.zeigeHinweis(grund);
+  }
+
   beginnt(durchgang: Durchgang): void {
     this.#laeuft = true;
+    this.#pause.bieteKarteAn(!this.#szenen.selbstlaufend);
     document.documentElement.dataset['level'] = 'laeuft';
     this.#anzeige.zeigeStifte(0);
     this.figur(durchgang);
@@ -133,12 +154,12 @@ export class Spielablauf implements Levelbeobachter {
     this.#passeAn();
   }
 
-  /** Zwischen zwei Durchgängen geht beim Neuladen nichts verloren. */
-  #beginneNeu(): void {
+  /** Beim Verlassen eines Durchgangs geht durch Neuladen nichts verloren. */
+  #gehe(wechsleSzene: () => void): void {
     if (this.#fassung.neueBereit) {
       location.reload();
     } else {
-      this.#szenen.beginneNeu();
+      wechsleSzene();
     }
   }
 

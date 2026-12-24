@@ -23,6 +23,7 @@ const TASTEN = new Map<string, Aktion>([
   ['Space', 'springen'],
   ['ArrowUp', 'springen'],
   ['KeyW', 'springen'],
+  ['Enter', 'springen'],
   ['KeyE', 'einsatz'],
   ['KeyQ', 'wechseln'],
   ['Escape', 'pause'],
@@ -57,7 +58,8 @@ export class Tastenstand {
 
   /** Einmal je Zeitschritt abfragen. Sind beide Richtungen gedrückt, zählt die spätere. */
   naechste(): Eingabe {
-    let laufen: Eingabe['laufen'] = 0;
+    // Auch ein Druck, der zwischen zwei Abfragen schon wieder vorbei ist, zählt einen Schritt lang
+    let laufen = this.#kurzGetippt();
     let einsatz = this.#neu.has('einsatz');
     for (const aktion of this.#gehalten.values()) {
       if (aktion === 'links' || aktion === 'rechts') {
@@ -73,5 +75,12 @@ export class Tastenstand {
     };
     this.#neu.clear();
     return eingabe;
+  }
+
+  #kurzGetippt(): Eingabe['laufen'] {
+    if (this.#neu.has('links')) {
+      return -1;
+    }
+    return this.#neu.has('rechts') ? 1 : 0;
   }
 }

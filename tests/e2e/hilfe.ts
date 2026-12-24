@@ -60,8 +60,12 @@ export async function oeffneElternbereich(seite: Page): Promise<Locator> {
 }
 
 /** Legt vor dem Start einen Spielstand auf das Gerät. */
-export async function legeSpielstandAb(seite: Page, figuren: readonly string[]): Promise<void> {
-  const stand = { format: 1, figuren, stifte: 12, geschafft: false, zeitpunkt: 1_700_000_000_000 };
+export async function legeSpielstandAb(
+  seite: Page,
+  figuren: readonly string[],
+  geschafft = false,
+): Promise<void> {
+  const stand = { format: 1, figuren, stifte: 12, geschafft, zeitpunkt: 1_700_000_000_000 };
   await seite.addInitScript((text) => {
     localStorage.setItem('kritzel-kumpels/spielstand', text);
   }, JSON.stringify(stand));

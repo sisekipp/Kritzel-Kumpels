@@ -10,6 +10,7 @@ describe('aktionZuTaste', () => {
     ['Space', 'springen'],
     ['ArrowUp', 'springen'],
     ['KeyW', 'springen'],
+    ['Enter', 'springen'],
     ['KeyE', 'einsatz'],
     ['KeyQ', 'wechseln'],
     ['Escape', 'pause'],
@@ -33,6 +34,17 @@ describe('Tastenstand', () => {
     expect(stand.naechste().laufen).toBe(1);
     stand.lasseLos('finger1');
     expect(stand.naechste().laufen).toBe(0);
+  });
+
+  it.each([
+    ['links', -1],
+    ['rechts', 1],
+  ] as const)('übersieht einen sehr kurzen Druck nach %s nicht', (aktion, laufen) => {
+    const stand = new Tastenstand();
+    stand.druecke('a', aktion);
+    stand.lasseLos('a');
+    expect(stand.naechste()).toEqual({ ...RUHE, laufen });
+    expect(stand.naechste()).toEqual(RUHE);
   });
 
   it('läuft nach links weiter, ohne zu springen, bis der zweite Daumen drückt', () => {

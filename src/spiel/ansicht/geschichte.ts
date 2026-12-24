@@ -47,7 +47,7 @@ export class Geschichte extends Phaser.Scene {
     buehne.stelleVorneAuf(2);
     this.#lasseWindWehen(buehne.sichtbreite);
     this.time.delayedCall(WIND_MS - 500, () => klang.spiele('wind'));
-    this.time.delayedCall(ENDE_MS, () => this.#beginneLevel());
+    this.time.delayedCall(ENDE_MS, () => this.#oeffneKarte());
     this.#hoereAufUeberspringen();
     meldeBereit('geschichte');
     anhalter.begleite(this);
@@ -121,7 +121,7 @@ export class Geschichte extends Phaser.Scene {
   #hoereAufUeberspringen(): void {
     const ueberspringe = () => {
       if (!this.#erzaehlung.anhalter.haelt) {
-        this.#beginneLevel();
+        this.#oeffneKarte();
       }
     };
     addEventListener('pointerdown', ueberspringe);
@@ -132,7 +132,7 @@ export class Geschichte extends Phaser.Scene {
     });
   }
 
-  #beginneLevel(): void {
-    this.scene.start('level');
+  #oeffneKarte(): void {
+    this.scene.start('karte');
   }
 }
