@@ -139,8 +139,10 @@ test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) =
   await expect(async () => {
     const wurzel = page.locator('html');
     if ((await wurzel.getAttribute('data-hoehe')) !== '0') {
-      // Vielleicht hängt sie noch vom letzten Versuch an der Liane
-      await page.keyboard.press('Space', { delay: 100 });
+      // Vielleicht hängt sie noch an der Liane; nach links geworfen greift sie nicht gleich wieder zu
+      await page.keyboard.down('ArrowLeft');
+      await page.keyboard.press('Space', { delay: 400 });
+      await page.keyboard.up('ArrowLeft');
     }
     await expect(wurzel).toHaveAttribute('data-hoehe', '0');
     // Jedes Mal anders lang, sonst träfe jeder Sprung die Liane an derselben Stelle
