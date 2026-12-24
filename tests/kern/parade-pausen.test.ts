@@ -109,6 +109,20 @@ describe('Parade in den Pausen', () => {
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
   });
 
+  it('hält nach einem Sturz die Reihenfolge, auch wenn die Figur bald stehen bleibt', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    parade.schliesseAn('koch');
+    for (let i = 0; i < 60; i += 1) {
+      parade.schreite(beiX(400, { y: -260, amBoden: false, sichtbar: false }), () => 0);
+    }
+    laufe(parade, 26, 35);
+    expect(parade.reihe.map(({ sichtbar }) => sichtbar)).toEqual([true, false]);
+    stehe(parade, 2);
+    expect(parade.reihe[0]).toMatchObject({ x: 44, sichtbar: true });
+    expect(parade.reihe[1]).toMatchObject({ x: 35, sichtbar: true });
+  });
+
   it('gleitet nach einem Sturz in der Nähe nicht durch den Boden', () => {
     const parade = new Parade();
     parade.schliesseAn('oma');

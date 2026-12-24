@@ -84,9 +84,11 @@ export class Parade {
   /** Während die Spielfigur steht, landet jeder dort, wo er gerade ist. */
   #warte(stelle: number, ort: Auftritt, bodenUnter: Bodensuche): Auftritt {
     if (!ort.sichtbar) {
-      // Nach einem Sturz sind alle gleich wieder bei der Spielfigur
-      this.#luecken[stelle] = 0;
-      return this.#spur[0] ?? ort;
+      // Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird
+      const verborgen = this.#spur.findIndex(({ sichtbar }) => !sichtbar);
+      const luecke = Math.min(this.#luecken[stelle] ?? 0, Math.max(0, verborgen - 1));
+      this.#luecken[stelle] = luecke;
+      return this.#spur[luecke] ?? ort;
     }
     if (ort.schwimmt) {
       return ort;
