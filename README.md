@@ -2,9 +2,20 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In Level 1 sind acht davon versteckt, dazu 100 Buntstifte. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
+Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In sechs Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
 
-Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Bisher gibt es Level 1, die Stationen 2 bis 5 sind Baustellen.
+Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Ein geschafftes Level öffnet das nächste.
+
+| Level | Welt            | Besonderes                                             |
+| ----- | --------------- | ------------------------------------------------------ |
+| 1     | Bastelwiese     | Wunderkisten, Trampolin                                |
+| 2     | Am Strand       | Schwimmen, Wasserbälle, fahrende und bröselnde Bretter |
+| 3     | In der Stadt    | Laufbänder, Hydrant mit Aufwind, Kanone, Schalter      |
+| 4     | Schnee und Eis  | glattes Eis, Eisschollen, Gondel, Kanone               |
+| 5     | Die Geisterburg | Schalter und Tore, freundliche Geister, Aufwind        |
+| 6     | Im Weltraum     | geringe Schwerkraft, Kanone, Strahl nach oben          |
+
+In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt oder hüpft von selbst. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
 
 Dass alles auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft, ist das Ziel, aber dort noch nicht gemessen.
 
@@ -19,6 +30,10 @@ pnpm install
 ```bash
 pnpm dev
 ```
+
+## Musik
+
+Jede Welt hat eine eigene Playlist mit drei Liedern, die Karte zwei. Die Titelkarte vor dem Level nennt das Lied, „Nächstes Lied“ in der Pause wechselt es. Alle Lieder sind für dieses Spiel gesetzt und stehen als Noten in `src/spiel/kern/musik/lieder.ts`; Tondateien gibt es nicht.
 
 ## Bedienung
 
@@ -92,9 +107,14 @@ Gespielt wird unter <https://kritzel-kumpels.kipping-sebastian.workers.dev/>. Wa
 
 ## Level bearbeiten
 
-`karten/level1.json` lässt sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
+Die Karten `karten/level1.json` bis `level6.json` lassen sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
 
-Die Stationen der Karte stehen in `src/spiel/kern/weltkarte.ts`. Was ein weiteres Level sonst noch braucht, steht in [design.md](openspec/changes/levelkarte/design.md).
+### Ein Level ergänzen
+
+1. Karte `karten/level7.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
+2. In `src/spiel/kern/levelverzeichnis.ts` Name und Welt eintragen, in `weltkarte.ts` die Station, `LEVELZAHL` in `src/protokoll/spielstand.ts` erhöhen.
+3. `pnpm durchlauf 7` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
+4. Eine neue Welt braucht außerdem ein Weltbild in `ansicht/papier/welten` und Lieder in `kern/musik/lieder.ts`.
 
 ## Messlauf
 
@@ -103,8 +123,8 @@ An die Adresse des Spiels lassen sich Angaben anhängen:
 | Angabe             | Bedeutung                                                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `?messung=1`       | misst 60 Sekunden lang und zeigt danach das Ergebnis                                                                               |
-| `&level=1`         | misst in Level 1, das sich dabei von selbst spielt, statt in der Belastungsszene; ohne Messung überspringt es Geschichte und Karte |
-| `?ort=9600`        | beginnt Level 1 an dieser Stelle, ohne Geschichte                                                                                  |
+| `&level=3`         | misst in Level 3, das sich dabei von selbst spielt, statt in der Belastungsszene; ohne Messung überspringt es Geschichte und Karte |
+| `?ort=9600`        | beginnt an dieser Stelle im Level, ohne Geschichte                                                                                 |
 | `&dauer=1200`      | andere Dauer in Sekunden, höchstens 1800                                                                                           |
 | `&stufe=3`         | Qualitätsstufe 1 (beste) bis 4                                                                                                     |
 | `&raum=wohnzimmer` | verbindet zwei Geräte; 4 bis 32 Kleinbuchstaben oder Ziffern                                                                       |

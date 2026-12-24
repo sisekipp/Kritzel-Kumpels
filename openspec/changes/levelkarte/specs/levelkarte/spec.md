@@ -39,12 +39,8 @@ Offen SHALL jede Station bis einschließlich der ersten nicht geschafften sein. 
 - **WHEN** Level 1 zum ersten Mal geschafft ist und die Karte erscheint
 - **THEN** öffnet sich der Weg zur nächsten Station sichtbar
 
-#### Scenario: Baustelle
-- **WHEN** die Figur auf einer Station steht, deren Level es noch nicht gibt
-- **THEN** zeigt das Schild, dass dort noch gebastelt wird, und die Station lässt sich nicht betreten
-
 ### Requirement: Fortschritt auf der Karte
-Die Karte SHALL zu einem Level gefundene und fehlende Figuren sowie die Bestmarke der Buntstifte zeigen.
+Die Karte SHALL zu einem Level gefundene und fehlende Figuren sowie die Bestmarke der Buntstifte und die Goldsterne zeigen.
 
 #### Scenario: Schild am Level
 - **WHEN** die Figur bei Level 1 steht

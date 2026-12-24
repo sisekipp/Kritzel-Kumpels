@@ -53,10 +53,10 @@ Landschaft und Bastelsachen sind keine Bilddateien. Das Spiel malt sie beim Lade
 Es gibt keine Tondateien. Der Browser erzeugt alles selbst mit der
 [Web Audio API](https://developer.mozilla.org/docs/Web/API/Web_Audio_API).
 
-| Datei                                | Inhalt                                       |
-| ------------------------------------ | -------------------------------------------- |
-| `src/spiel/kern/melodie.ts`          | die Melodie, eigens für dieses Spiel gesetzt |
-| `src/spiel/ansicht/klangerzeuger.ts` | alle Geräusche aus Tönen und Rauschen        |
+| Datei                                | Inhalt                                     |
+| ------------------------------------ | ------------------------------------------ |
+| `src/spiel/kern/musik/lieder.ts`     | 20 Lieder, eigens für dieses Spiel gesetzt |
+| `src/spiel/ansicht/klangerzeuger.ts` | alle Geräusche aus Tönen und Rauschen      |
 
 ## Schrift und Programmteile
 
