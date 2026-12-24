@@ -1,5 +1,7 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
+import { GEWOEHNLICH } from './bauteile/umgebung.ts';
+import type { Umgebung } from './bauteile/umgebung.ts';
 import type { Eingabe } from './eingabe.ts';
 import { figurdaten } from './figurendaten.ts';
 import { FLUGKRAFT_VOLL } from './faehigkeiten/flugkraft.ts';
@@ -17,6 +19,19 @@ const SCHNELLSTER_FALL = -1500;
 const KARENZ = 6;
 /** Ein 100 ms vor der Landung gedrückter Sprung wirkt noch im ersten Schritt am Boden. */
 const SPRUNGPUFFER = 8;
+const WASSER = {
+  schwerkraft: 0.28,
+  lauftempo: 0.72,
+  schwimmzug: 560,
+  satz: 1000,
+  sinken: -230,
+} as const;
+/** Aufwind trägt stärker, als die Schwerkraft zieht, aber nur bis zu diesem Tempo. */
+const WIND = { schub: 88, hoechstens: 560 } as const;
+/** So viel von der gewünschten Geschwindigkeit nimmt die Figur auf Eis je Schritt an. */
+const HALT_AUF_EIS = 0.045;
+/** Im Flug aus der Kanone lässt sich nur noch wenig lenken. */
+const LENKUNG = 160;
 
 /** Alles, was eine gesteuerte Figur für ihren nächsten Schritt braucht. */
 export interface Koerper extends Figurzustand {
@@ -32,6 +47,10 @@ export interface Koerper extends Figurzustand {
   readonly luftsprungFrei: boolean;
   /** Setzt die Figur gerade sichtbar ihre Fähigkeit ein? */
   readonly einsatz: boolean;
+  /** Eigenes Tempo zur Seite; auf Eis hält es an, auch ohne Taste. */
+  readonly schwung: number;
+  /** Tempo aus der Kanone, bis zur Landung. */
+  readonly wurf: number;
 }
 
 export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
@@ -47,32 +66,103 @@ export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
     flugkraft: FLUGKRAFT_VOLL,
     luftsprungFrei: true,
     einsatz: false,
+    schwung: 0,
+    wurf: 0,
   };
 }
 
-function springe(koerper: Koerper, eingabe: Eingabe): Koerper {
+/** Schleudert die Figur nach oben, gleich hoch bei jeder Schwerkraft. */
+export function federe(koerper: Koerper, hoehe: number, schwerkraft = 1): Koerper {
+  return {
+    ...koerper,
+    steigen: Math.sqrt(2 * SCHWERKRAFT * schwerkraft * hoehe),
+    amBoden: false,
+    luftschritte: KARENZ + 1,
+    luftsprungFrei: true,
+    sprungwunsch: 0,
+    wurf: 0,
+  };
+}
+
+const istNass = ({ auftrieb }: Umgebung) => auftrieb === 'wasser' || auftrieb === 'oberflaeche';
+
+/** Im Wasser ist jeder Druck auf die Sprungtaste ein Schwimmzug, so oft man will. */
+function schwimme(koerper: Koerper, eingabe: Eingabe, zug: number): Koerper {
+  const nass = { ...koerper, luftsprungFrei: true, wurf: 0, sprungwunsch: 0 };
+  return eingabe.springt
+    ? { ...nass, steigen: zug, luftschritte: KARENZ + 1, einsatz: false }
+    : tempoDurchFaehigkeit(nass, eingabe);
+}
+
+function springe(koerper: Koerper, eingabe: Eingabe, umgebung: Umgebung): Koerper {
+  const { auftrieb } = umgebung;
+  if (istNass(umgebung)) {
+    return schwimme(koerper, eingabe, auftrieb === 'wasser' ? WASSER.schwimmzug : WASSER.satz);
+  }
   const sprungwunsch = eingabe.springt ? SPRUNGPUFFER : Math.max(0, koerper.sprungwunsch - 1);
   if (sprungwunsch > 0 && koerper.luftschritte <= KARENZ) {
     return { ...koerper, steigen: SPRUNGTEMPO, luftschritte: KARENZ + 1, sprungwunsch: 0 };
   }
-  return tempoDurchFaehigkeit({ ...koerper, sprungwunsch }, eingabe);
+  const bereit = tempoDurchFaehigkeit({ ...koerper, sprungwunsch }, eingabe);
+  return auftrieb === 'wind' && bereit.steigen < WIND.hoechstens
+    ? { ...bereit, steigen: Math.min(WIND.hoechstens, bereit.steigen + WIND.schub) }
+    : bereit;
 }
 
-function laufe(koerper: Koerper, laufen: Eingabe['laufen'], welt: Welt): Koerper {
+function waehleTempo(
+  { schwung, wurf }: Koerper,
+  laufen: Eingabe['laufen'],
+  umgebung: Umgebung,
+): number {
+  if (wurf !== 0) {
+    return wurf + laufen * LENKUNG;
+  }
+  const nass = istNass(umgebung) ? WASSER.lauftempo : 1;
+  const ziel = laufen * LAUFTEMPO * umgebung.lauftempo * nass;
+  return umgebung.glatt ? schwung + (ziel - schwung) * HALT_AUF_EIS : ziel;
+}
+
+function laufe(
+  koerper: Koerper,
+  laufen: Eingabe['laufen'],
+  welt: Welt,
+  umgebung: Umgebung,
+): Koerper {
   const flaeche = umriss(koerper, figurdaten(koerper.kennung));
+  const tempo = waehleTempo(koerper, laufen, umgebung);
+  const wunsch = (tempo + umgebung.schub) * SCHRITT_S;
+  const weg = schiebe(welt, flaeche, wunsch);
+  const prallt = Math.abs(weg) < Math.abs(wunsch);
   return {
     ...koerper,
-    x: koerper.x + schiebe(welt, flaeche, laufen * LAUFTEMPO * SCHRITT_S),
+    x: koerper.x + weg,
     blick: laufen === 0 ? koerper.blick : laufen,
+    schwung: prallt ? 0 : tempo,
+    wurf: prallt ? 0 : koerper.wurf,
   };
 }
 
 function lande(koerper: Koerper, y: number): Koerper {
-  return { ...koerper, y, steigen: 0, amBoden: true, luftschritte: 0, luftsprungFrei: true };
+  return {
+    ...koerper,
+    y,
+    steigen: 0,
+    amBoden: true,
+    luftschritte: 0,
+    luftsprungFrei: true,
+    wurf: 0,
+  };
+}
+
+/** Tempo nach oben im nächsten Schritt. Wasser bremst jeden Fall zu einem sanften Sinken. */
+function falle(steigen: number, umgebung: Umgebung): number {
+  const nass = istNass(umgebung);
+  const zug = SCHWERKRAFT * umgebung.schwerkraft * (nass ? WASSER.schwerkraft : 1);
+  return Math.max(nass ? WASSER.sinken : SCHNELLSTER_FALL, steigen - zug * SCHRITT_S);
 }
 
 /** Im Stehen folgt die Figur Hügeln, im Fallen landet sie auf der höchsten Fläche unter ihr. */
-function folgeSchwerkraft(koerper: Koerper, welt: Welt): Koerper {
+function folgeSchwerkraft(koerper: Koerper, welt: Welt, umgebung: Umgebung): Koerper {
   const flaeche = umriss(koerper, figurdaten(koerper.kennung));
   const weg = Math.min(koerper.steigen * SCHRITT_S, luftDarueber(welt, flaeche));
   const boden = standhoehe(welt, flaeche);
@@ -81,17 +171,22 @@ function folgeSchwerkraft(koerper: Koerper, welt: Welt): Koerper {
     return lande(koerper, boden);
   }
   const gestossen = weg < koerper.steigen * SCHRITT_S;
-  const tempo = gestossen ? 0 : koerper.steigen - SCHWERKRAFT * SCHRITT_S;
   return {
     ...koerper,
     y: koerper.y + weg,
-    steigen: Math.max(SCHNELLSTER_FALL, tempo),
+    steigen: gestossen ? 0 : falle(koerper.steigen, umgebung),
     amBoden: false,
     luftschritte: koerper.luftschritte + 1,
   };
 }
 
 /** Ein fester Zeitschritt. Dieselben Eingaben ergeben immer denselben Weg. */
-export function bewege(koerper: Koerper, eingabe: Eingabe, welt: Welt): Koerper {
-  return folgeSchwerkraft(laufe(springe(koerper, eingabe), eingabe.laufen, welt), welt);
+export function bewege(
+  koerper: Koerper,
+  eingabe: Eingabe,
+  welt: Welt,
+  umgebung: Umgebung = GEWOEHNLICH,
+): Koerper {
+  const bereit = springe(koerper, eingabe, umgebung);
+  return folgeSchwerkraft(laufe(bereit, eingabe.laufen, welt, umgebung), welt, umgebung);
 }

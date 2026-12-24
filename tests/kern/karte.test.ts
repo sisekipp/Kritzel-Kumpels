@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { KEINE_BAUTEILE } from '../../src/spiel/kern/bauteile/teile.ts';
 import { leseKarte } from '../../src/spiel/kern/karte.ts';
-import { pruefeKarte } from '../../src/spiel/kern/kartenpruefung.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
-import { karte1, level1 } from '../durchlauf/level1.ts';
 
 const objekt = (id: number, name: string, [x, y]: [number, number], teil: object = {}) => ({
   id,
@@ -75,6 +74,7 @@ describe('leseKarte', () => {
       verstecke: [{ kennung: 'alien', x: 750, y: 0 }],
       ruecksetzpunkte: [{ id: '11', x: 800, y: 0 }],
       deko: [{ bild: 'baum', x: 850, y: 0 }],
+      teile: KEINE_BAUTEILE,
       start: { x: 100, y: 0 },
       ziel: { x: 900, y: 0 },
     });
@@ -115,65 +115,5 @@ describe('leseKarte', () => {
   ])('erklärt den Fehler: %s', (_, wert, meldung) => {
     expect(() => leseKarte(wert)).toThrow(expect.objectContaining({ name: 'Kartenfehler' }));
     expect(() => leseKarte(wert)).toThrow(meldung);
-  });
-});
-
-describe('pruefeKarte', () => {
-  const gut = level1();
-
-  it('lässt Level 1 zu', () => {
-    expect(leseKarte(karte1())).toEqual(gut);
-    expect(pruefeKarte(gut)).toEqual([]);
-  });
-
-  const verstecke = (aendere: (alt: Level['verstecke']) => Level['verstecke']) => ({
-    verstecke: aendere(gut.verstecke),
-  });
-
-  it.each<[string, Partial<Level>]>([
-    ['Es sind 99 statt 100 Buntstifte', { stifte: gut.stifte.slice(1) }],
-    [
-      'Es sind 7 statt 8 Figuren',
-      verstecke((alt) => alt.filter(({ kennung }) => kennung !== 'koenig')),
-    ],
-    [
-      'Eine Figur ist doppelt versteckt',
-      verstecke((alt) =>
-        alt.map(({ kennung, x, y }) => ({
-          kennung: kennung === 'koenig' ? ('roboter' as const) : kennung,
-          x,
-          y,
-        })),
-      ),
-    ],
-    [
-      'Die Startfigur darf nicht versteckt sein',
-      verstecke((alt) =>
-        alt.map(({ kennung, x, y }) => ({
-          kennung: kennung === 'koenig' ? ('original1' as const) : kennung,
-          x,
-          y,
-        })),
-      ),
-    ],
-    [
-      'Es fehlt eine Figur mit Fähigkeit',
-      verstecke((alt) =>
-        alt.map(({ kennung, x, y }) => ({
-          kennung: kennung === 'superhund' ? ('oma' as const) : kennung,
-          x,
-          y,
-        })),
-      ),
-    ],
-    ['Es sind nur 2 Rücksetzpunkte', { ruecksetzpunkte: gut.ruecksetzpunkte.slice(0, 2) }],
-    ['Unter dem Ort bei x = 2700 fehlt der Boden', { ziel: { x: 2700, y: 0 } }],
-    ['Bei x = 1220 ist zu wenig Platz für alle spielbaren Figuren', { start: { x: 1220, y: 0 } }],
-    [
-      'Der Buntstift 5 steckt in einem Hindernis',
-      { stifte: [{ id: '5', x: 1220, y: 50 }, ...gut.stifte.slice(1)] },
-    ],
-  ])('bemängelt: %s', (mangel, aenderung) => {
-    expect(pruefeKarte({ ...gut, ...aenderung })).toEqual([mangel]);
   });
 });

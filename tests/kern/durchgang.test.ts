@@ -5,10 +5,10 @@ import { Durchgang } from '../../src/spiel/kern/durchgang.ts';
 import { RUHE } from '../../src/spiel/kern/eingabe.ts';
 import { Selbstlauf } from '../../src/spiel/kern/selbstlauf.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
-import { level1 } from '../durchlauf/level1.ts';
+import { liesLevel } from '../durchlauf/karten.ts';
 import { taste } from './hilfe.ts';
 
-const karte = level1();
+const karte = liesLevel(1);
 const lauf = { naechste: () => taste({ laufen: 1 }) };
 const ruhe = { naechste: () => RUHE };
 

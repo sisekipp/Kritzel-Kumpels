@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import durchlauf from '../../../karten/durchlauf/alles-gefunden.json';
+import durchlauf from '../../../karten/durchlauf/level1-alles-gefunden.json';
 import level1 from '../../../karten/level1.json';
 import type { Ablage } from '../kern/ablage.ts';
 import { leseAufzeichnung } from '../kern/aufzeichnung.ts';

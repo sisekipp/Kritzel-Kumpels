@@ -1,9 +1,9 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
 import type { Eingabe } from './eingabe.ts';
-import type { Ereignis, Level, Levelzustand } from './level.ts';
+import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
-import type { Spielfigur } from './spielfigur.ts';
+import type { Spielfigur, Umfeld } from './spielfigur.ts';
 import { stelleAuf } from './koerper.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
@@ -16,16 +16,10 @@ export interface Auftritt extends Figurzustand {
   readonly sichtbar: boolean;
 }
 
-export interface Lage {
-  readonly level: Level;
-  readonly zustand: Levelzustand;
-  readonly welt: Welt;
-}
-
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
 export interface Antrieb {
   readonly auftritt: Auftritt;
-  schreite(lage: Lage): readonly Ereignis[];
+  schreite(lage: Umfeld): readonly Ereignis[];
 }
 
 function zeigeAuftritt({ koerper, wartet }: Spielfigur): Auftritt {
@@ -51,7 +45,7 @@ export class Eingabeantrieb implements Antrieb {
     return zeigeAuftritt(this.#figur);
   }
 
-  schreite(lage: Lage): readonly Ereignis[] {
+  schreite(lage: Umfeld): readonly Ereignis[] {
     // Zuerst die Eingabe: Ein Selbstlauf wechselt dabei womöglich die Figur
     const eingabe = this.#eingaben.naechste();
     const { figur, ereignisse } = spieleSchritt(this.#figur, eingabe, lage);

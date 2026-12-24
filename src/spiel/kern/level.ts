@@ -1,4 +1,5 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
+import type { Bauteile } from './bauteile/teile.ts';
 import type { Muellhaufen } from './faehigkeiten/aufraeumen.ts';
 import type { Kasten, Punkt, Welt } from './welt.ts';
 
@@ -25,21 +26,33 @@ export interface Level {
   readonly verstecke: readonly Versteck[];
   readonly ruecksetzpunkte: readonly Fundort[];
   readonly deko: readonly Deko[];
+  readonly teile: Bauteile;
   readonly start: Punkt;
   readonly ziel: Punkt;
 }
 
+/** Ereignisse mit Kennung, die der Zustand je Art in einer eigenen Menge sammelt. */
+const FAECHER = {
+  stift: 'stifte',
+  geraeumt: 'geraeumt',
+  stern: 'sterne',
+  gestossen: 'gestossen',
+  geschaltet: 'geschaltet',
+  gehuepft: 'gehuepft',
+} as const;
+
+type Sammelart = keyof typeof FAECHER;
+
 export type Ereignis =
-  | { readonly art: 'stift'; readonly id: string }
+  | { readonly art: Sammelart; readonly id: string }
   | { readonly art: 'fund'; readonly id: Figurkennung }
-  | { readonly art: 'geraeumt'; readonly id: string }
   | { readonly art: 'ziel' };
 
 /** Gemeinsamer Zustand des Levels. Wer welche Figur steuert, steht hier absichtlich nicht. */
-export interface Levelzustand {
-  readonly stifte: ReadonlySet<string>;
+export interface Levelzustand extends Readonly<
+  Record<(typeof FAECHER)[Sammelart], ReadonlySet<string>>
+> {
   readonly funde: ReadonlySet<Figurkennung>;
-  readonly geraeumt: ReadonlySet<string>;
   readonly geschafft: boolean;
 }
 
@@ -48,43 +61,46 @@ export function beginneLevel(bekannteFiguren: readonly Figurkennung[] = []): Lev
     stifte: new Set(),
     funde: new Set(bekannteFiguren),
     geraeumt: new Set(),
+    sterne: new Set(),
+    gestossen: new Set(),
+    geschaltet: new Set(),
+    gehuepft: new Set(),
     geschafft: false,
   };
 }
 
-function istBekannt(zustand: Levelzustand, ereignis: Ereignis): boolean {
-  switch (ereignis.art) {
-    case 'stift':
-      return zustand.stifte.has(ereignis.id);
-    case 'fund':
-      return zustand.funde.has(ereignis.id);
-    case 'geraeumt':
-      return zustand.geraeumt.has(ereignis.id);
-    default:
-      return zustand.geschafft;
-  }
-}
-
-function ergaenze(zustand: Levelzustand, ereignis: Ereignis): Levelzustand {
-  switch (ereignis.art) {
-    case 'stift':
-      return { ...zustand, stifte: new Set([...zustand.stifte, ereignis.id]) };
-    case 'fund':
-      return { ...zustand, funde: new Set([...zustand.funde, ereignis.id]) };
-    case 'geraeumt':
-      return { ...zustand, geraeumt: new Set([...zustand.geraeumt, ereignis.id]) };
-    default:
-      return { ...zustand, geschafft: true };
-  }
-}
-
 /** Doppelt gemeldete Ereignisse ändern nichts; dann kommt derselbe Zustand zurück. */
 export function wendeAn(zustand: Levelzustand, ereignis: Ereignis): Levelzustand {
-  return istBekannt(zustand, ereignis) ? zustand : ergaenze(zustand, ereignis);
+  switch (ereignis.art) {
+    case 'ziel':
+      return zustand.geschafft ? zustand : { ...zustand, geschafft: true };
+    case 'fund':
+      return zustand.funde.has(ereignis.id)
+        ? zustand
+        : { ...zustand, funde: new Set([...zustand.funde, ereignis.id]) };
+    default: {
+      const fach = FAECHER[ereignis.art];
+      const bisher = zustand[fach];
+      return bisher.has(ereignis.id)
+        ? zustand
+        : { ...zustand, [fach]: new Set([...bisher, ereignis.id]) };
+    }
+  }
 }
 
-/** Die Welt samt allen Müllhaufen, die noch im Weg liegen. */
-export function begehbareWelt({ welt, muell }: Level, { geraeumt }: Levelzustand): Welt {
-  const imWeg = muell.filter(({ id }) => !geraeumt.has(id)).map(({ flaeche }) => flaeche);
+/** So viele Buntstifte gibt es im Level, auch die in den Wunderkisten. */
+export function zaehleStifte({ stifte, teile }: Level): number {
+  return teile.wunderkisten.reduce((summe, kiste) => summe + kiste.stifte.length, stifte.length);
+}
+
+/** Die Welt samt allen Müllhaufen und Toren, die noch im Weg sind. */
+export function begehbareWelt(
+  { welt, muell, teile }: Level,
+  { geraeumt, geschaltet }: Levelzustand,
+): Welt {
+  const imWeg = [
+    ...muell.filter(({ id }) => !geraeumt.has(id)),
+    ...teile.tore.filter(({ gruppe }) => !geschaltet.has(gruppe)),
+  ].map(({ flaeche }) => flaeche);
   return imWeg.length === 0 ? welt : { ...welt, kaesten: [...welt.kaesten, ...imWeg] };
 }

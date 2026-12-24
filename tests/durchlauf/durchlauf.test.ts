@@ -9,51 +9,59 @@ import { beginneLevel } from '../../src/spiel/kern/level.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
 import { Selbstlauf } from '../../src/spiel/kern/selbstlauf.ts';
 import { setzeEin } from '../../src/spiel/kern/spielfigur.ts';
-import { level1 } from './level1.ts';
+import { KOENNER } from './etappen.ts';
+import { liesLevel, NUMMERN } from './karten.ts';
 import { neuePartie, spiele, tausche } from './partie.ts';
 import type { Partie } from './partie.ts';
 import { sucheWeg } from './suche.ts';
 
-const level = level1();
+const level = liesLevel(1);
+const bekannte = (nummer: number) => (nummer === 1 ? [] : KOENNER);
 
 function lies(name: string): Aufzeichnung {
   const ort = new URL(`../../karten/durchlauf/${name}.json`, import.meta.url);
   return leseAufzeichnung(JSON.parse(readFileSync(ort, 'utf8')));
 }
 
-function spieleAb(name: string): { ende: Partie; stuerze: number; sekunden: number } {
-  let [ende, stuerze, schritte] = [neuePartie(level), 0, 0];
-  for (const schritt of spuleAb(lies(name))) {
+function spieleAb(nummer: number, name: string): { ende: Partie; stuerze: number } {
+  const ort = liesLevel(nummer);
+  let [ende, stuerze] = [neuePartie(ort, bekannte(nummer)), 0];
+  for (const schritt of spuleAb(lies(`level${nummer}-${name}`))) {
     if (typeof schritt === 'string') {
-      ende = tausche(level, ende, schritt);
+      ende = tausche(ort, ende, schritt);
     } else {
-      ende = spiele(level, ende, schritt);
+      ende = spiele(ort, ende, schritt);
       stuerze += ende.figur.wartet > 0 ? 1 : 0;
-      schritte += 1;
     }
   }
-  return { ende, stuerze, sekunden: schritte / 60 };
+  return { ende, stuerze };
 }
 
-describe('Aufgezeichnete Durchgänge durch Level 1', () => {
+function erwarteAlles({ zustand }: Partie, nummer: number): void {
+  const { verstecke, teile } = liesLevel(nummer);
+  expect(verstecke.filter(({ kennung }) => !zustand.funde.has(kennung))).toEqual([]);
+  expect(zustand.stifte.size).toBe(100);
+  expect(zustand.sterne.size).toBe(3);
+  expect(zustand.gestossen.size).toBe(teile.wunderkisten.length);
+  expect(zustand.geschafft).toBe(true);
+}
+
+describe.each(NUMMERN)('Aufgezeichnete Durchgänge durch Level %i', (nummer) => {
   it('erreicht das Ziel allein mit der Startfigur', () => {
-    const { ende, stuerze } = spieleAb('nur-startfigur');
+    const { ende, stuerze } = spieleAb(nummer, 'nur-startfigur');
     expect(ende.zustand.geschafft).toBe(true);
     expect(ende.figur.koerper.kennung).toBe('original1');
     expect(stuerze).toBe(0);
   });
 
-  it('findet in einem einzigen Durchgang alle acht Figuren und alle Buntstifte', () => {
-    const { ende } = spieleAb('alles-gefunden');
-    expect(ende.zustand.funde.size).toBe(8);
-    expect(ende.zustand.stifte.size).toBe(100);
-    expect(ende.zustand.geschafft).toBe(true);
+  it('findet in einem einzigen Durchgang alle Figuren, Buntstifte und Goldsterne', () => {
+    erwarteAlles(spieleAb(nummer, 'alles-gefunden').ende, nummer);
   });
 
   it('gelingt auch so, wie der Messlauf ihn im Spiel abspielt', () => {
-    const aufzeichnung = lies('alles-gefunden');
+    const aufzeichnung = lies(`level${nummer}-alles-gefunden`);
     const eingaben = new Selbstlauf(aufzeichnung, (zu) => void durchgang.wechsle(zu));
-    const durchgang = new Durchgang(level, { eingaben, funde: [] });
+    const durchgang = new Durchgang(liesLevel(nummer), { eingaben, funde: bekannte(nummer) });
     const schritte = aufzeichnung.reduce(
       (summe, abschnitt) => summe + (typeof abschnitt === 'string' ? 0 : abschnitt[0]),
       0,
@@ -61,9 +69,8 @@ describe('Aufgezeichnete Durchgänge durch Level 1', () => {
     for (let i = 0; i < schritte; i += 1) {
       durchgang.schreite();
     }
-    expect(durchgang.zustand.funde.size).toBe(8);
-    expect(durchgang.zustand.stifte.size).toBe(100);
-    expect(durchgang.zustand.geschafft).toBe(true);
+    const { zustand, uhr } = durchgang;
+    erwarteAlles({ figur: durchgang.spieler.figur, zustand, uhr }, nummer);
   });
 });
 
@@ -110,7 +117,7 @@ describe.each<[Figurkennung, Figurkennung, Stelle]>([
   // Je Figur ein eigener Test, denn jede Suche dauert Sekunden
   it.each(FIGUREN)('geprüft mit %s', (kennung) => {
     const figur = setzeEin(stelleAuf(kennung, { x: stelle.start, y: 0 }));
-    const gefunden = sucheWeg(ort, { figur, zustand: beginneLevel() }, ziel);
+    const gefunden = sucheWeg(ort, { figur, zustand: beginneLevel(), uhr: 0 }, ziel);
     expect(gefunden !== undefined).toBe(kennung === koenner);
   });
 });
