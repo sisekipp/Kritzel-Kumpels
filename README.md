@@ -4,6 +4,8 @@ Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und w
 
 Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In Level 1 sind acht davon versteckt, dazu 100 Buntstifte. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
 
+Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Bisher gibt es Level 1, die Stationen 2 bis 5 sind Baustellen.
+
 Dass alles auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft, ist das Ziel, aber dort noch nicht gemessen.
 
 ## Loslegen
@@ -27,6 +29,8 @@ pnpm dev
 | Fähigkeit | grüne Taste mit Stern          | E                                 |
 | Wechseln  | runder Knopf mit Figur         | Q                                 |
 | Pause     | runder Knopf oben rechts       | Escape                            |
+
+Auf der Karte führt Laufen zur nächsten Station, Springen oder Enter betritt sie. Antippen geht auch: einmal zum Hinlaufen, noch einmal zum Betreten.
 
 Spielcode, Löschen und Datenschutz liegen im Elternbereich: Pause öffnen und „Für Eltern“ drei Sekunden halten.
 
@@ -90,18 +94,20 @@ Gespielt wird unter <https://kritzel-kumpels.kipping-sebastian.workers.dev/>. Wa
 
 `karten/level1.json` lässt sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
 
+Die Stationen der Karte stehen in `src/spiel/kern/weltkarte.ts`. Was ein weiteres Level sonst noch braucht, steht in [design.md](openspec/changes/levelkarte/design.md).
+
 ## Messlauf
 
 An die Adresse des Spiels lassen sich Angaben anhängen:
 
-| Angabe             | Bedeutung                                                                        |
-| ------------------ | -------------------------------------------------------------------------------- |
-| `?messung=1`       | misst 60 Sekunden lang und zeigt danach das Ergebnis                             |
-| `&level=1`         | misst in Level 1, das sich dabei von selbst spielt, statt in der Belastungsszene |
-| `?ort=9600`        | beginnt Level 1 an dieser Stelle, ohne Geschichte                                |
-| `&dauer=1200`      | andere Dauer in Sekunden, höchstens 1800                                         |
-| `&stufe=3`         | Qualitätsstufe 1 (beste) bis 4                                                   |
-| `&raum=wohnzimmer` | verbindet zwei Geräte; 4 bis 32 Kleinbuchstaben oder Ziffern                     |
+| Angabe             | Bedeutung                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `?messung=1`       | misst 60 Sekunden lang und zeigt danach das Ergebnis                                                                               |
+| `&level=1`         | misst in Level 1, das sich dabei von selbst spielt, statt in der Belastungsszene; ohne Messung überspringt es Geschichte und Karte |
+| `?ort=9600`        | beginnt Level 1 an dieser Stelle, ohne Geschichte                                                                                  |
+| `&dauer=1200`      | andere Dauer in Sekunden, höchstens 1800                                                                                           |
+| `&stufe=3`         | Qualitätsstufe 1 (beste) bis 4                                                                                                     |
+| `&raum=wohnzimmer` | verbindet zwei Geräte; 4 bis 32 Kleinbuchstaben oder Ziffern                                                                       |
 
 Ein Messlauf im Level verändert den gespeicherten Spielstand nicht.
 

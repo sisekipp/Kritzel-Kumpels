@@ -24,7 +24,8 @@
   visibility: hidden;
 }
 
-[data-level] :is(.zaehler, .rundknopf, .fund, .hinweis) {
+[data-level] :is(.zaehler, .rundknopf, .fund, .hinweis),
+[data-szene='karte'] :is(.pause, .hinweis) {
   visibility: visible;
 }
 
@@ -123,6 +124,66 @@
 .hinweis {
   padding: 14px 24px;
   font-size: 22px;
+}
+
+/* Auf der Karte steht oben schon das Schild der Station */
+[data-szene='karte']:not([data-level]) .hinweis {
+  top: auto;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  white-space: nowrap;
+}
+
+.kartenschild {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  box-sizing: border-box;
+  display: none;
+  align-items: center;
+  gap: 8px 22px;
+  max-width: calc(100vw - 2 * (var(--rand) + clamp(64px, 12vmin, 92px) + 14px));
+  padding: 10px 14px 12px 22px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: var(--papier);
+  box-shadow: 0 5px 0 var(--pappe);
+}
+
+[data-szene='karte']:not([data-level]) .kartenschild {
+  display: flex;
+}
+
+.kartenschild h2 {
+  margin: 0;
+  font-size: clamp(21px, 4vmin, 30px);
+  line-height: 1.15;
+}
+
+.kartenschild p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  white-space: nowrap;
+}
+
+.kartenschild p svg {
+  width: 24px;
+  fill: #e4505a;
+}
+
+.kartenschild .knopf {
+  flex: none;
+  min-width: 96px;
+}
+
+.kartenfunde {
+  display: flex;
+  gap: 3px;
+}
+
+.kartenfunde .figurenbild {
+  width: clamp(24px, 5vmin, 38px);
 }
 
 .fenster {

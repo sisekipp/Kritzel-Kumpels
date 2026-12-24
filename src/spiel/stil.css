@@ -110,6 +110,11 @@ body,
   opacity: 0.4;
 }
 
+/* Auf der Karte gibt es keine Fähigkeiten */
+[data-szene='karte']:not([data-level]) .steuerung button[data-aktion='einsatz'] {
+  visibility: hidden;
+}
+
 .ladebild {
   position: fixed;
   inset: 0;

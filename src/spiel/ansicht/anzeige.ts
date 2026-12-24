@@ -5,7 +5,7 @@ import { baue, baueKnopf, baueZeichen } from './seitenteile.ts';
 
 const FUNDDAUER_MS = 3200;
 const HINWEISDAUER_MS = 1800;
-const STIFTZEICHEN = 'M14 86 L24 58 L70 12 L88 30 L42 76 Z';
+export const STIFTZEICHEN = 'M14 86 L24 58 L70 12 L88 30 L42 76 Z';
 const PAUSENZEICHEN = 'M24 16 H42 V84 H24 Z M58 16 H76 V84 H58 Z';
 
 interface Knopfdruck {

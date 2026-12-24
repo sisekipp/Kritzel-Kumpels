@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Auftritt } from '../kern/antrieb.ts';
 import { Haltungsspur } from '../kern/haltung.ts';
+import type { Punkt } from '../kern/welt.ts';
 import { BODENSCHATTEN } from './bilder.ts';
 import { FIGURENBOGEN } from './figurenbogen.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
@@ -48,25 +49,25 @@ export class Papierfigur {
 
   /**
    * `boden` ist die Bildhöhe, ab der `y` nach oben zählt. `flaeche` ist die Höhe, auf die der
-   * Schatten fällt, etwa ein Brett unter der Figur.
+   * Schatten fällt, etwa ein Brett unter der Figur. `mass` verkleinert die Figur.
    */
   zeige(
     zustand: Omit<Auftritt, 'kennung' | 'sichtbar'>,
-    { boden, flaeche = 0 }: { boden: number; flaeche?: number },
+    { boden, flaeche = 0, mass = 1 }: { boden: number; flaeche?: number; mass?: number },
     vergangenS: number,
   ): void {
     const { x, y, blick } = zustand;
     verbiege(this.#papier.vertices, this.#masse, this.#spur.folge(zustand, vergangenS));
-    this.#papier.setPosition(x, boden - y + FUSSRAND).setScale(blick, 1);
-    this.#wirfSchatten(x, boden - flaeche, y - flaeche);
+    this.#papier.setPosition(x, boden - y + FUSSRAND * mass).setScale(blick * mass, mass);
+    this.#wirfSchatten({ x, y: boden - flaeche }, y - flaeche, mass);
   }
 
-  #wirfSchatten(x: number, flaeche: number, abstand: number): void {
+  #wirfSchatten({ x, y }: Punkt, abstand: number, mass: number): void {
     const naehe = Math.max(0.35, 1 - abstand / SPRUNGHOEHE);
     this.#schatten
-      .setPosition(x + 8, flaeche + 2)
+      .setPosition(x + 8 * mass, y + 2)
       .setAlpha(this.#blass || !Number.isFinite(abstand) ? 0 : naehe)
-      .setDisplaySize(this.#masse.breite * 0.95 * naehe, 30 * naehe);
+      .setDisplaySize(this.#masse.breite * 0.95 * naehe * mass, 30 * naehe * mass);
   }
 
   setzeSichtbar(sichtbar: boolean): void {

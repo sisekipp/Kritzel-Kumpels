@@ -56,10 +56,8 @@ export function maleHimmel(stift: Stift, hoehe: number): void {
 }
 
 /** Wolke aus Wattebäuschen: viele weiche Kugeln, unten bläulich, oben weiß. */
-function haengeWatte(stift: Stift, x: number, y: number, saat: number): void {
+export function klebeWatte(stift: Stift, x: number, y: number, saat: number): void {
   const zufall = erzeugeZufall(saat);
-  haengeSchnur(stift, x - 50, y);
-  haengeSchnur(stift, x + 55, y);
   for (let i = 0; i < 90; i += 1) {
     const vorne = i / 90;
     const quer = zwischen(zufall, -1, 1);
@@ -73,6 +71,12 @@ function haengeWatte(stift: Stift, x: number, y: number, saat: number): void {
     stift.fillStyle = bausch;
     stift.fillRect(mx - radius, my - radius, radius * 2, radius * 2);
   }
+}
+
+function haengeWatte(stift: Stift, x: number, y: number, saat: number): void {
+  haengeSchnur(stift, x - 50, y);
+  haengeSchnur(stift, x + 55, y);
+  klebeWatte(stift, x, y, saat);
 }
 
 export function maleWolken(stift: Stift): void {

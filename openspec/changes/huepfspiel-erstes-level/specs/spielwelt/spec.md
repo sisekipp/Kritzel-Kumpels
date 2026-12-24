@@ -11,11 +11,11 @@ Das Spiel SHALL beim ersten Start in höchstens 20 Sekunden bildlich erzählen, 
 
 #### Scenario: Erster Start
 - **WHEN** ein neues Spiel beginnt
-- **THEN** läuft die Szene und danach startet Level 1
+- **THEN** läuft die Szene, und danach erscheint die Karte mit dem Weg zu Level 1
 
 #### Scenario: Überspringen
 - **WHEN** während der Szene getippt oder eine Taste gedrückt wird
-- **THEN** startet Level 1 sofort
+- **THEN** erscheint die Karte sofort
 
 ### Requirement: Erstes Level
 Level 1 SHALL vom Start bis zum Ziel durchgehend spielbar sein und acht versteckte Figuren enthalten, darunter Superhund, Pups-Mann und Müllmann.

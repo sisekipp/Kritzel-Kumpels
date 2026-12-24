@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Stufe } from '../kern/leinwand.ts';
 import { SCHNIPSEL_JE_STUFE } from '../kern/qualitaet.ts';
+import type { Punkt } from '../kern/welt.ts';
 import { LICHT } from './bilder.ts';
 import type { Ebene } from './bilder.ts';
 import { lasseSchnipselRegnen } from './schnipselregen.ts';
@@ -53,6 +54,15 @@ export class Buehne {
 
   get sichtbreite(): number {
     return this.#szene.scale.width / this.#szene.cameras.main.zoom;
+  }
+
+  /** Ort in der Welt unter einem Finger, gemessen in Bildpunkten des Fensters. */
+  ortUnter(fensterX: number, fensterY: number): Punkt {
+    const links = this.#szene.cameras.main.scrollX;
+    return {
+      x: links + (fensterX / innerWidth) * this.sichtbreite,
+      y: (fensterY / innerHeight) * WELTHOEHE,
+    };
   }
 
   passeAn(): void {
