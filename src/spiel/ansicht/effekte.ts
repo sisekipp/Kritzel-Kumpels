@@ -52,12 +52,16 @@ const baueGlitzer = (szene: Phaser.Scene): Wolke =>
     tint: [0xff_e0_6a, 0xff_f6_c8, 0xff_b8_e0, 0xb8_e8_ff],
   });
 
+/** Richtung, in die das nächste Teilchen fliegt, in Grad. */
+type Richtung = () => number;
+
 /** Wasser aus dem Schlauch: weit nach vorne und dann im Bogen hinunter. */
-const baueStrahl = (szene: Phaser.Scene): Wolke =>
+const baueStrahl = (szene: Phaser.Scene, winkel: Richtung): Wolke =>
   szene.add.particles(0, 0, BAUSCH, {
     emitting: false,
     maxAliveParticles: 60,
     lifespan: 520,
+    angle: { onEmit: winkel },
     speed: { min: 560, max: 760 },
     gravityY: 620,
     scale: { start: 0.16, end: 0.5 },
@@ -65,11 +69,12 @@ const baueStrahl = (szene: Phaser.Scene): Wolke =>
     tint: [0x9a_e0_ff, 0xc8_f2_ff, 0x6c_c4_f4],
   });
 
-const baueNoten = (szene: Phaser.Scene): Wolke =>
+const baueNoten = (szene: Phaser.Scene, winkel: Richtung): Wolke =>
   szene.add.particles(0, 0, NOTENBILD, {
     emitting: false,
     maxAliveParticles: 14,
     lifespan: 1000,
+    angle: { onEmit: winkel },
     speed: { min: 260, max: 420 },
     gravityY: -160,
     rotate: { min: -24, max: 24 },
@@ -87,6 +92,8 @@ export class Effekte {
   readonly #strahl: Wolke;
   readonly #noten: Wolke;
   readonly #spuren: Readonly<Record<'blaeschen' | 'glitzer', Wolke>>;
+
+  #winkel = 0;
 
   constructor(szene: Phaser.Scene) {
     this.#staub = szene.add.particles(0, 0, BAUSCH, {
@@ -120,8 +127,8 @@ export class Effekte {
       tint: SCHNIPSELFARBEN,
     });
     this.#tropfen = baueTropfen(szene);
-    this.#strahl = baueStrahl(szene);
-    this.#noten = baueNoten(szene);
+    this.#strahl = baueStrahl(szene, () => this.#winkel + Phaser.Math.Between(-8, 8));
+    this.#noten = baueNoten(szene, () => this.#winkel);
     this.#spuren = { blaeschen: baueBlaeschen(szene), glitzer: baueGlitzer(szene) };
   }
 
@@ -146,14 +153,14 @@ export class Effekte {
   }
 
   spritzeVoraus({ x, y, blick }: Gerichtet): void {
-    this.#strahl.setEmitterAngle(blick > 0 ? { min: -22, max: -6 } : { min: 186, max: 202 });
+    this.#winkel = blick > 0 ? -14 : 194;
     this.#strahl.emitParticleAt(x + blick * 62, BODENLINIE - y - 104, 2);
   }
 
   /** Die Noten fliegen abwechselnd höher und tiefer aus der Gitarre. */
   lasseKlingen({ x, y, blick }: Gerichtet, runde: number): void {
     const winkel = (runde % 3) * 14 + 4;
-    this.#noten.setEmitterAngle(blick > 0 ? -winkel : 180 + winkel);
+    this.#winkel = blick > 0 ? -winkel : 180 + winkel;
     this.#noten.emitParticleAt(x + blick * 50, BODENLINIE - y - 100, 1);
   }
 

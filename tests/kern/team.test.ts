@@ -88,6 +88,41 @@ describe('Level mit eigenem Team', () => {
     expect(reihe).toEqual(['feuerwehrmann', 'original1', 'dackel', 'feuerwehrmann']);
   });
 
+  it('erreicht auch in einem großen Team jede Figur', () => {
+    const team: Figurkennung[] = ['dackel', 'feuerwehrmann', 'ritter', 'rockstar', 'superhund'];
+    const durchgang = beginne(500, { team });
+    const reihe = team.map(() => {
+      durchgang.wechsle();
+      durchgang.schreite();
+      return durchgang.spieler.auftritt.kennung;
+    });
+    expect(reihe[0]).toBe('feuerwehrmann');
+    expect(new Set(reihe)).toHaveLength(team.length);
+  });
+
+  it('beginnt von vorn, wenn eine Stelle an die nächste grenzt', () => {
+    const nachbarn = {
+      ...level,
+      hindernisse: [],
+      kumpelstellen: [
+        { kennung: 'dackel', flaeche: { ...stelle, rechts: 700 } },
+        { kennung: 'feuerwehrmann', flaeche: { ...stelle, links: 700, rechts: 1500 } },
+      ],
+    } as const;
+    const durchgang = new Durchgang(nachbarn, {
+      eingaben: { naechste: () => taste({ laufen: 1 }) },
+      funde: [],
+      start: { x: 600, y: 0 },
+    });
+    durchgang.wechsle('feuerwehrmann');
+    expect(durchgang.naechste).toBe('dackel');
+    durchgang.wechsle();
+    for (let i = 0; i < 120 && durchgang.spieler.auftritt.x < 900; i += 1) {
+      durchgang.schreite();
+    }
+    expect(durchgang.naechste).toBe('feuerwehrmann');
+  });
+
   it('schlägt beim nächsten Besuch wieder die richtige Figur vor', () => {
     const durchgang = beginne(2000);
     durchgang.wechsle('dackel');

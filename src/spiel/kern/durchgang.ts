@@ -28,8 +28,8 @@ export class Durchgang {
   #zustand: Levelzustand;
   #welt: Welt;
   #uhr = 0;
-  /** Wer an der Stelle, an der die Figur gerade steht, schon dran war. */
-  #abgeloest: Figurkennung | undefined;
+  /** Wer an dieser Stelle gebraucht wird und schon einmal an der Reihe war. */
+  #bedient: Figurkennung | undefined;
 
   constructor(
     level: Level,
@@ -62,8 +62,8 @@ export class Durchgang {
   /** Bewegt alle Figuren einen Schritt weiter und meldet nur, was wirklich neu ist. */
   schreite(): Ereignis[] {
     this.#uhr += 1;
-    if (this.#zustaendig === undefined) {
-      this.#abgeloest = undefined;
+    if (this.#zustaendig !== this.#bedient) {
+      this.#bedient = undefined;
     }
     const lage = {
       level: this.level,
@@ -88,13 +88,16 @@ export class Durchgang {
 
   wechsle(zu = this.naechste): Wechselergebnis {
     const vorher = this.spieler.auftritt.kennung;
+    const wer = this.#zustaendig;
     if (zu === vorher) {
       return 'keine-andere';
     }
     if (!this.spieler.wechsle(zu, this.#welt)) {
       return 'zu-eng';
     }
-    this.#abgeloest = vorher;
+    if (wer === zu || wer === vorher) {
+      this.#bedient = wer;
+    }
     return 'gewechselt';
   }
 
@@ -120,12 +123,12 @@ export class Durchgang {
   }
 
   /**
-   * Wer als Nächstes an der Reihe ist. Wird jemand gebraucht, kommt der zuerst, außer er war es
-   * gerade eben: Dann geht es reihum weiter, damit alle anderen erreichbar bleiben.
+   * Wer als Nächstes an der Reihe ist. Wird jemand gebraucht, kommt der zuerst, außer er war an
+   * dieser Stelle schon dran: Dann geht es reihum weiter, damit alle anderen erreichbar bleiben.
    */
   get naechste(): Figurkennung {
     const { gebraucht } = this;
-    if (gebraucht !== undefined && gebraucht !== this.#abgeloest && this.#passt(gebraucht)) {
+    if (gebraucht !== undefined && gebraucht !== this.#bedient && this.#passt(gebraucht)) {
       return gebraucht;
     }
     return naechsteFigur(this.spieler.auftritt.kennung, this.auswahl);

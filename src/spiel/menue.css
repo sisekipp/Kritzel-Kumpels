@@ -116,6 +116,8 @@
   gap: 10px;
   max-width: min(56vw, 640px);
   visibility: hidden;
+  /* Zwischen den Knöpfen soll ein Tipp weiter springen lassen */
+  pointer-events: none;
 }
 
 [data-level] .figurenleiste {
@@ -132,6 +134,7 @@
   background: #bfe6f7;
   box-shadow: 0 4px 0 var(--pappe);
   touch-action: none;
+  pointer-events: auto;
 }
 
 .figurenknopf[aria-pressed='true'] {
