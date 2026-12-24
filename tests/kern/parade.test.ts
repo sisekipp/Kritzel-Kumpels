@@ -62,6 +62,19 @@ describe('Parade', () => {
     expect(parade.reihe[0]?.x).toBe(35);
   });
 
+  it('lässt alle landen, bevor die Reihe stehen bleibt', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    laufe(parade, 40);
+    for (let i = 0; i < 20; i += 1) {
+      parade.schreite(beiX(40 + i, { y: 50, amBoden: false }));
+    }
+    for (let i = 0; i < 60; i += 1) {
+      parade.schreite(beiX(60));
+    }
+    expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, amBoden: true });
+  });
+
   it('nimmt höchstens vier mit', () => {
     const parade = new Parade();
     for (const kennung of ['oma', 'koch', 'pirat', 'alien', 'ritter'] as const) {

@@ -24,7 +24,7 @@ interface Windstrich {
 /** Eis, Laufbänder, Aufwind und Wasser. */
 export class Umwelt {
   readonly #szene: Phaser.Scene;
-  readonly #baender: readonly { bahn: Bahn; richtung: number }[];
+  readonly #baender: readonly Bahn[];
   readonly #striche: readonly Windstrich[];
   readonly #gewaesser: readonly Kasten[];
   #wellen: readonly Bahn[] = [];
@@ -34,7 +34,7 @@ export class Umwelt {
     this.#gewaesser = teile.gewaesser;
     this.#baender = teile.belaege.flatMap((belag) => {
       const bahn = this.#legeBelag(belag);
-      return belag.art === 'eis' ? [] : [{ bahn, richtung: belag.art === 'rechts' ? 1 : -1 }];
+      return belag.art === 'eis' ? [] : [bahn];
     });
     this.#striche = teile.aufwinde.flatMap((saeule) => this.#stelleSaeule(saeule, windfarbe));
   }
@@ -55,8 +55,8 @@ export class Umwelt {
   }
 
   zeige(sekunden: number): void {
-    for (const { bahn, richtung } of this.#baender) {
-      bahn.tilePositionX = -sekunden * BANDTEMPO * FEINHEIT * richtung;
+    for (const bahn of this.#baender) {
+      bahn.tilePositionX = -sekunden * BANDTEMPO * FEINHEIT;
     }
     for (const bahn of this.#wellen) {
       bahn.tilePositionX = sekunden * 40 * FEINHEIT;
@@ -74,7 +74,7 @@ export class Umwelt {
       .tileSprite(links, BODENLINIE - 8, rechts - links, BELAGSTIEFE, name)
       .setOrigin(0)
       .setTileScale(1 / FEINHEIT);
-    // Die Pfeile zeigen im Bild nach rechts
+    // Die Pfeile zeigen im Bild nach rechts; das Spiegeln dreht auch die Laufrichtung um
     return bahn.setFlipX(art === 'links');
   }
 

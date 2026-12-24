@@ -19,7 +19,8 @@ export class Parade {
     const letzter = this.#spur.at(0);
     // Wer steht, wird nicht eingeholt: Die Reihe hält ihren Abstand
     const steht = letzter?.x === vorne.x && letzter.y === vorne.y && vorne.amBoden;
-    if (!steht) {
+    // Wer noch springt, darf erst landen, sonst bliebe er in der Luft hängen
+    if (!steht || this.reihe.some(({ amBoden }) => !amBoden)) {
       this.#spur.unshift(vorne);
       this.#spur.length = Math.min(this.#spur.length, ABSTAND * HOECHSTENS + 1);
     }

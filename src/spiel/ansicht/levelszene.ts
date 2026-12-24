@@ -68,6 +68,7 @@ export class Levelszene extends Phaser.Scene {
     this.#aufbau = this.#baueAuf(durchgang);
     // Danach gibt es die Bilder nicht mehr, Funde anderer Geräte kommen aber weiter an
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.#umgebung.melder.zauber(0);
       this.#aufbau = undefined;
     });
     beobachter.beginnt(durchgang);
@@ -91,7 +92,9 @@ export class Levelszene extends Phaser.Scene {
     kumpel.zeige(durchgang.welt, anteil, vergangenS);
     buehne.folge(gezeigt.x);
     fundstuecke.zeige(this.cameras.main.worldView, zeitMs / 1000, vergangenS);
-    const { broesel, zauber } = durchgang.spieler.figur;
+    const { broesel, zauber: rest } = durchgang.spieler.figur;
+    // Am Ziel ist der Zauber vorbei, auch wenn er noch nicht abgelaufen war
+    const zauber = durchgang.zustand.geschafft ? 0 : rest;
     // Wie die Figuren hinkt alles Bewegliche höchstens einen Schritt hinterher
     const uhr = Math.max(0, durchgang.uhr - 1 + anteil);
     bauteile.zeige({ uhr, sekunden: zeitMs / 1000, broesel, zaubert: zauber > 0 });

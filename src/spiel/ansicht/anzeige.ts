@@ -30,6 +30,8 @@ export class Anzeige {
   readonly #fund: HTMLElement;
   readonly #hinweis = baue('p', 'hinweis');
   #uhr = 0;
+  /** Hinweis, der erst nach der Freude über einen Fund erscheint. */
+  #danach: string | undefined;
 
   constructor({ wechsle, pausiere }: Knopfdruck) {
     this.#wechsler = baueKnopf('', wechsle, 'rundknopf wechsler');
@@ -66,6 +68,15 @@ export class Anzeige {
     this.zeigeStifte(0);
     this.zeigeSterne(0);
     this.zeigeZauber(0);
+    this.verbirgMeldungen();
+  }
+
+  /** Beim Wechsel zwischen Karte und Level gilt keine alte Meldung mehr. */
+  verbirgMeldungen(): void {
+    clearTimeout(this.#uhr);
+    this.#danach = undefined;
+    this.#fund.hidden = true;
+    this.#hinweis.hidden = true;
   }
 
   zeigeSterne(bits: number): void {
@@ -100,17 +111,26 @@ export class Anzeige {
   }
 
   zeigeHinweis(text: string): void {
+    if (!this.#fund.hidden) {
+      this.#danach = text;
+      return;
+    }
     this.#hinweis.textContent = text;
     this.#zeigeKurz(this.#hinweis, HINWEISDAUER_MS);
   }
 
   #zeigeKurz(meldung: HTMLElement, dauerMs: number): void {
-    clearTimeout(this.#uhr);
-    this.#fund.hidden = true;
-    this.#hinweis.hidden = true;
+    const danach = this.#danach;
+    this.verbirgMeldungen();
+    this.#danach = danach;
     meldung.hidden = false;
     this.#uhr = setTimeout(() => {
       meldung.hidden = true;
+      const naechster = this.#danach;
+      this.#danach = undefined;
+      if (naechster !== undefined) {
+        this.zeigeHinweis(naechster);
+      }
     }, dauerMs);
   }
 }

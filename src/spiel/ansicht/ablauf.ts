@@ -109,6 +109,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   karteBeginnt(): void {
     this.#laeuft = true;
     this.#teile.klang.geheNach('karte');
+    this.#anzeige.verbirgMeldungen();
     delete document.documentElement.dataset['level'];
     this.#pause.bieteKarteAn(false);
   }
