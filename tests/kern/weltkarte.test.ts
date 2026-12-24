@@ -66,9 +66,17 @@ describe('findeAnfang', () => {
     expect(findeAnfang(STATIONEN, LEERER_SPIELSTAND)).toBe(1);
   });
 
-  it('beginnt am letzten geschafften Level', () => {
-    expect(findeAnfang(STATIONEN, GESCHAFFT)).toBe(1);
-    expect(findeAnfang(STATIONEN, nurLevel(7, { geschafft: true }))).toBe(7);
+  it('beginnt am letzten Level, bis zu dem alles geschafft ist', () => {
+    const level3: Station = { art: 'level', nummer: 3, x: 900, y: 0 };
+    const zwei = { ...GESCHAFFT, level: GESCHAFFT.level.map((eines) => ({ ...eines })) };
+    zwei.level[1] = { stifte: 0, sterne: 0, geschafft: true };
+    expect(findeAnfang([zuhause, level1, level2, level3], GESCHAFFT)).toBe(1);
+    expect(findeAnfang([zuhause, level1, level2, level3], zwei)).toBe(2);
+    expect(findeAnfang([zuhause, level1, level2], zwei)).toBe(2);
+  });
+
+  it('beginnt nie zwischen versperrten Stationen', () => {
+    expect(findeAnfang(STATIONEN, nurLevel(7, { geschafft: true }))).toBe(1);
   });
 });
 
@@ -76,19 +84,40 @@ describe('waehleBlaetter', () => {
   const alle = new Set([0, 1, 2, 3, 4]);
 
   it('nimmt alle sichtbaren auf einmal', () => {
-    expect(waehleBlaetter(alle, 100, { links: 150, rechts: 250 })).toEqual([1, 2]);
-    expect(waehleBlaetter(alle, 100, { links: 200, rechts: 299 })).toEqual([1, 2]);
+    expect(waehleBlaetter(alle, 100, { links: 150, rechts: 250 })).toEqual({
+      nummern: [1, 2],
+      eilig: true,
+    });
+    expect(waehleBlaetter(alle, 100, { links: 200, rechts: 299 })).toEqual({
+      nummern: [1, 2],
+      eilig: true,
+    });
   });
 
   it('nimmt danach einzeln das nächstgelegene', () => {
     const sicht = { links: 210, rechts: 290 };
-    expect(waehleBlaetter(new Set([0, 1, 3, 4]), 100, sicht)).toEqual([1]);
-    expect(waehleBlaetter(new Set([0, 4]), 100, sicht)).toEqual([0]);
-    expect(waehleBlaetter(new Set([4]), 100, sicht)).toEqual([4]);
+    expect(waehleBlaetter(new Set([0, 1, 3, 4]), 100, sicht)).toEqual({
+      nummern: [1],
+      eilig: false,
+    });
+    expect(waehleBlaetter(new Set([0, 4]), 100, sicht)).toEqual({ nummern: [0], eilig: false });
+    expect(waehleBlaetter(new Set([4]), 100, sicht)).toEqual({ nummern: [4], eilig: false });
+  });
+
+  it('lässt weit Entferntes warten', () => {
+    const sicht = { links: 0, rechts: 250 };
+    expect(waehleBlaetter(new Set([4]), 100, sicht)).toEqual({ nummern: [], eilig: false });
+    expect(waehleBlaetter(new Set([4]), 100, { ...sicht, rechts: 251 })).toEqual({
+      nummern: [4],
+      eilig: false,
+    });
   });
 
   it('ist irgendwann fertig', () => {
-    expect(waehleBlaetter(new Set(), 100, { links: 0, rechts: 1 })).toEqual([]);
+    expect(waehleBlaetter(new Set(), 100, { links: 0, rechts: 1 })).toEqual({
+      nummern: [],
+      eilig: false,
+    });
   });
 });
 

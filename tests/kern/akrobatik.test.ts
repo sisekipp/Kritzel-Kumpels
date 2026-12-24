@@ -5,7 +5,7 @@ const LAUFEND = { amBoden: true, schwimmt: false, fliegt: false };
 const LUFT = { ...LAUFEND, amBoden: false };
 const BILD_S = 1 / 60;
 
-function folge(akrobatik: Akrobatik, lage: typeof LAUFEND & { rutscht?: boolean }, bilder: number) {
+function folge(akrobatik: Akrobatik, lage: Parameters<Akrobatik['folge']>[0], bilder: number) {
   return Array.from({ length: bilder }, () => akrobatik.folge(lage, BILD_S));
 }
 
@@ -83,5 +83,16 @@ describe('Akrobatik', () => {
     akrobatik.juble();
     expect(akrobatik.folge(LAUFEND, BILD_S).jubelt).toBe(true);
     expect(folge(akrobatik, LUFT, 30).every(({ hub }) => hub === 0)).toBe(true);
+  });
+
+  it('stemmt sich beim Umdrehen kurz gegen den Schwung', () => {
+    const akrobatik = new Akrobatik();
+    expect(akrobatik.folge({ ...LAUFEND, blick: 1 }, BILD_S).neigung).toBe(0);
+    expect(akrobatik.folge({ ...LAUFEND, blick: -1 }, BILD_S).neigung).toBeCloseTo(0.24);
+    const danach = folge(akrobatik, { ...LAUFEND, blick: -1 }, 20).map(({ neigung }) => neigung);
+    expect(danach[0]).toBeCloseTo(0.24 * (1 - BILD_S / 0.24));
+    expect(danach.at(-1)).toBe(0);
+    expect(akrobatik.folge({ ...LUFT, blick: 1 }, BILD_S).neigung).toBe(0);
+    expect(akrobatik.folge({ ...LAUFEND, blick: 1 }, BILD_S).neigung).toBe(0);
   });
 });

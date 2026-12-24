@@ -31,6 +31,9 @@ const ROLLTEMPO = 11;
 /** Anteil des Hangs, um den sich der ganze Körper mitneigt. */
 const HANGLAGE = 0.7;
 const AUSWEICHEN = 0.13;
+/** Beim Umdrehen im Lauf stemmt sich die Figur kurz gegen den Schwung. */
+const BREMSLAGE = 0.24;
+const BREMSDAUER_S = 0.24;
 
 function findeFluglage({ amBoden, schwimmt, fliegt }: Lage): number {
   if (fliegt) {
@@ -55,6 +58,8 @@ export class Akrobatik {
   #hang = 0;
   #mass = 1;
   #rolle = 0;
+  #blick: number | undefined;
+  #bremse = 0;
 
   schlageSalto(): void {
     this.#salto = 0;
@@ -73,6 +78,7 @@ export class Akrobatik {
     this.#neigung += (findeFluglage(lage) - this.#neigung) * anteil;
     this.#hang += (findeHanglage(lage, untergrund) - this.#hang) * anteil;
     this.#mass += ((rutscht ? KUGELMASS : 1) - this.#mass) * anteil;
+    this.#bremse = this.#folgeBremse(lage, vergangenS);
     this.#rolle = rutscht ? this.#rolle + vergangenS * ROLLTEMPO : 0;
     const schwung = (1 - Math.cos(this.#salto * Math.PI)) / 2;
     const huepfer = amBoden ? Math.abs(Math.sin(this.#jubel * 2 * Math.PI)) : 0;
@@ -80,8 +86,17 @@ export class Akrobatik {
       drehung: this.#neigung + this.#rolle + (schwung % 1) * VOLLE_DREHUNG,
       hub: huepfer * JUBELHOEHE * (1 - this.#jubel),
       jubelt: this.#jubel < 1,
-      neigung: this.#hang,
+      neigung: this.#hang + this.#bremse * BREMSLAGE,
       mass: this.#mass,
     };
+  }
+
+  #folgeBremse({ amBoden, blick }: Lage, vergangenS: number): number {
+    const dreht = this.#blick !== undefined && this.#blick !== blick;
+    this.#blick = blick;
+    if (!amBoden) {
+      return 0;
+    }
+    return dreht ? 1 : Math.max(0, this.#bremse - vergangenS / BREMSDAUER_S);
   }
 }

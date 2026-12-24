@@ -7,24 +7,33 @@ import { BLATTZAHL, maleLandkarte } from './papier/landkarte.ts';
 import { bemale, FEINHEIT } from './papier/zeichenblatt.ts';
 
 const BLATT = { breite: KACHELBREITE, hoehe: WELTHOEHE } as const;
+/** So viele Bilder der Anzeige liegen zwischen zwei Blättern. */
+const PAUSE = 12;
 const blattbild = (nummer: number) => `landkarte-${nummer}`;
 
 /**
  * Die Landschaft der Weltkarte. Sie belegt mehr Grafikspeicher als ein ganzes Level, deshalb gibt es
- * sie nur, solange die Karte offen ist, und gemalt wird zuerst, was die Kamera gerade zeigt.
+ * sie nur, solange die Karte offen ist, und gemalt wird nur, was die Kamera zeigt oder bald erreicht.
  */
 export class Kartenblaetter {
   readonly #szene: Phaser.Scene;
+  #pause = 0;
   readonly #fehlend = new Set(Array.from({ length: BLATTZAHL }, (_, nummer) => nummer));
 
   constructor(szene: Phaser.Scene) {
     this.#szene = szene;
   }
 
-  /** Einmal je Bild: malt alles Sichtbare sofort, vom Rest immer nur das nächstgelegene Blatt. */
+  /** Einmal je Bild. Zwischen zwei Blättern liegt etwas Zeit, damit die Figur flüssig läuft. */
   deckeAuf(links: number, sichtbreite: number): void {
     const sicht = { links, rechts: links + sichtbreite };
-    for (const nummer of waehleBlaetter(this.#fehlend, KACHELBREITE, sicht)) {
+    const { nummern, eilig } = waehleBlaetter(this.#fehlend, KACHELBREITE, sicht);
+    this.#pause -= 1;
+    if (this.#pause > 0 && !eilig) {
+      return;
+    }
+    this.#pause = PAUSE;
+    for (const nummer of nummern) {
       this.#fehlend.delete(nummer);
       const male = (stift: CanvasRenderingContext2D) =>
         maleLandkarte(stift, nummer, KARTENWEG.punkte);

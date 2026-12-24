@@ -32,7 +32,7 @@ function maleBeet(stift: Stift, hoehe: number): void {
     stelleRiesenblume(versetzt, { x: 300, y: auf(300) - 160, hoehe: 130, farbe: '#fffaf0' });
     stelleRiesenblume(versetzt, { x: 500, y: auf(500), hoehe: 230, farbe: '#ffb04a' });
     stelleKanne(versetzt, 760, auf(760), 1);
-    stelleRiesenblume(versetzt, { x: 940, y: auf(940), hoehe: 280, farbe: '#c79be8' });
+    stelleRiesenblume(versetzt, { x: 940, y: auf(940), hoehe: 250, farbe: '#c79be8' });
     stelleTopf(versetzt, 1130, auf(1130), [140, '#c86a5a']);
     stelleRiesenblume(versetzt, { x: 1280, y: auf(1280), hoehe: 220, farbe: '#8fc9f0' });
   });

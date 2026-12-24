@@ -43,27 +43,43 @@ export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boole
 }
 
 /** So viele Stationen sind von vorne an erreichbar: alle geschafften und die nächste danach. */
-/** Hier geht es beim Öffnen des Spiels weiter: am zuletzt geschafften Level, sonst am ersten. */
-export function findeAnfang(stationen: readonly Station[], stand: Spielstand): number {
-  return Math.max(1, stationen.map((station) => istGeschafft(station, stand)).lastIndexOf(true));
+export function zaehleOffene(stationen: readonly Station[], stand: Spielstand): number {
+  const naechste = stationen.findIndex((station) => !istGeschafft(station, stand));
+  return naechste === -1 ? stationen.length : naechste + 1;
 }
 
-/** Welche Blätter der Landschaft jetzt zu malen sind: alle sichtbaren oder das nächstgelegene. */
+/**
+ * Hier geht es beim Öffnen des Spiels weiter: am letzten Level, bis zu dem alles geschafft ist, sonst
+ * am ersten. Weiter hinten wäre die Figur zwischen versperrten Stationen gefangen.
+ */
+export function findeAnfang(stationen: readonly Station[], stand: Spielstand): number {
+  const naechste = stationen.findIndex((station) => !istGeschafft(station, stand));
+  return Math.max(1, (naechste === -1 ? stationen.length : naechste) - 1);
+}
+
+interface Blattwahl {
+  readonly nummern: readonly number[];
+  /** Zu sehen und deshalb sofort zu malen. */
+  readonly eilig: boolean;
+}
+
+/**
+ * Welche Blätter der Landschaft jetzt zu malen sind: alle sichtbaren auf einmal, danach einzeln, was
+ * höchstens eineinhalb Blätter entfernt liegt. Der Rest wartet, bis die Figur in seine Nähe kommt.
+ */
 export function waehleBlaetter(
   fehlend: ReadonlySet<number>,
   breite: number,
   { links, rechts }: { readonly links: number; readonly rechts: number },
-): readonly number[] {
+): Blattwahl {
   const weg = (nummer: number) =>
     Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
   const kuerzester = Math.min(...[...fehlend].map(weg));
   const naechste = [...fehlend].filter((nummer) => weg(nummer) === kuerzester);
-  return kuerzester === 0 ? naechste : naechste.slice(0, 1);
-}
-
-export function zaehleOffene(stationen: readonly Station[], stand: Spielstand): number {
-  const naechste = stationen.findIndex((station) => !istGeschafft(station, stand));
-  return naechste === -1 ? stationen.length : naechste + 1;
+  if (kuerzester === 0) {
+    return { nummern: naechste, eilig: true };
+  }
+  return { nummern: kuerzester < breite * 1.5 ? naechste.slice(0, 1) : [], eilig: false };
 }
 
 const TIPPWEITE = 130;

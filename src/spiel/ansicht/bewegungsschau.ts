@@ -1,3 +1,4 @@
+import { Bewegungsspur } from '../kern/bewegungsspur.ts';
 import type { Bauteile } from '../kern/bauteile/teile.ts';
 import type { Vorfall } from '../kern/bauteile/wirkung.ts';
 import type { Bauteilschau } from './bauteile/bauteilschau.ts';
@@ -37,13 +38,16 @@ const EINTAUCHTEMPO = 420;
 /** Begleitet die Bewegungen der Spielfigur mit Staub, Spritzern, Kunststücken und Geräuschen. */
 export class Bewegungsschau {
   readonly #mittel: Mittel;
+  readonly #spur = new Bewegungsspur();
 
   constructor(mittel: Mittel) {
     this.#mittel = mittel;
   }
 
-  zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[]): void {
-    const { klang } = this.#mittel;
+  zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[], zaubert: boolean): void {
+    const { klang, effekte } = this.#mittel;
+    const spuren = this.#spur.folge(vorher, jetzt, zaubert);
+    spuren.forEach((spur) => effekte.hinterlasse(spur, jetzt));
     vorfaelle.forEach((vorfall) => this.#zeigeVorfall(vorfall, jetzt));
     if (vorher.sichtbar !== jetzt.sichtbar) {
       if (!jetzt.sichtbar) {

@@ -11,20 +11,22 @@ export const MARKENBILD = { offen: 'wegmarke-offen', zu: 'wegmarke-zu' } as cons
 export const KARTENWOLKE = 'kartenwolke';
 const WOLKE = { breite: 350, hoehe: 200 } as const;
 
-export const stationsbild = (nummer: number, lage: Stationslage) => `station-${nummer}-${lage}`;
-
-const LAGEN = ['zu', 'offen', 'geschafft'] as const satisfies readonly Stationslage[];
+/** Name des Bildes einer Station. Gemalt wird es erst, wenn die Station zum ersten Mal so aussieht. */
+export function stationsbild(
+  texturen: Phaser.Textures.TextureManager,
+  nummer: number,
+  lage: Stationslage,
+): string {
+  const name = `station-${nummer}-${lage}`;
+  if (!texturen.exists(name)) {
+    bemale(texturen, name, STATIONSBLATT, (stift) => maleStation(stift, nummer, lage));
+  }
+  return name;
+}
 
 /** Was auf der Landschaft der Weltkarte liegt, einzeln malbar wie die Bilder der Level. */
 export function kartenauftraege(texturen: Phaser.Textures.TextureManager): (() => void)[] {
   return [
-    ...STATIONEN.filter(({ art }) => art === 'level').flatMap(({ nummer }) =>
-      LAGEN.map((lage) => () => {
-        bemale(texturen, stationsbild(nummer, lage), STATIONSBLATT, (stift) => {
-          maleStation(stift, nummer, lage);
-        });
-      }),
-    ),
     () => {
       bemale(texturen, MARKENBILD.offen, WEGMARKE, (stift) => maleWegmarke(stift, true));
       bemale(texturen, MARKENBILD.zu, WEGMARKE, (stift) => maleWegmarke(stift, false));

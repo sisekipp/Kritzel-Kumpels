@@ -51,7 +51,7 @@ export class Kartenaufbau {
       STATIONEN.filter(({ art }) => art !== 'zuhause').map((station) => [
         station,
         szene.add
-          .image(station.x, station.y, stationsbild(station.nummer, 'zu'))
+          .image(station.x, station.y, MARKENBILD.zu)
           .setOrigin(SCHEIBENMITTE.x / STATIONSBLATT.breite, SCHEIBENMITTE.y / STATIONSBLATT.hoehe)
           .setScale(1 / FEINHEIT),
       ]),
@@ -74,7 +74,8 @@ export class Kartenaufbau {
     neue.forEach(({ bild }, i) => this.#lassAufgehen(bild, i * AUFDECKEN_MS));
     STATIONEN.forEach((station, i) => {
       const scheibe = this.#scheiben.get(station);
-      scheibe?.setTexture(stationsbild(station.nummer, findeLage(station, i < offen, stand)));
+      const lage = findeLage(station, i < offen, stand);
+      scheibe?.setTexture(stationsbild(this.#szene.textures, station.nummer, lage));
       if (scheibe !== undefined && i >= neuAb && i < offen) {
         this.#lassAufgehen(scheibe, neue.length * AUFDECKEN_MS);
       }

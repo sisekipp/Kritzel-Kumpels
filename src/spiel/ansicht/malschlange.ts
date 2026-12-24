@@ -1,4 +1,5 @@
-const MALZEIT_MS = 12;
+/** Der Ladebalken darf ruhig etwas ruckeln, wenn dafür mehr gemalt als gewartet wird. */
+const MALZEIT_MS = 28;
 
 /** Malt Bild für Bild und gibt dem Browser zwischendurch Zeit, den Fortschritt zu zeigen. */
 export class Malschlange {

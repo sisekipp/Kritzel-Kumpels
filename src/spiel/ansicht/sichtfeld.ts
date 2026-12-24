@@ -22,7 +22,7 @@ interface Teil {
  */
 export class Sichtfeld {
   readonly #teile: readonly Teil[];
-  #zuletzt = -Infinity;
+  #zuletzt = { links: -Infinity, sichtbreite: 0 };
 
   /** Erst alles Feste aufstellen, dann hier aufrufen, dann alles Bewegliche. */
   static allerFesten({ children }: Phaser.Scene): Sichtfeld {
@@ -36,12 +36,13 @@ export class Sichtfeld {
     });
   }
 
-  /** Rechnet nur neu, wenn sich die Kamera ein gutes Stück bewegt hat. */
+  /** Rechnet nur neu, wenn sich die Kamera ein gutes Stück bewegt hat oder das Fenster anders ist. */
   zeige(links: number, sichtbreite: number): void {
-    if (Math.abs(links - this.#zuletzt) < RAND / 4) {
+    const { links: davor, sichtbreite: breite } = this.#zuletzt;
+    if (Math.abs(links - davor) < RAND / 4 && sichtbreite === breite) {
       return;
     }
-    this.#zuletzt = links;
+    this.#zuletzt = { links, sichtbreite };
     const rechts = links + sichtbreite;
     for (const { bild, links: von, rechts: bis } of this.#teile) {
       bild.setVisible(bis > links && von < rechts);

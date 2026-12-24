@@ -161,7 +161,8 @@ export class Levelszene extends Phaser.Scene {
     const neue = durchgang.schreite();
     spielzeug.schreite(durchgang.spieler.auftritt, durchgang.welt);
     kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
-    bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
+    const { vorfaelle, zauber } = durchgang.spieler.figur;
+    bewegungen.zeige(spieler.schritt, vorfaelle, zauber > 0);
     ereignisse.zeige(neue);
     if (durchgang.zustand.geschafft) {
       spieler.verbirg();
