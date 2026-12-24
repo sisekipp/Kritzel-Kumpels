@@ -117,28 +117,37 @@ test('reitet im Dinotal auf dem Dino, ohne selbst zu laufen', async ({ page }) =
   expect(fehler).toEqual([]);
 });
 
+/** Wartet, bis die Figur rechts von `ort` ist. Ein Sturz beendet das Warten sofort. */
+async function warteAufOrt(seite: Page, ort: number): Promise<void> {
+  const stand = await seite.waitForFunction((ziel) => {
+    const daten = document.documentElement.dataset;
+    const gestuerzt = Number(daten['hoehe']) < 0;
+    return gestuerzt || Number(daten['ort']) >= ziel ? { gestuerzt } : undefined;
+  }, ort);
+  expect(await stand.jsonValue()).toEqual({ gestuerzt: false });
+}
+
 test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) => {
   test.slow();
   const fehler = await oeffneLevel(page, 1700, 7);
-  const ortAb = (ort: number, amBoden: boolean) =>
-    page.waitForFunction(
-      ([x, steht]) => {
-        const { ort: hier, hoehe } = document.documentElement.dataset;
-        return Number(hier) >= x && (!steht || Number(hoehe) === 0);
-      },
-      [ort, amBoden] as const,
-      { timeout: 4000 },
-    );
-  await page.keyboard.down('ArrowRight');
+  let versuche = 0;
   // Wer danebengreift, fängt vor der Schlucht wieder an und versucht es noch einmal
   await expect(async () => {
-    await ortAb(1800, true);
-    await page.keyboard.press('Space', { delay: 250 });
-    await ortAb(2500, false);
-    await page.keyboard.press('Space', { delay: 100 });
-    await ortAb(2950, true);
+    await expect(page.locator('html')).toHaveAttribute('data-hoehe', '0');
+    // Jedes Mal anders lang, sonst träfe jeder Sprung die Liane an derselben Stelle
+    await page.waitForTimeout((versuche * 370) % 1300);
+    versuche += 1;
+    await page.keyboard.down('ArrowRight');
+    try {
+      await warteAufOrt(page, 1800);
+      await page.keyboard.press('Space', { delay: 250 });
+      await warteAufOrt(page, 2500);
+      await page.keyboard.press('Space', { delay: 100 });
+      await warteAufOrt(page, 2950);
+    } finally {
+      await page.keyboard.up('ArrowRight');
+    }
   }).toPass({ intervals: [100] });
-  await page.keyboard.up('ArrowRight');
   expect(fehler).toEqual([]);
 });
 
