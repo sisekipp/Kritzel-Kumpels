@@ -6,7 +6,7 @@ import { legePappe, rechteck, streueFasern } from './papier.ts';
 import type { Stift } from './zeichenblatt.ts';
 
 /** Sonne aus einem Pappteller mit angeklebten Strahlen, an einer Schnur. */
-function haengeSonne(stift: Stift, x: number, y: number): void {
+export function haengeSonne(stift: Stift, x: number, y: number): void {
   const zufall = erzeugeZufall(4);
   const rahmen = { x: x - 150, y: y - 150, breite: 300, hoehe: 300 };
   haengeSchnur(stift, x, y - 100);
@@ -41,16 +41,23 @@ function haengeSonne(stift: Stift, x: number, y: number): void {
   stift.stroke();
 }
 
+type Himmelstoene = readonly [oben: string, mitte: string, unten: string];
+
 /** Bemalter Fotokarton als Rückwand, wie im Schuhkarton-Theater. */
-export function maleHimmel(stift: Stift, hoehe: number): void {
+export function spanneHimmel(stift: Stift, hoehe: number, toene: Himmelstoene): void {
   const wand = { x: -80, y: -80, breite: KACHELBREITE + 160, hoehe: hoehe + 160 };
   const verlauf = stift.createLinearGradient(0, 0, 0, hoehe * 0.8);
-  verlauf.addColorStop(0, '#4fb0e6');
-  verlauf.addColorStop(0.55, '#a5dcf4');
-  verlauf.addColorStop(1, '#fdf1cf');
+  const [oben, mitte, unten] = toene;
+  verlauf.addColorStop(0, oben);
+  verlauf.addColorStop(0.55, mitte);
+  verlauf.addColorStop(1, unten);
   stift.fillStyle = verlauf;
   stift.fillRect(wand.x, wand.y, wand.breite, wand.hoehe);
   streueFasern(stift, rechteck(wand), erzeugeZufall(3), wand);
+}
+
+export function maleHimmel(stift: Stift, hoehe: number): void {
+  spanneHimmel(stift, hoehe, ['#4fb0e6', '#a5dcf4', '#fdf1cf']);
   haengeSonne(stift, 1090, 190);
   haengeBallon(stift, 330, 285, 74);
 }

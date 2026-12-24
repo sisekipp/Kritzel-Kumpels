@@ -4,23 +4,24 @@ import type { Punkt } from './welt.ts';
 
 /** Ein Halt auf der Weltkarte. `x` und `y` zählen hier wie im Bild von links oben. */
 export interface Station extends Punkt {
-  readonly art: 'zuhause' | 'level' | 'baustelle';
+  readonly art: 'zuhause' | 'level';
   /** Nummer des Levels; das Zuhause hat die 0. */
   readonly nummer: number;
   /** Bögen auf dem Weg von der Station davor bis hierher. */
   readonly ueber?: readonly Punkt[];
 }
 
-export const KARTENBREITE = 2720;
+export const KARTENBREITE = 3140;
 
-/** Von links nach rechts in Spielreihenfolge. Eine Baustelle wird mit ihrem Level zur `level`-Station. */
+/** Von links nach rechts in Spielreihenfolge. */
 export const STATIONEN: readonly Station[] = [
   { art: 'zuhause', nummer: 0, x: 270, y: 700 },
   { art: 'level', nummer: 1, x: 660, y: 770, ueber: [{ x: 460, y: 790 }] },
-  { art: 'baustelle', nummer: 2, x: 1060, y: 540, ueber: [{ x: 900, y: 720 }] },
-  { art: 'baustelle', nummer: 3, x: 1510, y: 740, ueber: [{ x: 1290, y: 560 }] },
-  { art: 'baustelle', nummer: 4, x: 1960, y: 530, ueber: [{ x: 1760, y: 730 }] },
-  { art: 'baustelle', nummer: 5, x: 2400, y: 690, ueber: [{ x: 2190, y: 540 }] },
+  { art: 'level', nummer: 2, x: 1060, y: 540, ueber: [{ x: 900, y: 720 }] },
+  { art: 'level', nummer: 3, x: 1510, y: 740, ueber: [{ x: 1290, y: 560 }] },
+  { art: 'level', nummer: 4, x: 1960, y: 530, ueber: [{ x: 1760, y: 730 }] },
+  { art: 'level', nummer: 5, x: 2400, y: 690, ueber: [{ x: 2190, y: 540 }] },
+  { art: 'level', nummer: 6, x: 2830, y: 540, ueber: [{ x: 2620, y: 710 }] },
 ];
 
 export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boolean {

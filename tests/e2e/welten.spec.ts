@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import {
+  fenster,
+  knopf,
+  legeLevelstandAb,
+  oeffneLevel,
+  oeffneSpiel,
+  warteAufHoehe,
+} from './hilfe.ts';
+
+const GESCHAFFT = { stifte: 40, sterne: 5, geschafft: true };
+const NEU = { stifte: 0, sterne: 0, geschafft: false };
+const NAMEN = [
+  'Bastelwiese',
+  'Am Strand',
+  'In der Stadt',
+  'Schnee und Eis',
+  'Die Geisterburg',
+  'Im Weltraum',
+] as const;
+
+const sterne = (seite: Page) => seite.locator('.zaehler .sternreihe');
+
+/** Jeder Tastendruck führt eine Station weiter. */
+async function geheZurStation(seite: Page, ziel: number, von = 1): Promise<void> {
+  if (von < ziel) {
+    await seite.keyboard.press('ArrowRight', { delay: 100 });
+    const naechste = String(von + 1);
+    await expect(seite.locator('html')).toHaveAttribute('data-station', naechste);
+    await geheZurStation(seite, ziel, von + 1);
+  }
+}
+
+for (const [i, name] of NAMEN.entries()) {
+  test(`betritt „${name}“ von der Karte aus und kommt zurück`, async ({ page }) => {
+    await legeLevelstandAb(page, [...Array.from({ length: i }, () => GESCHAFFT), NEU]);
+    const fehler = await oeffneSpiel(page, '?stufe=4');
+    const wurzel = page.locator('html');
+    await geheZurStation(page, i + 1);
+    await expect(page.getByRole('region', { name: 'Station' })).toContainText(name);
+    await knopf(page, 'Los!').click();
+    await expect(page.locator('.titelkarte')).toContainText(`Level ${i + 1}`);
+    await expect(page.locator('.titelkarte .liedtitel')).toContainText('♪');
+    await expect(wurzel).toHaveAttribute('data-level', 'laeuft', { timeout: 15_000 });
+    await knopf(page, 'Pause').click();
+    await knopf(page, 'Zur Karte').click();
+    await expect(wurzel).toHaveAttribute('data-szene', 'karte');
+    await expect(wurzel).toHaveAttribute('data-station', String(i + 1));
+    expect(fehler).toEqual([]);
+  });
+}
+
+test('zeigt Sterne und Stifte jedes Levels auf der Karte', async ({ page }) => {
+  await legeLevelstandAb(page, [GESCHAFFT, NEU]);
+  await oeffneSpiel(page, '?stufe=4');
+  const schild = page.getByRole('region', { name: 'Station' });
+  await expect(schild).toContainText('40 / 100');
+  await expect(schild.getByRole('img', { name: '2 von 3 Sternen' })).toBeVisible();
+  await geheZurStation(page, 2);
+  await expect(schild).toContainText('0 / 100');
+  await expect(schild.getByRole('img', { name: '0 von 3 Sternen' })).toBeVisible();
+});
+
+test('federt vom Ball am Strand hoch und behält den Goldstern', async ({ page }) => {
+  const fehler = await oeffneLevel(page, 1500, 2);
+  await warteAufHoehe(page, 300);
+  // Nur wer genau beim Aufkommen springt, fliegt bis zum Stern
+  await expect(async () => {
+    await page.keyboard.press('Space', { delay: 30 });
+    await expect(sterne(page)).toHaveAttribute('aria-label', '1 von 3 Sternen', { timeout: 40 });
+  }).toPass({ intervals: [20] });
+  const gespeichert = await page.evaluate(() => localStorage.getItem('kritzel-kumpels/spielstand'));
+  expect(gespeichert).toMatch(/"sterne":[124]/u);
+  expect(fehler).toEqual([]);
+});
+
+test('schwimmt unter Wasser mit jedem Tastendruck ein Stück höher', async ({ page }) => {
+  await oeffneLevel(page, 5700, 2);
+  await expect(async () => {
+    await page.keyboard.press('Space', { delay: 60 });
+    const hoehe = Number(await page.locator('html').getAttribute('data-hoehe'));
+    expect(hoehe).toBeGreaterThanOrEqual(250);
+  }).toPass({ intervals: [150] });
+});
+
+test('schießt sich in der Stadt mit der Kanone über die Lücke', async ({ page }) => {
+  await oeffneLevel(page, 9050, 3);
+  await warteAufHoehe(page, 300);
+  await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) > 9500);
+});
+
+test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page }) => {
+  await oeffneLevel(page, 9050, 2);
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('.zauberbalken')).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 25_000 });
+});
+
+test('gibt am Schild einen Rat', async ({ page }) => {
+  await oeffneLevel(page, 1300, 2);
+  await expect(page.locator('.hinweis')).toContainText('Hüpf auf den Ball!');
+});
+
+test('wechselt in der Pause zum nächsten Lied', async ({ page }) => {
+  await oeffneLevel(page, 640, 5);
+  await knopf(page, 'Pause').click();
+  const titel = fenster(page, 'Pause').locator('.liedtitel');
+  const vorher = await titel.innerText();
+  await knopf(page, 'Nächstes Lied').click();
+  await expect(titel).not.toHaveText(vorher);
+  await expect(titel).toContainText('♪');
+});

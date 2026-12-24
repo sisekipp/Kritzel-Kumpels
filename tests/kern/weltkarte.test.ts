@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { LEERER_SPIELSTAND, nurLevel } from '../../src/protokoll/spielstand.ts';
+import { LEERER_SPIELSTAND, LEVELZAHL, nurLevel } from '../../src/protokoll/spielstand.ts';
+import { LEVELVERZEICHNIS } from '../../src/spiel/kern/levelverzeichnis.ts';
 import { WELTHOEHE } from '../../src/spiel/kern/leinwand.ts';
 import {
   findeStation,
@@ -19,6 +20,12 @@ describe('STATIONEN', () => {
   it('beginnen zu Hause und sind danach fortlaufend nummeriert', () => {
     expect(STATIONEN.map(({ nummer }) => nummer)).toEqual(STATIONEN.map((_, i) => i));
     expect(STATIONEN.filter(({ art }) => art === 'zuhause')).toEqual([STATIONEN[0]]);
+  });
+
+  it('führen zu jedem Level aus dem Verzeichnis', () => {
+    const level = STATIONEN.filter(({ art }) => art === 'level').map(({ nummer }) => nummer);
+    expect(level).toEqual(LEVELVERZEICHNIS.map(({ nummer }) => nummer));
+    expect(LEVELVERZEICHNIS).toHaveLength(LEVELZAHL);
   });
 
   it('liegen von links nach rechts mit Abstand zum Rand auf der Karte', () => {

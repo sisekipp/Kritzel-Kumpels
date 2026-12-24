@@ -42,7 +42,15 @@ export function stelleRolle(stift: Stift, rahmen: Rahmen, farbe = '#c89f72'): vo
   stift.fillStyle = '#e4c39b';
   stift.fill();
   stift.beginPath();
-  stift.ellipse(x + breite / 2, y + 1, breite / 2 - 3.5, oval - 2.5, 0, 0, 2 * Math.PI);
+  stift.ellipse(
+    x + breite / 2,
+    y + 1,
+    Math.max(0, breite / 2 - 3.5),
+    Math.max(0, oval - 2.5),
+    0,
+    0,
+    2 * Math.PI,
+  );
   stift.fillStyle = '#5d3f27';
   stift.fill();
 }

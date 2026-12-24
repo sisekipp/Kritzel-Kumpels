@@ -399,3 +399,134 @@
     transform: rotate(-90deg);
   }
 }
+
+.sternreihe {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 8px;
+}
+
+.sternreihe svg,
+.kartenschild p .sternreihe svg {
+  width: 26px;
+  fill: #ddd5c6;
+  stroke: #a87d52;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.sternreihe svg.gold,
+.kartenschild p .sternreihe svg.gold {
+  fill: #ffd043;
+}
+
+.abschluss > .sternreihe {
+  margin: 0 0 12px;
+}
+
+.abschluss > .sternreihe svg {
+  width: 52px;
+}
+
+.zauberbalken {
+  position: fixed;
+  top: calc(max(16px, env(safe-area-inset-top)) + 64px);
+  left: var(--rand);
+  box-sizing: border-box;
+  width: 210px;
+  height: 22px;
+  padding: 4px;
+  visibility: hidden;
+  border-radius: 14px;
+  background: var(--papier);
+  box-shadow: 0 4px 0 var(--pappe);
+  pointer-events: none;
+}
+
+[data-level] .zauberbalken {
+  visibility: visible;
+}
+
+.zauberbalken i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e4505a, #f59b32, #ffd043, #57b95d, #3d94d6, #9a62c4) 0 0 /
+    202px 100%;
+}
+
+.liedwahl {
+  align-items: center;
+}
+
+.liedtitel {
+  margin: 0;
+}
+
+/* Titelkarte vor jedem Level, in den Farben seiner Welt */
+.titelkarte {
+  --oben: #8fd0ee;
+  --unten: #a9dd9c;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  background: linear-gradient(var(--oben), var(--unten));
+  text-align: center;
+  animation: aufklappen 0.35s ease-out;
+}
+
+.titelkarte[data-welt='strand'] {
+  --oben: #5cc4ea;
+  --unten: #f6dfa4;
+}
+
+.titelkarte[data-welt='stadt'] {
+  --oben: #9fc4ee;
+  --unten: #f7cdb8;
+}
+
+.titelkarte[data-welt='winter'] {
+  --oben: #a9c6ee;
+  --unten: #fdfdff;
+}
+
+.titelkarte[data-welt='burg'] {
+  --oben: #a08fd0;
+  --unten: #e3b0c4;
+}
+
+.titelkarte[data-welt='weltraum'] {
+  --oben: #8f86d6;
+  --unten: #d9c8f2;
+}
+
+.titelkarte p {
+  margin: 0;
+  font-size: clamp(20px, 4vmin, 32px);
+  font-weight: 700;
+}
+
+.titelkarte h2 {
+  margin: 0;
+  padding: 14px 40px 18px;
+  transform: rotate(-1.5deg);
+  border-radius: 26px;
+  background: var(--papier);
+  box-shadow: 0 8px 0 var(--pappe);
+  font-size: clamp(38px, 10vmin, 84px);
+  line-height: 1.1;
+}
+
+@keyframes aufklappen {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titelkarte {
+    animation: none;
+  }
+}

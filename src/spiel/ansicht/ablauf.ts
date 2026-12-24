@@ -1,9 +1,7 @@
-import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Ablage } from '../kern/ablage.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
-import type { Level } from '../kern/level.ts';
 import { Fassungswaechter } from '../netz/fassung.ts';
 import type { Fortschritt } from '../netz/fortschritt.ts';
 import { Abschluss } from './abschluss.ts';
@@ -14,7 +12,10 @@ import { ueberwacheFormat } from './drehhinweis.ts';
 import { Elternbereich } from './elternbereich.ts';
 import type { Kartenbeobachter } from './kartenszene.ts';
 import type { Klang } from './klang.ts';
+import { Levelmeldung } from './levelmeldung.ts';
+import type { Levelmelder } from './levelmeldung.ts';
 import type { Levelbeobachter } from './levelszene.ts';
+import type { Levelwahl } from './levelwahl.ts';
 import { Pausenmenue } from './pausenmenue.ts';
 import { istFensterOffen } from './seitenteile.ts';
 import type { Steuerung } from './steuerung.ts';
@@ -25,7 +26,7 @@ interface Spielteile {
   readonly fortschritt: Fortschritt;
   readonly klang: Klang;
   readonly anhalter: Anhalter;
-  readonly level: Level;
+  readonly wahl: Levelwahl;
 }
 
 interface Szenensteuerung {
@@ -40,6 +41,7 @@ interface Szenensteuerung {
 export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   readonly #teile: Spielteile;
   readonly #anzeige: Anzeige;
+  readonly #meldung: Levelmeldung;
   readonly #pause: Pausenmenue;
   readonly #abschluss: Abschluss;
   readonly #steuerung: Steuerung;
@@ -49,7 +51,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   #laeuft = false;
 
   constructor(teile: Spielteile, steuerung: Steuerung, szenen: Szenensteuerung) {
-    const { ablage, fortschritt, klang, level } = teile;
+    const { ablage, fortschritt, klang } = teile;
     this.#teile = teile;
     this.#steuerung = steuerung;
     this.#szenen = szenen;
@@ -62,10 +64,11 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
     };
     const zurKarte = () => this.#gehe(szenen.zurKarte);
     const vollbild = new Vollbild(!szenen.selbstlaufend);
-    this.#anzeige = new Anzeige(level.stifte.length, {
+    this.#anzeige = new Anzeige({
       wechsle: szenen.wechsle,
       pausiere: () => this.pausiere(),
     });
+    this.#meldung = new Levelmeldung({ ...teile, anzeige: this.#anzeige });
     this.#pause = new Pausenmenue(klang.wahl, {
       album: this.oeffneAlbum,
       zurKarte,
@@ -74,6 +77,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
         klang.wahl = wahl;
         ablage.tonwahl = wahl;
       },
+      naechstesLied: () => klang.ueberspringeLied(),
       ladeNeueFassung: () => location.reload(),
       vollbild,
     });
@@ -82,13 +86,11 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
       zurKarte,
       nochmal: () => this.#gehe(szenen.beginneNeu),
     });
-    // Escape und Wischgesten beenden das Vollbild, ohne dass das Spiel davon erfährt
-    vollbild.beobachte((an) => {
-      if (!an) {
-        this.pausiere();
-      }
-    });
-    this.#beobachteUnterbrechungen();
+    this.#beobachteUnterbrechungen(vollbild);
+  }
+
+  get melder(): Levelmelder {
+    return this.#meldung;
   }
 
   /** Alles ist geladen: Ab jetzt stört es nicht, die nächste Fassung zu holen. */
@@ -99,13 +101,14 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   /** Im Hintergrund, im Hochformat und auf Knopfdruck. In der Geschichte und am Ziel gibt es kein Menü. */
   pausiere(): void {
     if (this.#laeuft && !istFensterOffen()) {
-      this.#pause.oeffne();
+      this.#pause.oeffne(this.#teile.klang.liedtitel);
     }
     this.#passeAn();
   }
 
   karteBeginnt(): void {
     this.#laeuft = true;
+    this.#teile.klang.geheNach('karte');
     delete document.documentElement.dataset['level'];
     this.#pause.bieteKarteAn(false);
   }
@@ -118,32 +121,14 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
     this.#laeuft = true;
     this.#pause.bieteKarteAn(!this.#szenen.selbstlaufend);
     document.documentElement.dataset['level'] = 'laeuft';
-    this.#anzeige.zeigeStifte(0);
-    this.figur(durchgang);
-  }
-
-  stift(anzahl: number): void {
-    this.#anzeige.zeigeStifte(anzahl);
-    this.#teile.fortschritt.merke(1, { stifte: anzahl });
-  }
-
-  fund(kennung: Figurkennung): void {
-    this.#teile.fortschritt.finde(kennung);
-    this.#anzeige.feiereFund(kennung);
-  }
-
-  figur(durchgang: Durchgang): void {
-    this.#anzeige.zeigeFigur(durchgang.spieler.auftritt.kennung, durchgang.naechste);
-  }
-
-  zuEng(): void {
-    this.#anzeige.zeigeHinweis('Hier ist es zu eng!');
+    this.#teile.klang.geheNach(this.#teile.wahl.eintrag.welt);
+    this.#meldung.beginne(durchgang);
   }
 
   geschafft(): void {
     this.#laeuft = false;
     document.documentElement.dataset['level'] = 'geschafft';
-    this.#teile.fortschritt.merke(1, { geschafft: true });
+    this.#teile.fortschritt.merke(this.#nummer, { geschafft: true });
   }
 
   angekommen(durchgang: Durchgang): void {
@@ -151,8 +136,12 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
       this.#szenen.beginneNeu();
       return;
     }
-    this.#abschluss.oeffne(durchgang, levelstand(this.#teile.fortschritt.stand, 1).stifte);
+    this.#abschluss.oeffne(durchgang, levelstand(this.#teile.fortschritt.stand, this.#nummer));
     this.#passeAn();
+  }
+
+  get #nummer(): number {
+    return this.#teile.wahl.eintrag.nummer;
   }
 
   /** Beim Verlassen eines Durchgangs geht durch Neuladen nichts verloren. */
@@ -164,7 +153,13 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
     }
   }
 
-  #beobachteUnterbrechungen(): void {
+  #beobachteUnterbrechungen(vollbild: Vollbild): void {
+    // Escape und Wischgesten beenden das Vollbild, ohne dass das Spiel davon erfährt
+    vollbild.beobachte((an) => {
+      if (!an) {
+        this.pausiere();
+      }
+    });
     // `close` steigt nicht auf, lässt sich aber auf dem Weg nach unten abfangen
     document.addEventListener('close', () => this.#passeAn(), true);
     document.addEventListener('visibilitychange', () => {

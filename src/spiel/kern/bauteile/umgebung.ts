@@ -20,6 +20,9 @@ export const GEWOEHNLICH: Umgebung = {
   schub: 0,
 };
 
+export const istNass = ({ auftrieb }: Umgebung): boolean =>
+  auftrieb === 'wasser' || auftrieb === 'oberflaeche';
+
 /** Schwimmen beginnt, sobald das Wasser bis hierher reicht. */
 const BRUSTHOEHE = 0.4;
 const MONDANTEIL = 0.45;

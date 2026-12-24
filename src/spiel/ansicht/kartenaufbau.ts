@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Spielstand } from '../../protokoll/spielstand.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
 import { istGeschafft, KARTENBREITE, STATIONEN, zaehleOffene } from '../kern/weltkarte.ts';
@@ -6,9 +7,9 @@ import type { Station } from '../kern/weltkarte.ts';
 import { FIGURENBOGEN } from './figurenbogen.ts';
 import { kaertchenmass, platzAufKaertchen } from './heimkehr.ts';
 import { BLAETTER, KARTENWEG, KARTENWOLKE, MARKENBILD, stationsbild } from './kartenbilder.ts';
-import { KAERTCHENBILD } from './levelbilder.ts';
+import { KAERTCHENBILD, STERNBILD } from './levelbilder.ts';
 import { KACHELBREITE } from './papier/kachel.ts';
-import { SCHEIBENMITTE, STATIONSBLATT } from './papier/stationsbild.ts';
+import { SCHEIBENMITTE, STATIONSBLATT, STERNPLAETZE } from './papier/stationsbild.ts';
 import type { Stationslage } from './papier/stationsbild.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 
@@ -31,9 +32,6 @@ function findeLage(station: Station, istOffen: boolean, stand: Spielstand): Stat
   if (!istOffen) {
     return 'zu';
   }
-  if (station.art === 'baustelle') {
-    return 'baustelle';
-  }
   return istGeschafft(station, stand) ? 'geschafft' : 'offen';
 }
 
@@ -42,6 +40,7 @@ export class Kartenaufbau {
   readonly #szene: Phaser.Scene;
   readonly #marken: readonly Wegmarke[];
   readonly #scheiben: ReadonlyMap<Station, Phaser.GameObjects.Image>;
+  readonly #sterne: Phaser.GameObjects.Layer;
   readonly #funde: Phaser.GameObjects.Layer;
   readonly #zuhause = STATIONEN[0] ?? { x: 0, y: 0 };
 
@@ -68,6 +67,7 @@ export class Kartenaufbau {
       .image(this.#zuhause.x, this.#kaertchenfuss, KAERTCHENBILD)
       .setOrigin(0.5, 1)
       .setScale(KAERTCHENMASS / FEINHEIT);
+    this.#sterne = szene.add.layer();
     this.#funde = szene.add.layer();
   }
 
@@ -86,6 +86,7 @@ export class Kartenaufbau {
         this.#lassAufgehen(scheibe, neue.length * AUFDECKEN_MS);
       }
     });
+    this.#klebeSterne(stand);
     this.#klebeFunde(stand);
   }
 
@@ -113,6 +114,7 @@ export class Kartenaufbau {
       [300, 120, 90_000],
       [1350, 70, 120_000],
       [2150, 170, 105_000],
+      [2700, 90, 80_000],
     ] as const) {
       const wolke = this.#szene.add
         .image(x, y, KARTENWOLKE)
@@ -154,6 +156,20 @@ export class Kartenaufbau {
       duration: 380,
       ease: 'Back.easeOut',
     });
+  }
+
+  /** Über jedem geschafften Level zeigen drei Sterne, was noch zu holen ist. */
+  #klebeSterne(stand: Spielstand): void {
+    this.#sterne.removeAll(true);
+    for (const { x, y, nummer } of STATIONEN) {
+      const { geschafft, sterne } = levelstand(stand, nummer);
+      const plaetze = geschafft ? STERNPLAETZE : [];
+      plaetze.forEach((platz, i) => {
+        const name = ((sterne >> i) & 1) === 1 ? STERNBILD.an : STERNBILD.aus;
+        const bild = this.#szene.add.image(x + platz.x, y + platz.y, name);
+        this.#sterne.add(bild.setScale(platz.mass / FEINHEIT));
+      });
+    }
   }
 
   /** Wer schon gefunden ist, klebt wieder auf dem Kärtchen, soweit dort Platz ist. */

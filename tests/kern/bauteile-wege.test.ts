@@ -97,6 +97,14 @@ describe('Bröselnde Bretter', () => {
     expect(verlauf.at(150)?.figur.broesel.size).toBe(1);
     expect(verlauf.at(-1)?.figur.broesel.size).toBe(0);
   });
+
+  it('bröselt auch unter einer Figur, die der Hüpfzauber gleich wieder hochwirft', () => {
+    const zauber = { zauber: 'huepf', zaubersterne: [{ x: 500, y: 100 }] } as const;
+    const boden = mitTeilen({ broeselbretter: [{ ...brett, oben: 0 }], ...zauber });
+    const verlauf = fuehreVor(boden, mal(20));
+    expect(verlauf.at(-1)?.amBoden).toBe(false);
+    expect(verlauf.at(-1)?.figur.broesel.get('b')).toBeGreaterThan(10);
+  });
 });
 
 describe('Weg der Tiere', () => {

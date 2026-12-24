@@ -23,7 +23,7 @@ function schneideInsel(weiter: number): Path2D {
     const [quer, hoch] = [Math.cos(winkel), Math.sin(winkel)];
     const bucht = Math.sin(winkel * 9) * 13 + Math.sin(winkel * 14 + 1) * 9;
     // Hochzahl unter 1 macht aus der Ellipse ein Rechteck mit runden Ecken
-    const x = Math.sign(quer) * Math.abs(quer) ** 0.42 * (1240 + weiter + bucht);
+    const x = Math.sign(quer) * Math.abs(quer) ** 0.42 * (KARTENBREITE / 2 - 120 + weiter + bucht);
     const y = Math.sign(hoch) * Math.abs(hoch) ** 0.42 * (306 + weiter + bucht);
     pfad.lineTo(mitteX + x, mitteY + y);
   }
@@ -58,6 +58,33 @@ function legeInsel(stift: Stift): void {
   };
   pappe(44, '#f2dba5', '#b88a55', 82);
   pappe(0, '#84cb5a', '#4c8f3f', 83);
+}
+
+/** Untergrund rund um ein Level, das nicht auf der Wiese spielt. */
+const GEGENDEN = [
+  { x: 1085, y: 600, breit: 215, hoch: 262, farbe: '#f3dba0', kante: '#c99f62' },
+  { x: 1510, y: 655, breit: 200, hoch: 235, farbe: '#c3bfcd', kante: '#8a8598' },
+  { x: 1950, y: 590, breit: 220, hoch: 250, farbe: '#f3f8ff', kante: '#a9bcdc' },
+  { x: 2390, y: 640, breit: 205, hoch: 245, farbe: '#9a8fb8', kante: '#5d5280' },
+  { x: 2790, y: 610, breit: 165, hoch: 240, farbe: '#5f5a94', kante: '#38346a' },
+] as const;
+
+function legeGegend(stift: Stift, gegend: (typeof GEGENDEN)[number]): void {
+  const { x, y, breit, hoch, farbe, kante } = gegend;
+  const pfad = new Path2D();
+  for (let i = 0; i < 72; i += 1) {
+    const winkel = (i / 72) * 2 * Math.PI;
+    const welle = 1 + Math.sin(winkel * 7 + x) * 0.035;
+    pfad.lineTo(x + Math.cos(winkel) * breit * welle, y + Math.sin(winkel) * hoch * welle);
+  }
+  pfad.closePath();
+  const rahmen = {
+    x: x - breit * 1.05,
+    y: y - hoch * 1.05,
+    breite: breit * 2.1,
+    hoehe: hoch * 2.1,
+  };
+  legePappe(stift, { pfad, rahmen, farbe, dicke: 4, kante, zufall: erzeugeZufall(x) });
 }
 
 function legeTeich(stift: Stift, x: number, y: number): void {
@@ -116,7 +143,8 @@ export function maleLandkarte(stift: Stift, blatt: number, weg: readonly Punkt[]
   legeMeer(stift);
   legeInsel(stift);
   streueBlumen(stift);
-  legeTeich(stift, 1175, 780);
+  GEGENDEN.forEach((gegend) => legeGegend(stift, gegend));
+  legeTeich(stift, 1130, 800);
   klebeWeg(stift, weg);
   for (const { x, y, stelle } of INSELTEILE) {
     if (x > links - REICHWEITE && x < links + KACHELBREITE + REICHWEITE) {

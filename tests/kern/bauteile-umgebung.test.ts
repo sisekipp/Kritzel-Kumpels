@@ -34,6 +34,15 @@ describe('Wasser', () => {
     expect(gipfel(fuehreVor(see, sprung, taucht)) - 300).toBeLessThan(200);
   });
 
+  it('gibt dem Doppelsprung keinen Halt, erst draußen wieder', () => {
+    const taucht = { ...steht('pupsmann', 500, 200), amBoden: false, luftschritte: 9 };
+    const druck = [{ einsatz: true, einsatzNeu: true }, ...mal(20)];
+    const verlauf = fuehreVor(see, druck, setzeEin(taucht));
+    expect(gipfel(verlauf)).toBeLessThanOrEqual(200);
+    expect(verlauf.at(-1)?.luftsprungFrei).toBe(true);
+    expect(verlauf.at(-1)?.figur.schwimmt).toBe(true);
+  });
+
   it('beginnt erst, wenn es bis zur Brust reicht', () => {
     const pfuetze = mitTeilen({ gewaesser: [{ ...ueberall, oben: 60 }] });
     expect(fuehreVor(pfuetze, sprung)).toEqual(fuehreVor(LEVEL, sprung));

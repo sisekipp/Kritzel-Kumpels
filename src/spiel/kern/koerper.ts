@@ -1,6 +1,6 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
-import { GEWOEHNLICH } from './bauteile/umgebung.ts';
+import { GEWOEHNLICH, istNass } from './bauteile/umgebung.ts';
 import type { Umgebung } from './bauteile/umgebung.ts';
 import type { Eingabe } from './eingabe.ts';
 import { figurdaten } from './figurendaten.ts';
@@ -84,14 +84,14 @@ export function federe(koerper: Koerper, hoehe: number, schwerkraft = 1): Koerpe
   };
 }
 
-const istNass = ({ auftrieb }: Umgebung) => auftrieb === 'wasser' || auftrieb === 'oberflaeche';
-
 /** Im Wasser ist jeder Druck auf die Sprungtaste ein Schwimmzug, so oft man will. */
 function schwimme(koerper: Koerper, eingabe: Eingabe, zug: number): Koerper {
-  const nass = { ...koerper, luftsprungFrei: true, wurf: 0, sprungwunsch: 0 };
-  return eingabe.springt
+  // Für den Doppelsprung fehlt im Wasser der Halt; draußen ist er sofort wieder da
+  const nass = { ...koerper, luftsprungFrei: false, wurf: 0, sprungwunsch: 0 };
+  const bereit = eingabe.springt
     ? { ...nass, steigen: zug, luftschritte: KARENZ + 1, einsatz: false }
     : tempoDurchFaehigkeit(nass, eingabe);
+  return { ...bereit, luftsprungFrei: true };
 }
 
 function springe(koerper: Koerper, eingabe: Eingabe, umgebung: Umgebung): Koerper {

@@ -14,6 +14,9 @@ export interface Auftritt extends Figurzustand {
   readonly amBoden: boolean;
   readonly einsatz: boolean;
   readonly sichtbar: boolean;
+  readonly schwimmt: boolean;
+  /** Unterwegs aus der Kanone. */
+  readonly fliegt: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
@@ -22,9 +25,10 @@ export interface Antrieb {
   schreite(lage: Umfeld): readonly Ereignis[];
 }
 
-function zeigeAuftritt({ koerper, wartet }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz } = koerper;
-  return { x, y, blick, kennung, amBoden, einsatz, sichtbar: wartet === 0 };
+function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
+  const { x, y, blick, kennung, amBoden, einsatz, wurf } = koerper;
+  const sichtbar = wartet === 0;
+  return { x, y, blick, kennung, amBoden, einsatz, sichtbar, schwimmt, fliegt: wurf !== 0 };
 }
 
 /** Eine Figur, die Eingaben folgt. */

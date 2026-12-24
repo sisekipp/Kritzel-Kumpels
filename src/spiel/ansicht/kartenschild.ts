@@ -2,29 +2,48 @@ import { FIGURENKENNUNGEN } from '../../protokoll/figuren.ts';
 import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Spielstand } from '../../protokoll/spielstand.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
-import type { Level } from '../kern/level.ts';
+import { zaehleStifte } from '../kern/level.ts';
+import { findeLevel } from '../kern/levelverzeichnis.ts';
 import type { Station } from '../kern/weltkarte.ts';
 import { STIFTZEICHEN } from './anzeige.ts';
 import { Figurenbild } from './figurenbild.ts';
+import { liesLevel } from './levelwahl.ts';
 import { baue, baueKnopf, baueZeichen } from './seitenteile.ts';
-
-const BAUSTELLE = 'Hier wird noch gebastelt.';
+import { Sternreihe } from './sternreihe.ts';
 
 /** Warum es hinter der letzten offenen Station nicht weitergeht. */
-export function erklaereSperre(letzte: Station | undefined): string {
-  return letzte?.art === 'level' ? `Erst Level ${letzte.nummer} schaffen!` : BAUSTELLE;
+export const erklaereSperre = (letzte: Station | undefined): string =>
+  `Erst Level ${letzte?.nummer ?? 1} schaffen!`;
+
+/** Zuhause die Zahl aller Figuren, vor einem Level seine Funde, Stifte und Sterne. */
+function beschreibe({ nummer }: Station, stand: Spielstand): Node[] {
+  const { figuren } = stand;
+  const eintrag = findeLevel(nummer);
+  if (eintrag === undefined) {
+    const anzahl = new Set([STARTFIGUR, ...figuren]).size;
+    return [baue('p', '', `${anzahl} von ${FIGURENKENNUNGEN.length} Figuren`)];
+  }
+  const level = liesLevel(eintrag);
+  const { stifte, sterne } = levelstand(stand, nummer);
+  const bilder = level.verstecke.map(
+    ({ kennung }) => new Figurenbild(0.85).zeige(kennung, figuren.includes(kennung)).element,
+  );
+  const zahl = `${stifte} / ${zaehleStifte(level)}`;
+  const sternreihe = new Sternreihe().zeige(sterne).element;
+  return [
+    baue('div', 'kartenfunde', ...bilder),
+    baue('p', '', baueZeichen(STIFTZEICHEN), zahl, sternreihe),
+  ];
 }
 
 /** Schild über der Karte: wo die Figur steht, was dort schon gefunden ist und der Knopf zum Betreten. */
 export class Kartenschild {
-  readonly #level: Level;
   readonly #titel = baue('h2', '');
   readonly #inhalt = baue('div', '');
   readonly #knopf: HTMLButtonElement;
   readonly #schild: HTMLElement;
 
-  constructor(level: Level, betrete: () => void) {
-    this.#level = level;
+  constructor(betrete: () => void) {
     this.#knopf = baueKnopf('', betrete, 'knopf wichtig');
     // Sonst löst die Leertaste nach einem Klick den Knopf und die Figur zugleich aus
     this.#knopf.tabIndex = -1;
@@ -47,25 +66,9 @@ export class Kartenschild {
       return;
     }
     const { art, nummer } = station;
-    this.#titel.textContent = art === 'zuhause' ? 'Unser Kärtchen' : `Level ${nummer}`;
-    this.#knopf.hidden = art === 'baustelle';
+    this.#titel.textContent =
+      art === 'zuhause' ? 'Unser Kärtchen' : `Level ${nummer}: ${findeLevel(nummer)?.name}`;
     this.#knopf.textContent = art === 'zuhause' ? 'Album' : 'Los!';
-    this.#inhalt.replaceChildren(...this.#beschreibe(station, stand));
-  }
-
-  #beschreibe({ art, nummer }: Station, stand: Spielstand): Node[] {
-    const { figuren } = stand;
-    if (art === 'baustelle') {
-      return [baue('p', '', BAUSTELLE)];
-    }
-    if (art === 'zuhause') {
-      const anzahl = new Set([STARTFIGUR, ...figuren]).size;
-      return [baue('p', '', `${anzahl} von ${FIGURENKENNUNGEN.length} Figuren`)];
-    }
-    const bilder = this.#level.verstecke.map(
-      ({ kennung }) => new Figurenbild(0.85).zeige(kennung, figuren.includes(kennung)).element,
-    );
-    const zahl = `${levelstand(stand, nummer).stifte} / ${this.#level.stifte.length}`;
-    return [baue('div', 'kartenfunde', ...bilder), baue('p', '', baueZeichen(STIFTZEICHEN), zahl)];
+    this.#inhalt.replaceChildren(...beschreibe(station, stand));
   }
 }

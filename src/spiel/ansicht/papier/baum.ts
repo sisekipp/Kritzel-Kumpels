@@ -67,12 +67,19 @@ export function stelleBaum(
   stift.restore();
 }
 
+const TANNENGRUEN = ['#1f7a5c', '#2a9468', '#3db079', '#66c98d'];
+/** Nach oben hin immer dicker verschneit. */
+export const VERSCHNEIT = ['#3a8a80', '#86c2ba', '#cfe8ea', '#fdfdff'];
+
 /** Tannenbaum aus gestapelten, gezackt geschnittenen Papierlagen. */
-export function stelleTanne(stift: Stift, x: number, y: number, hoehe: number): void {
+export function stelleTanne(
+  stift: Stift,
+  { x, y, hoehe }: { x: number; y: number; hoehe: number },
+  farben: readonly string[] = TANNENGRUEN,
+): void {
   const zufall = erzeugeZufall(Math.round(hoehe));
   const stamm = hoehe * 0.13;
   stelleRolle(stift, { x: x - stamm / 2, y: y - hoehe * 0.24, breite: stamm, hoehe: hoehe * 0.21 });
-  const farben = ['#1f7a5c', '#2a9468', '#3db079', '#66c98d'];
   farben.forEach((farbe, lage) => {
     const halb = hoehe * (0.3 - lage * 0.055);
     const unten = y - hoehe * (0.16 + lage * 0.19);

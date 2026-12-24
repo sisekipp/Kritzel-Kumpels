@@ -7,6 +7,8 @@ interface Auswahl {
   readonly album: () => void;
   readonly eltern: () => void;
   readonly zurKarte: () => void;
+  /** Ergebnis ist der Titel des neuen Liedes. */
+  readonly naechstesLied: () => string;
   readonly toene: (wahl: Tonwahl) => void;
   readonly ladeNeueFassung: () => void;
   readonly vollbild: Vollbild;
@@ -22,6 +24,9 @@ function baueSchalter(name: string, an: boolean, schalte: (an: boolean) => void)
   knopf.ariaPressed = String(an);
   return knopf;
 }
+
+const TASTENHILFE =
+  'Laufen: ← → oder A D · Springen: Leertaste · Fähigkeit: E · Wechseln: Q · Pause: Esc';
 
 /** Rückgabewert des Fensters. Erst nach dem Schließen ist die Pause vorbei und die Szene darf wechseln. */
 const ZUR_KARTE = 'karte';
@@ -45,19 +50,29 @@ function baueVollbildknopf(vollbild: Vollbild, schliesse: () => void): HTMLButto
   return knopf;
 }
 
+function baueTonschalter(tonwahl: Tonwahl, toene: Auswahl['toene']): HTMLElement {
+  let wahl = tonwahl;
+  const aendere = (teil: Partial<Tonwahl>) => {
+    wahl = { ...wahl, ...teil };
+    toene(wahl);
+  };
+  return baue(
+    'div',
+    'knopfreihe',
+    baueSchalter('Musik', wahl.musik, (musik) => aendere({ musik })),
+    baueSchalter('Geräusche', wahl.geraeusche, (geraeusche) => aendere({ geraeusche })),
+  );
+}
+
 /** Pause mit Tonschaltern, Album, Vollbild und dem Zugang für Eltern. */
 export class Pausenmenue {
   readonly fenster = baueFenster('pausenmenue', 'Pause');
   readonly #neueFassung: HTMLButtonElement;
+  readonly #lied = baue('p', 'liedtitel');
   readonly #zurKarte = baueKnopf('Zur Karte', () => this.fenster.close(ZUR_KARTE));
 
   constructor(tonwahl: Tonwahl, auswahl: Auswahl) {
-    const { album, eltern, zurKarte, toene, ladeNeueFassung, vollbild } = auswahl;
-    let wahl = tonwahl;
-    const aendere = (teil: Partial<Tonwahl>) => {
-      wahl = { ...wahl, ...teil };
-      toene(wahl);
-    };
+    const { album, eltern, zurKarte, toene, naechstesLied, ladeNeueFassung, vollbild } = auswahl;
     const weiter = baueKnopf('Weiterspielen', () => this.fenster.close(), 'knopf wichtig');
     weiter.autofocus = true;
     this.#neueFassung = baueKnopf('Neue Version laden', ladeNeueFassung);
@@ -77,18 +92,15 @@ export class Pausenmenue {
         baueKnopf('Album', album),
         baueVollbildknopf(vollbild, () => this.fenster.close()),
       ),
+      baueTonschalter(tonwahl, toene),
       baue(
         'div',
-        'knopfreihe',
-        baueSchalter('Musik', wahl.musik, (musik) => aendere({ musik })),
-        baueSchalter('Geräusche', wahl.geraeusche, (geraeusche) => aendere({ geraeusche })),
+        'knopfreihe liedwahl',
+        this.#lied,
+        baueKnopf('Nächstes Lied', () => this.#nenneLied(naechstesLied())),
       ),
       baueHalteknopf('Für Eltern: 3 Sekunden halten', eltern),
-      baue(
-        'p',
-        'tastenhilfe',
-        'Laufen: ← → oder A D · Springen: Leertaste · Fähigkeit: E · Wechseln: Q · Pause: Esc',
-      ),
+      baue('p', 'tastenhilfe', TASTENHILFE),
     );
   }
 
@@ -101,10 +113,15 @@ export class Pausenmenue {
     this.#zurKarte.hidden = !an;
   }
 
-  oeffne(): void {
+  oeffne(liedtitel: string): void {
     if (!this.fenster.open) {
+      this.#nenneLied(liedtitel);
       this.fenster.returnValue = '';
       this.fenster.showModal();
     }
+  }
+
+  #nenneLied(titel: string): void {
+    this.#lied.textContent = `♪ ${titel}`;
   }
 }

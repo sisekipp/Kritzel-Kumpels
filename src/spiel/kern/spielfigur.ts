@@ -1,6 +1,6 @@
 import { fahrtUnter, weltImAugenblick, zaehleBroesel } from './bauteile/bewegtes.ts';
 import type { Broesel } from './bauteile/bewegtes.ts';
-import { spuere } from './bauteile/umgebung.ts';
+import { istNass, spuere } from './bauteile/umgebung.ts';
 import { beruehre, beruehrtZauberstern, wirke } from './bauteile/wirkung.ts';
 import type { Vorfall, Wirkung } from './bauteile/wirkung.ts';
 import type { Eingabe } from './eingabe.ts';
@@ -32,6 +32,7 @@ export interface Spielfigur {
   /** Verbleibende Schritte, in denen der Zauberstern wirkt. */
   readonly zauber: number;
   readonly broesel: Broesel;
+  readonly schwimmt: boolean;
   /** Was beim letzten Schritt mit der Figur geschah, nur zum Zeigen. */
   readonly vorfaelle: readonly Vorfall[];
 }
@@ -57,6 +58,7 @@ export function setzeEin(koerper: Koerper): Spielfigur {
     wartet: 0,
     zauber: 0,
     broesel: UNBERUEHRT,
+    schwimmt: false,
     vorfaelle: [],
   };
 }
@@ -113,8 +115,14 @@ function fahreMit(koerper: Koerper, { level, welt, uhr = 0 }: Umfeld): Koerper {
   };
 }
 
+interface Fortgang extends Wirkung {
+  readonly schwimmt: boolean;
+  /** Umriss bei der Landung, auch wenn ein Bauteil die Figur gleich wieder hochwirft. */
+  readonly fuesse: Kasten | undefined;
+}
+
 /** Bewegt die Figur und lässt danach die Bauteile auf sie wirken. */
-function bewegeImLevel(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfeld): Wirkung {
+function bewegeImLevel(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfeld): Fortgang {
   const { level, welt, uhr = 0 } = umfeld;
   const { teile } = level;
   const zaubert = figur.zauber > 0;
@@ -123,14 +131,20 @@ function bewegeImLevel(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfeld): Wir
   const umgebung = spuere(teile, umriss(vorher, daten), zaubert);
   const jetzt = weltImAugenblick(welt, teile, { uhr, broesel: figur.broesel, zaubert });
   const nachher = bewege(vorher, eingabe, jetzt, umgebung);
-  return wirke(teile, {
+  const flaeche = umriss(nachher, daten);
+  const wirkung = wirke(teile, {
     vorher,
     nachher,
-    flaeche: umriss(nachher, daten),
+    flaeche,
     uhr,
     schwerkraft: umgebung.schwerkraft,
     huepft: zaubert && teile.zauber === 'huepf',
   });
+  return {
+    ...wirkung,
+    schwimmt: istNass(umgebung),
+    fuesse: nachher.amBoden ? flaeche : undefined,
+  };
 }
 
 /** Ein Schritt einer Figur: bewegen, einsammeln, stürzen oder nach dem Sturz warten. */
@@ -139,7 +153,8 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
     return { figur: warte(figur), ereignisse: [] };
   }
   const { level, zustand } = umfeld;
-  const { koerper, vorfaelle, ereignisse } = bewegeImLevel(figur, eingabe, umfeld);
+  const fortgang = bewegeImLevel(figur, eingabe, umfeld);
+  const { koerper, vorfaelle, ereignisse, schwimmt, fuesse } = fortgang;
   const flaeche = umriss(koerper, figurdaten(koerper.kennung));
   const gestuerzt =
     koerper.y < ABGRUND || level.gefahren.some((gefahr) => ueberschneiden(gefahr, flaeche));
@@ -151,13 +166,13 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
       .map((id) => ({ art: 'geraeumt', id }) as const),
   ];
   const verzaubert = figur.zauber === 0 && beruehrtZauberstern(level.teile, flaeche);
-  const fuesse = koerper.amBoden ? flaeche : undefined;
   return {
     figur: {
       ...merkeRuecksetzpunkt({ ...figur, koerper }, level),
       wartet: gestuerzt ? PAUSE_NACH_STURZ : 0,
       zauber: verzaubert ? ZAUBERDAUER : Math.max(0, figur.zauber - 1),
       broesel: zaehleBroesel(level.teile.broeselbretter, figur.broesel, fuesse),
+      schwimmt,
       vorfaelle: verzaubert ? [...vorfaelle, { art: 'verzaubert', id: '' }] : vorfaelle,
     },
     ereignisse: gesammelt,

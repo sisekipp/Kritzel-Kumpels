@@ -1,0 +1,46 @@
+import type { Groesse } from '../pappteile.ts';
+import type { Blattmasse, Stift } from '../zeichenblatt.ts';
+
+export interface Ebene {
+  readonly name: string;
+  readonly oben: number;
+  readonly hoehe: number;
+  /** Anteil der Kamerabewegung: 0 steht still, 1 läuft mit der Spielebene. */
+  readonly tempo: number;
+  /** Nur die Spielebene ist scharf, alles davor und dahinter verschwimmt wie bei einem Modellfoto. */
+  readonly unschaerfe?: number;
+  readonly male: (stift: Stift, hoehe: number) => void;
+}
+
+/** Aufstellbares Bastelteil in der Kulisse, sein Fuß steht in der Mitte der Unterkante. */
+interface Dekobild {
+  readonly masse: Blattmasse;
+  readonly male: (stift: Stift) => void;
+  /** So weit wiegt es sich im Wind, im Bogenmaß. */
+  readonly wiegt?: number;
+}
+
+/** Was durch die Luft fliegt: Farben, Größe und Richtung. */
+export interface Wetter {
+  readonly bild: 'schnipsel' | 'bausch';
+  readonly farben: readonly number[];
+  readonly groesse: number;
+  /** Fallgeschwindigkeit; negativ steigt es auf. */
+  readonly fall: number;
+  readonly dichte: number;
+}
+
+/** Wie eine Welt aussieht. Alles andere am Level ist überall gleich. */
+export interface Weltbild {
+  /** Von hinten nach vorne; die letzte Ebene ist der Boden. */
+  readonly ebenen: readonly Ebene[];
+  readonly bueschel: (stift: Stift, groesse: Groesse, nummer: number) => void;
+  readonly belag: string;
+  readonly huegel: { readonly farbe: string; readonly weg: string };
+  readonly klotz: (stift: Stift, groesse: Groesse) => void;
+  readonly deko: Readonly<Record<string, Dekobild>>;
+  readonly trampolin: 'tuch' | 'ball';
+  /** Farbe der Luftsäule, die nach oben trägt. */
+  readonly aufwind: number;
+  readonly wetter: Wetter;
+}

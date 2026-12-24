@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { ladeFigurenbogen } from './figurenbogen.ts';
+import { Malschlange } from './malschlange.ts';
 
 /** Das Laden aus dem Netz füllt die erste Hälfte des Balkens, das Malen die zweite. */
 const ANTEIL_NETZ = 0.5;
-const MALZEIT_MS = 12;
 
 interface Ladeauftrag {
   readonly auftraege: (texturen: Phaser.Textures.TextureManager) => readonly (() => void)[];
@@ -11,11 +11,10 @@ interface Ladeauftrag {
   readonly fertig: (szene: Phaser.Scene) => void;
 }
 
-/** Lädt den Figurenbogen und malt danach alle Bilder, verteilt auf mehrere Bilder der Anzeige. */
+/** Lädt den Figurenbogen und malt danach die ersten Bilder. */
 export class Ladeszene extends Phaser.Scene {
   readonly #auftrag: Ladeauftrag;
-  #offen: (() => void)[] = [];
-  #anzahl = 1;
+  #schlange = new Malschlange([]);
 
   constructor(auftrag: Ladeauftrag) {
     super('laden');
@@ -30,18 +29,13 @@ export class Ladeszene extends Phaser.Scene {
   }
 
   create(): void {
-    this.#offen = [...this.#auftrag.auftraege(this.textures)];
-    this.#anzahl = this.#offen.length;
+    this.#schlange = new Malschlange(this.#auftrag.auftraege(this.textures));
   }
 
   override update(): void {
-    const ende = performance.now() + MALZEIT_MS;
-    while (this.#offen.length > 0 && performance.now() < ende) {
-      this.#offen.shift()?.();
-    }
-    const gemalt = 1 - this.#offen.length / this.#anzahl;
+    const gemalt = this.#schlange.maleWeiter();
     this.#auftrag.zeige(ANTEIL_NETZ + gemalt * (1 - ANTEIL_NETZ));
-    if (this.#offen.length === 0) {
+    if (gemalt === 1) {
       this.#auftrag.fertig(this);
     }
   }
