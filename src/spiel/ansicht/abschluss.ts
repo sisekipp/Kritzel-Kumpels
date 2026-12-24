@@ -50,15 +50,15 @@ export class Abschluss {
     const versteckt = level.verstecke.map(({ kennung }) => kennung);
     this.#sterne.zeige(bisher.sterne);
     this.#figuren.replaceChildren(
-      ...[STARTFIGUR, ...versteckt].map((kennung) => {
-        const istDa = kennung === STARTFIGUR || zustand.funde.has(kennung);
+      ...[STARTFIGUR, ...level.team, ...versteckt].map((kennung) => {
+        const istDa = !versteckt.includes(kennung) || zustand.funde.has(kennung);
         return new Figurenbild(0.85).zeige(kennung, istDa).element;
       }),
     );
     const gefunden = versteckt.filter((kennung) => zustand.funde.has(kennung)).length;
-    this.#zahlen.textContent =
-      `${gefunden} von ${versteckt.length} Figuren · ` +
-      `${zustand.stifte.size} von ${zaehleStifte(level)} Buntstiften · Bestmarke ${bisher.stifte}`;
+    // In Team-Leveln ist niemand versteckt
+    const figuren = versteckt.length > 0 ? `${gefunden} von ${versteckt.length} Figuren · ` : '';
+    this.#zahlen.textContent = `${figuren}${zustand.stifte.size} von ${zaehleStifte(level)} Buntstiften · Bestmarke ${bisher.stifte}`;
     this.fenster.returnValue = '';
     this.fenster.showModal();
   }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { knopf, liesOrt, oeffneLevel } from './hilfe.ts';
+import { fenster, knopf, liesOrt, oeffneLevel } from './hilfe.ts';
 
 test('lässt nur den Feuerwehrmann am Feuer vorbei und schlägt ihn vor', async ({ page }) => {
   const fehler = await oeffneLevel(page, 900, 22);
@@ -39,4 +39,15 @@ test('nimmt im großen Team mit einem Tipp genau die gewünschte Figur', async (
 test('zeigt außerhalb der Team-Level keine Leiste', async ({ page }) => {
   await oeffneLevel(page, 640, 21);
   await expect(page.locator('.figurenleiste')).toBeHidden();
+});
+
+test('feiert am Ziel das ganze Team und zählt niemanden, der gar nicht versteckt war', async ({
+  page,
+}) => {
+  await oeffneLevel(page, 11_700, 22);
+  await page.keyboard.down('ArrowRight');
+  const ende = fenster(page, 'Geschafft!');
+  await expect(ende).toBeVisible({ timeout: 20_000 });
+  await expect(ende.locator('.figurenbild')).toHaveCount(3);
+  await expect(ende.locator('.zahlen')).not.toContainText('Figuren');
 });

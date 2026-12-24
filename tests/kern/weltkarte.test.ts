@@ -4,6 +4,7 @@ import { LEVELVERZEICHNIS } from '../../src/spiel/kern/levelverzeichnis.ts';
 import { WELTHOEHE } from '../../src/spiel/kern/leinwand.ts';
 import {
   findeAnfang,
+  findeFerne,
   findeStation,
   istGeschafft,
   KARTENBREITE,
@@ -118,6 +119,21 @@ describe('waehleBlaetter', () => {
       nummern: [],
       eilig: false,
     });
+  });
+});
+
+describe('findeFerne', () => {
+  it('nennt nur, was mehr als zweieinhalb Blätter entfernt liegt', () => {
+    const alle = [0, 1, 2, 3, 4, 5, 6, 7];
+    expect(findeFerne(alle, 100, { links: 350, rechts: 450 })).toEqual([]);
+    expect(findeFerne(alle, 100, { links: 351, rechts: 449 })).toEqual([0, 7]);
+  });
+
+  it('gibt nichts frei, was gleich wieder gemalt würde', () => {
+    const sicht = { links: 351, rechts: 449 };
+    for (const nummer of findeFerne([0, 1, 2, 3, 4, 5, 6, 7], 100, sicht)) {
+      expect(waehleBlaetter(new Set([nummer]), 100, sicht).nummern).toEqual([]);
+    }
   });
 });
 

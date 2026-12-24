@@ -77,11 +77,28 @@ export function findeAnfang(stationen: readonly Station[], stand: Spielstand): n
   return Math.max(1, (naechste === -1 ? stationen.length : naechste) - 1);
 }
 
+interface Sicht {
+  readonly links: number;
+  readonly rechts: number;
+}
+
 interface Blattwahl {
   readonly nummern: readonly number[];
   /** Zu sehen und deshalb sofort zu malen. */
   readonly eilig: boolean;
 }
+
+/** Wie weit ein Blatt vom sichtbaren Ausschnitt entfernt liegt. */
+const entferne = (nummer: number, breite: number, { links, rechts }: Sicht): number =>
+  Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
+
+/** Blätter, die so weit weg sind, dass ihr Speicher frei werden darf. */
+export const findeFerne = (
+  gemalt: Iterable<number>,
+  breite: number,
+  sicht: Sicht,
+): readonly number[] =>
+  [...gemalt].filter((nummer) => entferne(nummer, breite, sicht) > breite * 2.5);
 
 /**
  * Welche Blätter der Landschaft jetzt zu malen sind: alle sichtbaren auf einmal, danach einzeln, was
@@ -90,10 +107,9 @@ interface Blattwahl {
 export function waehleBlaetter(
   fehlend: ReadonlySet<number>,
   breite: number,
-  { links, rechts }: { readonly links: number; readonly rechts: number },
+  sicht: Sicht,
 ): Blattwahl {
-  const weg = (nummer: number) =>
-    Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
+  const weg = (nummer: number) => entferne(nummer, breite, sicht);
   const kuerzester = Math.min(...[...fehlend].map(weg));
   const naechste = [...fehlend].filter((nummer) => weg(nummer) === kuerzester);
   if (kuerzester === 0) {
