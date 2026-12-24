@@ -119,11 +119,15 @@ test('reitet im Dinotal auf dem Dino, ohne selbst zu laufen', async ({ page }) =
 
 /** Wartet, bis die Figur rechts von `ort` ist. Ein Sturz beendet das Warten sofort. */
 async function warteAufOrt(seite: Page, ort: number): Promise<void> {
-  const stand = await seite.waitForFunction((ziel) => {
-    const daten = document.documentElement.dataset;
-    const gestuerzt = Number(daten['hoehe']) < 0;
-    return gestuerzt || Number(daten['ort']) >= ziel ? { gestuerzt } : undefined;
-  }, ort);
+  const stand = await seite.waitForFunction(
+    (ziel) => {
+      const daten = document.documentElement.dataset;
+      const gestuerzt = Number(daten['hoehe']) < 0;
+      return gestuerzt || Number(daten['ort']) >= ziel ? { gestuerzt } : undefined;
+    },
+    ort,
+    { timeout: 20_000 },
+  );
   expect(await stand.jsonValue()).toEqual({ gestuerzt: false });
 }
 
@@ -133,7 +137,12 @@ test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) =
   let versuche = 0;
   // Wer danebengreift, fängt vor der Schlucht wieder an und versucht es noch einmal
   await expect(async () => {
-    await expect(page.locator('html')).toHaveAttribute('data-hoehe', '0');
+    const wurzel = page.locator('html');
+    if ((await wurzel.getAttribute('data-hoehe')) !== '0') {
+      // Vielleicht hängt sie noch vom letzten Versuch an der Liane
+      await page.keyboard.press('Space', { delay: 100 });
+    }
+    await expect(wurzel).toHaveAttribute('data-hoehe', '0');
     // Jedes Mal anders lang, sonst träfe jeder Sprung die Liane an derselben Stelle
     await page.waitForTimeout((versuche * 370) % 1300);
     versuche += 1;
