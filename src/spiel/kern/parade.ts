@@ -88,9 +88,10 @@ export class Parade {
     }
     const boden = bodenUnter(ort);
     if (!ort.sichtbar || !Number.isFinite(boden)) {
-      // Über einem Abgrund geht es weiter bis zur Spielfigur
-      this.#luecken[stelle] = 0;
-      return naehere(ort, this.#spur[0] ?? ort);
+      // Über einem Abgrund geht es auf der Spur weiter, bis Boden kommt
+      const luecke = Math.max(0, Math.min(this.#luecken[stelle] ?? 0, this.#spur.length) - 1);
+      this.#luecken[stelle] = luecke;
+      return naehere(ort, this.#spur[luecke] ?? ort);
     }
     const y = Math.max(boden, ort.y - FALLTEMPO);
     return { ...ort, y, amBoden: y === boden, fliegt: false };

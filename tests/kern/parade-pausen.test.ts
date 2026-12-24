@@ -75,6 +75,16 @@ describe('Parade in den Pausen', () => {
     expect(parade.reihe[0]).toMatchObject({ x: 100 - 16, amBoden: true });
   });
 
+  it('behält seinen Platz in der Reihe, wenn die Figur nur kurz über einem Abgrund wartet', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    parade.schliesseAn('koch');
+    springeUndSteh(parade, 2, () => Number.NEGATIVE_INFINITY);
+    laufe(parade, 1, 61);
+    expect(parade.reihe[0]?.x).toBe(46);
+    expect(parade.reihe[1]?.x).toBe(30);
+  });
+
   it('verliert beim Landen die Flughaltung', () => {
     const parade = new Parade();
     parade.schliesseAn('oma');
@@ -93,7 +103,7 @@ describe('Parade in den Pausen', () => {
       parade.schreite(beiX(5000, { y: 20, amBoden: false, sichtbar: false }), () => 0);
     }
     expect(parade.reihe[0]?.sichtbar).toBe(false);
-    stehe(parade, 2);
+    stehe(parade, 18);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
     laufe(parade, 5, 61);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
@@ -105,7 +115,7 @@ describe('Parade in den Pausen', () => {
     for (let i = 0; i < 40; i += 1) {
       parade.schreite(beiX(400, { y: -260, amBoden: false, sichtbar: false }), () => 0);
     }
-    stehe(parade, 2);
+    stehe(parade, 18);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
   });
 
@@ -114,8 +124,9 @@ describe('Parade in den Pausen', () => {
     parade.schliesseAn('oma');
     laufe(parade, 20, -200);
     const imWasser = beiX(60, { y: -90, schwimmt: true });
-    parade.schreite(imWasser, () => Number.NEGATIVE_INFINITY);
-    parade.schreite(imWasser, () => Number.NEGATIVE_INFINITY);
+    for (let i = 0; i < 18; i += 1) {
+      parade.schreite(imWasser, () => Number.NEGATIVE_INFINITY);
+    }
     expect(parade.reihe[0]).toMatchObject({ schwimmt: false, amBoden: false });
     for (let i = 0; i < 20; i += 1) {
       parade.schreite(imWasser, () => Number.NEGATIVE_INFINITY);
