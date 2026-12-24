@@ -7,6 +7,8 @@ export const STIFTE_JE_LEVEL = 100;
 const STERNE_JE_LEVEL = 3;
 export const LEVELZAHL = 6;
 const FORMAT = 2;
+/** Mit diesem Kopf sagt ein Gerät, welches Format es versteht. Ohne ihn ist es das alte. */
+export const FORMATKOPF = { name: 'Spielstand-Format', wert: String(FORMAT) } as const;
 /** Bis zur Weltkarte gab es nur Level 1. Solche Stände liegen noch auf Geräten und online. */
 const ALTES_FORMAT = 1;
 /** Eine falsch gestellte Uhr darf höchstens so weit in die Zukunft zeigen. */
@@ -44,6 +46,13 @@ export const LEERER_SPIELSTAND: Spielstand = {
   level: alleLevel(() => undefined),
   zeitpunkt: 0,
 };
+
+/** Antwort für Seiten, die beim Veröffentlichen von Format 2 noch offen waren. */
+export function inAltesFormat(stand: Spielstand): object {
+  const { stifte, geschafft } = levelstand(stand, 1);
+  const { figuren, zeitpunkt } = stand;
+  return { format: ALTES_FORMAT, figuren, stifte, geschafft, zeitpunkt };
+}
 
 /** Stand eines Levels; die Zählung beginnt wie auf der Karte bei 1. */
 export function levelstand({ level }: Spielstand, nummer: number): Levelstand {

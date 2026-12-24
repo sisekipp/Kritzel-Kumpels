@@ -1,14 +1,18 @@
 import { env, exports } from 'cloudflare:workers';
 import { codeAusBerechtigung } from '../protokoll/spielcode.ts';
-import { leseSpielstand } from '../protokoll/spielstand.ts';
+import { FORMATKOPF, inAltesFormat, leseSpielstand } from '../protokoll/spielstand.ts';
 import { leseBegrenzt } from './koerper.ts';
 import type { Auskunft } from './spielstandhalter.ts';
 
 const fehler = (status: number, text: string) => new Response(text, { status });
 
-function antworte(auskunft: Auskunft): Response {
+function antworte({ headers }: Request, auskunft: Auskunft): Response {
   if (auskunft.art === 'stand') {
-    return Response.json(auskunft.stand, { headers: { 'Cache-Control': 'no-store' } });
+    const { stand } = auskunft;
+    const verstehtNeues = headers.get(FORMATKOPF.name) === FORMATKOPF.wert;
+    return Response.json(verstehtNeues ? stand : inAltesFormat(stand), {
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
   return auskunft.art === 'geloescht'
     ? fehler(410, 'Dieser Spielstand wurde gelöscht')
@@ -23,14 +27,14 @@ async function sichere(anfrage: Request, code: string): Promise<Response> {
   const stand = leseSpielstand(text);
   return stand === undefined
     ? fehler(400, 'Der Spielstand ist ungültig')
-    : antworte(await exports.Spielstandhalter.getByName(code).fuehreZusammen(stand));
+    : antworte(anfrage, await exports.Spielstandhalter.getByName(code).fuehreZusammen(stand));
 }
 
 async function bearbeite(anfrage: Request, code: string): Promise<Response> {
   const halter = exports.Spielstandhalter.getByName(code);
   switch (anfrage.method) {
     case 'GET':
-      return antworte(await halter.lade());
+      return antworte(anfrage, await halter.lade());
     case 'PUT':
       return sichere(anfrage, code);
     case 'DELETE':

@@ -3,6 +3,7 @@ import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vite-plus/test';
 import { berechtigung } from '../../src/protokoll/spielcode.ts';
 import {
+  FORMATKOPF,
   LEERER_SPIELSTAND,
   MAX_SPIELSTAND_BYTES,
   nurLevel,
@@ -19,11 +20,20 @@ const eigenes = () => {
 
 type Gast = ReturnType<typeof eigenes>;
 
-function rufe({ code, ip }: Gast, method: string, body?: BodyInit): Promise<Response> {
+function rufe(
+  { code, ip }: Gast,
+  method: string,
+  body?: BodyInit,
+  format: string = FORMATKOPF.wert,
+): Promise<Response> {
   return exports.default.fetch(
     new Request(`https://spiel.test${SPIELSTANDPFAD}`, {
       method,
-      headers: { Authorization: berechtigung(code), 'CF-Connecting-IP': ip },
+      headers: {
+        Authorization: berechtigung(code),
+        'CF-Connecting-IP': ip,
+        [FORMATKOPF.name]: format,
+      },
       ...(body === undefined ? {} : { body }),
     }),
   );
@@ -86,6 +96,13 @@ describe('Spielstand über HTTP', () => {
         ...[{ stifte: 9, geschafft: true }, { sterne: 1 }][i],
       })),
     });
+  });
+
+  it('antwortet Seiten, die das neue Format noch nicht kennen, im alten', async () => {
+    const gast = eigenes();
+    await sichere(gast, { ...nurLevel(1, { stifte: 9, sterne: 3 }), figuren: ['oma'] });
+    const alt = { format: 1, figuren: ['oma'], stifte: 9, geschafft: false, zeitpunkt: 0 };
+    expect(await (await rufe(gast, 'GET', undefined, '')).json()).toEqual(alt);
   });
 
   it('trennt verschiedene Codes', async () => {
