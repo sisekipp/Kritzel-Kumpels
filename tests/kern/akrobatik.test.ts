@@ -85,14 +85,26 @@ describe('Akrobatik', () => {
     expect(folge(akrobatik, LUFT, 30).every(({ hub }) => hub === 0)).toBe(true);
   });
 
-  it('stemmt sich beim Umdrehen kurz gegen den Schwung', () => {
+  it('stemmt sich beim Umdrehen aus dem Lauf kurz gegen den Schwung', () => {
     const akrobatik = new Akrobatik();
-    expect(akrobatik.folge({ ...LAUFEND, blick: 1 }, BILD_S).neigung).toBe(0);
-    expect(akrobatik.folge({ ...LAUFEND, blick: -1 }, BILD_S).neigung).toBeCloseTo(0.24);
-    const danach = folge(akrobatik, { ...LAUFEND, blick: -1 }, 20).map(({ neigung }) => neigung);
+    const rennt = { ...LAUFEND, laeuft: true };
+    expect(akrobatik.folge({ ...rennt, blick: 1 }, BILD_S).neigung).toBe(0);
+    expect(akrobatik.folge({ ...rennt, blick: -1 }, BILD_S).neigung).toBeCloseTo(0.24);
+    const danach = folge(akrobatik, { ...rennt, blick: -1 }, 20).map(({ neigung }) => neigung);
     expect(danach[0]).toBeCloseTo(0.24 * (1 - BILD_S / 0.24));
     expect(danach.at(-1)).toBe(0);
-    expect(akrobatik.folge({ ...LUFT, blick: 1 }, BILD_S).neigung).toBe(0);
-    expect(akrobatik.folge({ ...LAUFEND, blick: 1 }, BILD_S).neigung).toBe(0);
+  });
+
+  it('bremst nicht im Stand, in der Luft oder nach einem Neustart', () => {
+    const akrobatik = new Akrobatik();
+    const neigungen = [
+      { ...LAUFEND, blick: 1 },
+      { ...LAUFEND, blick: -1 },
+      { ...LAUFEND, blick: -1, laeuft: true },
+      { ...LUFT, blick: 1, laeuft: true },
+      { ...LAUFEND, blick: 1, laeuft: true },
+      { ...LAUFEND, blick: -1, laeuft: false },
+    ].map((lage) => akrobatik.folge({ ...lage, blick: lage.blick > 0 ? 1 : -1 }, BILD_S).neigung);
+    expect(neigungen).toEqual([0, 0, 0, 0, 0, 0]);
   });
 });

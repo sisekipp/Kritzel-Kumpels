@@ -14,6 +14,7 @@ const beiX = (x: number, rest: Partial<Auftritt> = {}): Auftritt => ({
   fliegt: false,
   haengt: false,
   rutscht: false,
+  laeuft: false,
   ...rest,
 });
 

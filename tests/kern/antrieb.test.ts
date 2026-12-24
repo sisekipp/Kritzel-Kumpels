@@ -64,6 +64,22 @@ describe('Eingabeantrieb', () => {
     expect(antrieb.wechsle('superhund', level.welt)).toBe(false);
   });
 
+  it('unterscheidet eigenes Laufen vom Getragenwerden', () => {
+    const { stand, antrieb } = baue();
+    const flaeche = { links: 0, rechts: 4000, unten: 0, oben: 40 };
+    const belaege = [{ art: 'rechts' as const, flaeche }];
+    const mitBand = { ...level, teile: { ...level.teile, belaege } };
+    const lage = { level: mitBand, zustand: beginneLevel(), welt: level.welt };
+    antrieb.schreite(lage);
+    const vorher = antrieb.auftritt.x;
+    antrieb.schreite(lage);
+    expect(antrieb.auftritt.x).toBeGreaterThan(vorher);
+    expect(antrieb.auftritt.laeuft).toBe(false);
+    stand.druecke('taste', 'rechts');
+    antrieb.schreite(lage);
+    expect(antrieb.auftritt.laeuft).toBe(true);
+  });
+
   it('wechselt nur, wenn Platz ist', () => {
     const { antrieb } = baue('superhund');
     const eng = welt({}, { links: 0, rechts: 4000, unten: 130, oben: 200 });

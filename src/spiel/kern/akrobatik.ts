@@ -24,7 +24,7 @@ export interface Kunststueck {
 }
 
 type Lage = Pick<Auftritt, 'amBoden' | 'schwimmt' | 'fliegt'> &
-  Partial<Pick<Auftritt, 'rutscht' | 'blick'>>;
+  Partial<Pick<Auftritt, 'rutscht' | 'blick' | 'laeuft'>>;
 
 const KUGELMASS = 0.6;
 const ROLLTEMPO = 11;
@@ -58,7 +58,8 @@ export class Akrobatik {
   #hang = 0;
   #mass = 1;
   #rolle = 0;
-  #blick: number | undefined;
+  /** Richtung, in die die Figur zuletzt gelaufen ist; 0, wenn sie nicht lief. */
+  #lauf = 0;
   #bremse = 0;
 
   schlageSalto(): void {
@@ -91,9 +92,11 @@ export class Akrobatik {
     };
   }
 
-  #folgeBremse({ amBoden, blick }: Lage, vergangenS: number): number {
-    const dreht = this.#blick !== undefined && this.#blick !== blick;
-    this.#blick = blick;
+  /** Gebremst wird nur aus dem Lauf heraus, nicht beim Umdrehen im Stand oder nach einem Neustart. */
+  #folgeBremse({ amBoden, blick = 1, laeuft = false }: Lage, vergangenS: number): number {
+    const lauf = amBoden && laeuft ? blick : 0;
+    const dreht = lauf * this.#lauf < 0;
+    this.#lauf = lauf;
     if (!amBoden) {
       return 0;
     }

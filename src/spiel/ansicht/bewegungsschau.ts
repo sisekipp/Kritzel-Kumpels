@@ -1,7 +1,10 @@
+import { figurdaten } from '../kern/figurendaten.ts';
+import type { Spur } from '../kern/bewegungsspur.ts';
 import { Bewegungsspur } from '../kern/bewegungsspur.ts';
 import type { Bauteile } from '../kern/bauteile/teile.ts';
 import type { Vorfall } from '../kern/bauteile/wirkung.ts';
 import type { Bauteilschau } from './bauteile/bauteilschau.ts';
+import { MUNDHOEHE } from './effekte.ts';
 import type { Effekte } from './effekte.ts';
 import type { Geraeusch, Klangquelle } from './geraeusch.ts';
 import type { Mitwirkender, Schrittpaar } from './mitwirkender.ts';
@@ -34,6 +37,8 @@ const SCHWUNGVOLL: ReadonlySet<Vorfall['art']> = new Set([
 
 /** So stark drückt ein Sprung die Wasseroberfläche. */
 const EINTAUCHTEMPO = 420;
+/** So hoch steigt eine Luftblase, bevor sie verblasst. */
+const BLASENWEG = 180;
 
 /** Begleitet die Bewegungen der Spielfigur mit Staub, Spritzern, Kunststücken und Geräuschen. */
 export class Bewegungsschau {
@@ -45,9 +50,9 @@ export class Bewegungsschau {
   }
 
   zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[], zaubert: boolean): void {
-    const { klang, effekte } = this.#mittel;
+    const { klang } = this.#mittel;
     const spuren = this.#spur.folge(vorher, jetzt, zaubert);
-    spuren.forEach((spur) => effekte.hinterlasse(spur, jetzt));
+    spuren.forEach((spur) => this.#hinterlasse(spur, jetzt));
     vorfaelle.forEach((vorfall) => this.#zeigeVorfall(vorfall, jetzt));
     if (vorher.sichtbar !== jetzt.sichtbar) {
       if (!jetzt.sichtbar) {
@@ -63,6 +68,19 @@ export class Bewegungsschau {
     }
     if (jetzt.einsatz && !vorher.einsatz) {
       this.#zeigeEinsatz(jetzt);
+    }
+  }
+
+  /** Blasen gibt es nur, wenn der Mund mit etwas Abstand unter Wasser ist. */
+  #hinterlasse(spur: Spur, jetzt: Schrittpaar['jetzt']): void {
+    const { effekte, teile } = this.#mittel;
+    const { hoehe } = figurdaten(jetzt.kennung);
+    const mund = jetzt.y + hoehe * MUNDHOEHE + BLASENWEG;
+    const taucht = teile.gewaesser.some(
+      ({ links, rechts, oben }) => jetzt.x > links && jetzt.x < rechts && mund < oben,
+    );
+    if (spur !== 'blaeschen' || taucht) {
+      effekte.hinterlasse(spur, jetzt, hoehe);
     }
   }
 

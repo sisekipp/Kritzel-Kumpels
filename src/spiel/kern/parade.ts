@@ -107,7 +107,8 @@ export class Parade {
     }
     const y = Math.max(boden, ort.y - FALLTEMPO);
     // Die Liane ist längst weitergeschwungen, also hängt hier niemand mehr
-    return { ...ort, y, amBoden: y === boden, fliegt: false, haengt: false, rutscht: false };
+    const ruhig = { fliegt: false, haengt: false, rutscht: false, laeuft: false };
+    return { ...ort, y, amBoden: y === boden, ...ruhig };
   }
 
   /** Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird. */

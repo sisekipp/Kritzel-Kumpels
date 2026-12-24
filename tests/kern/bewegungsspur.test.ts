@@ -8,6 +8,7 @@ const stehend: Spurlage = {
   schwimmt: false,
   sichtbar: true,
   rutscht: false,
+  laeuft: true,
 };
 
 /** Alle Spuren, wenn die Figur `schritte` Zeitschritte lang je `tempo` weit kommt. */
@@ -36,6 +37,7 @@ describe('Bewegungsspur', () => {
     ['nach einem Versetzen', 100, {}],
     ['unsichtbar', 50, { sichtbar: false }],
     ['im Rohr', 50, { rutscht: true }],
+    ['auf einer Lore', 50, { laeuft: false }],
   ] as const)('staubt nicht %s', (_, tempo, teil) => {
     expect(laufe(30, tempo, teil).flat()).toEqual([]);
   });

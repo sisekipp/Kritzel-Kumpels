@@ -61,6 +61,12 @@ describe('Haltungsspur', () => {
     ).toBeCloseTo(2);
   });
 
+  it('hält die Beine still, wenn der Boden die Figur trägt', () => {
+    const spur = new Haltungsspur();
+    const getragen = [0, 26, 52].map((x) => spur.folge({ ...am(x), laeuft: false }, BILD_S));
+    expect(letzte(getragen)).toMatchObject({ schritt: 0, laufen: 0 });
+  });
+
   it('blendet Laufen und Flug weich ein', () => {
     const laeufer = folge(Array.from({ length: 60 }, (_, i) => [i * 7, 0] as const));
     expect(laeufer[1]?.laufen).toBeCloseTo(BILD_S / 0.12);

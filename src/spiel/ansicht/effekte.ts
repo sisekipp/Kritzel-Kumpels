@@ -6,6 +6,9 @@ import { BAUSCH } from './levelbilder.ts';
 import { SCHNIPSEL } from './bilder.ts';
 import { SCHNIPSELFARBEN } from './schnipselregen.ts';
 
+/** Anteil der Körperhöhe, in dem Luftblasen entstehen. */
+export const MUNDHOEHE = 0.8;
+
 type Wolke = Phaser.GameObjects.Particles.ParticleEmitter;
 
 const baueTropfen = (szene: Phaser.Scene): Wolke => {
@@ -99,15 +102,19 @@ export class Effekte {
     this.#staub.emitParticleAt(x, BODENLINIE - y - 6, 7);
   }
 
-  /** `blick` zeigt nach vorne; Staub und Glitzer bleiben hinter der Figur zurück. */
-  hinterlasse(spur: Spur, { x, y, blick }: Punkt & { readonly blick: number }): void {
+  /** `blick` zeigt nach vorne, `hoehe` ist die Größe der Figur. Staub und Glitzer bleiben zurück. */
+  hinterlasse(
+    spur: Spur,
+    { x, y, blick }: Punkt & { readonly blick: number },
+    hoehe: number,
+  ): void {
     if (spur === 'laufstaub') {
       this.#staub.emitParticleAt(x - blick * 26, BODENLINIE - y - 6, 2);
     } else if (spur === 'blaeschen') {
-      this.#spuren.blaeschen.emitParticleAt(x + blick * 24, BODENLINIE - y - 140, 2);
+      this.#spuren.blaeschen.emitParticleAt(x + blick * 24, BODENLINIE - y - hoehe * MUNDHOEHE, 2);
     } else {
-      const hoehe = Phaser.Math.Between(20, 150);
-      this.#spuren.glitzer.emitParticleAt(x - blick * 22, BODENLINIE - y - hoehe, 2);
+      const ueberBoden = Phaser.Math.Between(hoehe * 0.1, hoehe * 0.8);
+      this.#spuren.glitzer.emitParticleAt(x - blick * 22, BODENLINIE - y - ueberBoden, 2);
     }
   }
 

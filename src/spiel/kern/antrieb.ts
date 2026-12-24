@@ -22,6 +22,8 @@ export interface Auftritt extends Figurzustand {
   readonly haengt: boolean;
   /** Saust gerade durch ein Rohr. */
   readonly rutscht: boolean;
+  /** Bewegt sich aus eigener Kraft; wer auf einer Lore steht, läuft nicht. */
+  readonly laeuft: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
@@ -30,8 +32,11 @@ export interface Antrieb {
   schreite(lage: Umfeld): readonly Ereignis[];
 }
 
+/** Unter diesem Tempo gleitet die Figur auf dem Eis nur noch aus. */
+const LANGSAM = 60;
+
 function zeigeAuftritt({ koerper, wartet, schwimmt, rutscht }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz, wurf, griff } = koerper;
+  const { x, y, blick, kennung, amBoden, einsatz, schwung, wurf, griff } = koerper;
   const sichtbar = wartet === 0;
   return {
     x,
@@ -45,6 +50,7 @@ function zeigeAuftritt({ koerper, wartet, schwimmt, rutscht }: Spielfigur): Auft
     fliegt: wurf !== 0,
     haengt: griff !== '' && !rutscht,
     rutscht,
+    laeuft: Math.abs(schwung) > LANGSAM,
   };
 }
 

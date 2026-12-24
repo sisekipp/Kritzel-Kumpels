@@ -4,7 +4,10 @@ const SPUREN = ['laufstaub', 'blaeschen', 'glitzer'] as const;
 /** Kleine Spuren, die eine Figur hinter sich lässt. */
 export type Spur = (typeof SPUREN)[number];
 
-export type Spurlage = Pick<Auftritt, 'x' | 'amBoden' | 'schwimmt' | 'sichtbar' | 'rutscht'>;
+export type Spurlage = Pick<
+  Auftritt,
+  'x' | 'amBoden' | 'schwimmt' | 'sichtbar' | 'rutscht' | 'laeuft'
+>;
 
 /** Alle so viele Welteinheiten setzt ein Fuß auf. */
 const SCHRITTWEITE = 82;
@@ -12,6 +15,9 @@ const SCHRITTWEITE = 82;
 const SPRUNGWEITE = 100;
 const BLASENTAKT = 20;
 const GLITZERTAKT = 5;
+
+const istZuFuss = ({ laeuft, amBoden, schwimmt }: Spurlage): boolean =>
+  laeuft && amBoden && !schwimmt;
 
 /** Sammelt an und meldet, wenn wieder eine Portion voll ist. */
 class Zaehler {
@@ -45,9 +51,8 @@ export class Bewegungsspur {
       return [];
     }
     const schritt = Math.abs(jetzt.x - vorher.x);
-    const laeuft = jetzt.amBoden && !jetzt.schwimmt && schritt < SPRUNGWEITE;
     const zuwachs = {
-      laufstaub: laeuft ? schritt : undefined,
+      laufstaub: istZuFuss(jetzt) && schritt < SPRUNGWEITE ? schritt : undefined,
       blaeschen: jetzt.schwimmt ? 1 : undefined,
       glitzer: zaubert ? 1 : undefined,
     };
