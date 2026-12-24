@@ -2,8 +2,8 @@ import type { Kasten } from './welt.ts';
 
 /** Fester Quader, der statt der Figur gegen Spielzeug stößt. Mehr als Fuß bis Hüfte braucht es nicht. */
 export const RAMMBOCK = { breite: 60, hoehe: 120 } as const;
-/** So tief dringt beim Schieben nichts ein, was noch ausweichen kann. */
-const TIEF = 18;
+/** Tiefer als der schnellste Flug in einem Schritt: So weit dringt nichts ein, was ausweichen kann. */
+const TIEF = 24;
 /** An einer stehenden Figur ist freies Spielzeug nach wenigen Schritten weiter weg als das. */
 const BERUEHRT = 3;
 const GEDULD = 10;

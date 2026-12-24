@@ -22,13 +22,13 @@ function klemme(quer: number, schritte: number, steht = true): Gedraenge {
 
 describe('pruefeGedraenge', () => {
   it('schiebt alles, was noch ausweichen kann', () => {
-    expect(klemme(18, 30, false)).toEqual(LOCKER);
+    expect(klemme(24, 30, false)).toEqual(LOCKER);
     expect(klemme(3, 30)).toEqual(LOCKER);
   });
 
   it('gibt sofort frei, was tief in der Figur steckt', () => {
-    expect(klemme(19, 1, false).hindurch).toBe(true);
-    const links = { links: 437, rechts: 489, unten: 0, oben: 52 };
+    expect(klemme(25, 1, false).hindurch).toBe(true);
+    const links = { links: 443, rechts: 495, unten: 0, oben: 52 };
     expect(pruefeGedraenge(LOCKER, FIGUR, links, false).hindurch).toBe(true);
   });
 

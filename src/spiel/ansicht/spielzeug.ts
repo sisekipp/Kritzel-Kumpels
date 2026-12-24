@@ -24,7 +24,7 @@ interface Teil {
   gedraenge: Gedraenge;
 }
 
-/** Aus dem Ort gerechnet, denn Matter dehnt den Umriss um die Geschwindigkeit aus. */
+/** Matters eigene Umrisse taugen nicht: Sie sind um die Geschwindigkeit gedehnt. */
 const umrissDerFigur = ({ x, y }: Punkt): Kasten => ({
   links: x - RAMMBOCK.breite / 2,
   rechts: x + RAMMBOCK.breite / 2,
@@ -32,13 +32,16 @@ const umrissDerFigur = ({ x, y }: Punkt): Kasten => ({
   oben: BODENLINIE - y + RAMMBOCK.hoehe / 2,
 });
 
-/** Matter zählt nach unten, das Level nach oben. */
-const umrissVon = ({ bounds: { min, max } }: Koerper): Kasten => ({
-  links: min.x,
-  rechts: max.x,
-  unten: BODENLINIE - max.y,
-  oben: BODENLINIE - min.y,
-});
+/** Aus den Ecken gelesen; Matter zählt nach unten, das Level nach oben. */
+function umrissVon({ vertices = [] }: Koerper): Kasten {
+  const [quer, tief] = [vertices.map(({ x }) => x), vertices.map(({ y }) => y)];
+  return {
+    links: Math.min(...quer),
+    rechts: Math.max(...quer),
+    unten: BODENLINIE - Math.max(...tief),
+    oben: BODENLINIE - Math.min(...tief),
+  };
+}
 
 /** Dünne Bretter brauchen etwas Dicke, sonst fällt Schnelles hindurch. */
 const BRETTDICKE = 26;
