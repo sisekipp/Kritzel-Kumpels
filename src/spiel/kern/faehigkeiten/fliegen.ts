@@ -1,5 +1,5 @@
 import type { Eingabe } from '../eingabe.ts';
-import type { Koerper } from '../koerper.ts';
+import type { Koerper } from '../koerperzustand.ts';
 import { erhole, verbrauche } from './flugkraft.ts';
 
 const FLUGTEMPO = 420;

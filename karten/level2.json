@@ -1846,30 +1846,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 62,
-          "name": "taucher",
-          "type": "",
-          "x": 6500,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 82,
-          "name": "pirat",
-          "type": "",
-          "x": 7650,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

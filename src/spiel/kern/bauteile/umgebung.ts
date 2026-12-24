@@ -8,7 +8,7 @@ export interface Umgebung {
   /** An der Oberfläche schaut der Kopf heraus, von dort geht es mit einem Satz an Land. */
   readonly auftrieb: 'keiner' | 'wasser' | 'oberflaeche' | 'wind';
   readonly glatt: boolean;
-  /** Bewegung des Bodens unter den Füßen in Welteinheiten je Sekunde. */
+  /** Bewegung des Bodens, des Winds oder des Wassers in Welteinheiten je Sekunde. */
   readonly schub: number;
 }
 
@@ -50,17 +50,26 @@ function findeAuftrieb(teile: Bauteile, flaeche: Kasten, uhr: number): Umgebung[
   return winde.some((wind) => enthaelt(wind, x, y)) ? 'wind' : 'keiner';
 }
 
+/** Wind und Strömung schieben, wen sie an der Körpermitte erfassen. */
+function findeStroemung({ stroemungen }: Bauteile, { links, rechts, unten, oben }: Kasten): number {
+  const [x, y] = [(links + rechts) / 2, (unten + oben) / 2];
+  return stroemungen
+    .filter(({ flaeche }) => enthaelt(flaeche, x, y))
+    .reduce((summe, { tempo }) => summe + tempo, 0);
+}
+
 /** Schaut, worin und worauf eine Figur gerade steht. `flaeche` ist ihr Umriss. */
 export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean, uhr = 0): Umgebung {
   const x = (flaeche.links + flaeche.rechts) / 2;
   // Die Füße stehen genau auf der Kante, deshalb wird ein Stück darüber gesucht
   const belag = teile.belaege.find((stueck) => enthaelt(stueck.flaeche, x, flaeche.unten + 1))?.art;
+  const band = belag === 'rechts' ? BANDTEMPO : belag === 'links' ? -BANDTEMPO : 0;
   const zauber = zaubert ? teile.zauber : undefined;
   return {
     schwerkraft: teile.schwerkraft * (zauber === 'mond' ? MONDANTEIL : 1),
     lauftempo: zauber === 'flitz' ? FLITZTEMPO : 1,
     auftrieb: findeAuftrieb(teile, flaeche, uhr),
     glatt: belag === 'eis',
-    schub: belag === 'rechts' ? BANDTEMPO : belag === 'links' ? -BANDTEMPO : 0,
+    schub: band + findeStroemung(teile, flaeche),
   };
 }

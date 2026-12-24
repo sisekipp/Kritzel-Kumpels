@@ -1,0 +1,2398 @@
+{
+  "compressionlevel": -1,
+  "height": 32,
+  "infinite": false,
+  "layers": [
+    {
+      "draworder": "topdown",
+      "id": 1,
+      "name": "boden",
+      "objects": [
+        {
+          "id": 1,
+          "name": "",
+          "type": "",
+          "x": 0,
+          "y": 872,
+          "width": 2400,
+          "height": 152,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "",
+          "type": "",
+          "x": 3300,
+          "y": 872,
+          "width": 2300,
+          "height": 152,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "",
+          "type": "",
+          "x": 6500,
+          "y": 872,
+          "width": 1800,
+          "height": 152,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "x": 9400,
+          "y": 872,
+          "width": 3400,
+          "height": 152,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 2,
+      "name": "kisten",
+      "objects": [
+        {
+          "id": 16,
+          "name": "karton",
+          "type": "",
+          "x": 1420,
+          "y": 722,
+          "width": 180,
+          "height": 150,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 43,
+          "name": "karton",
+          "type": "",
+          "x": 4380,
+          "y": 712,
+          "width": 180,
+          "height": 160,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 44,
+          "name": "karton",
+          "type": "",
+          "x": 4560,
+          "y": 552,
+          "width": 180,
+          "height": 320,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 3,
+      "name": "wunderkisten",
+      "objects": [
+        {
+          "id": 17,
+          "name": "",
+          "type": "",
+          "x": 1125,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "",
+          "type": "",
+          "x": 4925,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "",
+          "type": "",
+          "x": 10945,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "stern",
+              "type": "string",
+              "value": "2"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 4,
+      "name": "bretter",
+      "objects": [
+        {
+          "id": 21,
+          "name": "brett",
+          "type": "",
+          "x": 2540,
+          "y": 442,
+          "width": 280,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 24,
+          "name": "brett",
+          "type": "",
+          "x": 2960,
+          "y": 572,
+          "width": 240,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 37,
+          "name": "brett",
+          "type": "",
+          "x": 3660,
+          "y": 652,
+          "width": 200,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 38,
+          "name": "brett",
+          "type": "",
+          "x": 3940,
+          "y": 482,
+          "width": 240,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 52,
+          "name": "brett",
+          "type": "",
+          "x": 5960,
+          "y": 402,
+          "width": 300,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 55,
+          "name": "brett",
+          "type": "",
+          "x": 5700,
+          "y": 812,
+          "width": 160,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 56,
+          "name": "brett",
+          "type": "",
+          "x": 6080,
+          "y": 812,
+          "width": 160,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 68,
+          "name": "brett",
+          "type": "",
+          "x": 7020,
+          "y": 432,
+          "width": 240,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 77,
+          "name": "brett",
+          "type": "",
+          "x": 8880,
+          "y": 622,
+          "width": 300,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 92,
+          "name": "brett",
+          "type": "",
+          "x": 11360,
+          "y": 672,
+          "width": 220,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 5,
+      "name": "trampoline",
+      "objects": [
+        {
+          "id": 63,
+          "name": "",
+          "type": "",
+          "x": 6840,
+          "y": 860,
+          "width": 140,
+          "height": 12,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 6,
+      "name": "griffe",
+      "objects": [
+        {
+          "id": 20,
+          "name": "rohr",
+          "type": "",
+          "x": 2180,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 440
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 430
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 80
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "rohr",
+          "type": "",
+          "x": 5420,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 660
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 470
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 90
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "rohr",
+          "type": "",
+          "x": 8140,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 860
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 250
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 110
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 7,
+      "name": "wippen",
+      "objects": [
+        {
+          "id": 80,
+          "name": "",
+          "type": "",
+          "x": 8430,
+          "y": 812,
+          "width": 300,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 8,
+      "name": "belaege",
+      "objects": [
+        {
+          "id": 10,
+          "name": "rechts",
+          "type": "",
+          "x": 860,
+          "y": 852,
+          "width": 500,
+          "height": 20,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 30,
+          "name": "links",
+          "type": "",
+          "x": 3620,
+          "y": 852,
+          "width": 480,
+          "height": 20,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 89,
+          "name": "rechts",
+          "type": "",
+          "x": 10760,
+          "y": 852,
+          "width": 480,
+          "height": 20,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 9,
+      "name": "tiere",
+      "objects": [
+        {
+          "id": 18,
+          "name": "aufziehmaus",
+          "type": "",
+          "x": 1660,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 260
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 280
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "blechling",
+          "type": "",
+          "x": 3700,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 320
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 340
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "aufziehmaus",
+          "type": "",
+          "x": 7060,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 320
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 300
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "blechling",
+          "type": "",
+          "x": 11300,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 280
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 360
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 10,
+      "name": "schalter",
+      "objects": [
+        {
+          "id": 72,
+          "name": "gelb",
+          "type": "",
+          "x": 7140,
+          "y": 432,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 11,
+      "name": "tore",
+      "objects": [
+        {
+          "id": 73,
+          "name": "gelb",
+          "type": "",
+          "x": 7500,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 12,
+      "name": "zauberbretter",
+      "objects": [
+        {
+          "id": 86,
+          "name": "",
+          "type": "",
+          "x": 9860,
+          "y": 682,
+          "width": 180,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 87,
+          "name": "",
+          "type": "",
+          "x": 10300,
+          "y": 542,
+          "width": 180,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 13,
+      "name": "zaubersterne",
+      "objects": [
+        {
+          "id": 85,
+          "name": "",
+          "type": "",
+          "x": 9680,
+          "y": 752,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 14,
+      "name": "sterne",
+      "objects": [
+        {
+          "id": 28,
+          "name": "1",
+          "type": "",
+          "x": 2680,
+          "y": 152,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 88,
+          "name": "3",
+          "type": "",
+          "x": 10600,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 15,
+      "name": "stifte",
+      "objects": [
+        {
+          "id": 7,
+          "name": "",
+          "type": "",
+          "x": 560,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "x": 660,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 9,
+          "name": "",
+          "type": "",
+          "x": 760,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 11,
+          "name": "",
+          "type": "",
+          "x": 900,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "x": 1005,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 13,
+          "name": "",
+          "type": "",
+          "x": 1110,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "x": 1215,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 15,
+          "name": "",
+          "type": "",
+          "x": 1320,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 22,
+          "name": "",
+          "type": "",
+          "x": 2660,
+          "y": 342,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 23,
+          "name": "",
+          "type": "",
+          "x": 2790,
+          "y": 342,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 25,
+          "name": "",
+          "type": "",
+          "x": 2990,
+          "y": 472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 26,
+          "name": "",
+          "type": "",
+          "x": 3080,
+          "y": 472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 27,
+          "name": "",
+          "type": "",
+          "x": 3170,
+          "y": 472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 31,
+          "name": "",
+          "type": "",
+          "x": 3660,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 32,
+          "name": "",
+          "type": "",
+          "x": 3760,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 33,
+          "name": "",
+          "type": "",
+          "x": 3860,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 34,
+          "name": "",
+          "type": "",
+          "x": 3960,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 35,
+          "name": "",
+          "type": "",
+          "x": 4060,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 39,
+          "name": "",
+          "type": "",
+          "x": 3690,
+          "y": 552,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 40,
+          "name": "",
+          "type": "",
+          "x": 3830,
+          "y": 552,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 42,
+          "name": "",
+          "type": "",
+          "x": 3970,
+          "y": 382,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 45,
+          "name": "",
+          "type": "",
+          "x": 4410,
+          "y": 622,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 46,
+          "name": "",
+          "type": "",
+          "x": 4530,
+          "y": 622,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 47,
+          "name": "",
+          "type": "",
+          "x": 4590,
+          "y": 462,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 48,
+          "name": "",
+          "type": "",
+          "x": 4710,
+          "y": 462,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 53,
+          "name": "",
+          "type": "",
+          "x": 6130,
+          "y": 302,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 54,
+          "name": "",
+          "type": "",
+          "x": 6230,
+          "y": 302,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 57,
+          "name": "",
+          "type": "",
+          "x": 5760,
+          "y": 692,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 58,
+          "name": "",
+          "type": "",
+          "x": 5905,
+          "y": 662,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 59,
+          "name": "",
+          "type": "",
+          "x": 6050,
+          "y": 652,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 60,
+          "name": "",
+          "type": "",
+          "x": 6195,
+          "y": 662,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 61,
+          "name": "",
+          "type": "",
+          "x": 6340,
+          "y": 692,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 64,
+          "name": "",
+          "type": "",
+          "x": 6910,
+          "y": 652,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 65,
+          "name": "",
+          "type": "",
+          "x": 6910,
+          "y": 552,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 66,
+          "name": "",
+          "type": "",
+          "x": 6910,
+          "y": 452,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 67,
+          "name": "",
+          "type": "",
+          "x": 6910,
+          "y": 352,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 69,
+          "name": "",
+          "type": "",
+          "x": 7050,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 70,
+          "name": "",
+          "type": "",
+          "x": 7140,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 71,
+          "name": "",
+          "type": "",
+          "x": 7230,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 78,
+          "name": "",
+          "type": "",
+          "x": 9040,
+          "y": 522,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 79,
+          "name": "",
+          "type": "",
+          "x": 9150,
+          "y": 522,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 81,
+          "name": "",
+          "type": "",
+          "x": 8480,
+          "y": 692,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 82,
+          "name": "",
+          "type": "",
+          "x": 8585,
+          "y": 662,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 83,
+          "name": "",
+          "type": "",
+          "x": 8690,
+          "y": 692,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 93,
+          "name": "",
+          "type": "",
+          "x": 11390,
+          "y": 572,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 94,
+          "name": "",
+          "type": "",
+          "x": 11470,
+          "y": 572,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 95,
+          "name": "",
+          "type": "",
+          "x": 11550,
+          "y": 572,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 96,
+          "name": "",
+          "type": "",
+          "x": 1680,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 97,
+          "name": "",
+          "type": "",
+          "x": 1775,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 98,
+          "name": "",
+          "type": "",
+          "x": 1870,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 99,
+          "name": "",
+          "type": "",
+          "x": 1965,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 100,
+          "name": "",
+          "type": "",
+          "x": 2060,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 101,
+          "name": "",
+          "type": "",
+          "x": 3380,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 102,
+          "name": "",
+          "type": "",
+          "x": 3480,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 103,
+          "name": "",
+          "type": "",
+          "x": 3580,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 104,
+          "name": "",
+          "type": "",
+          "x": 4180,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 105,
+          "name": "",
+          "type": "",
+          "x": 4320,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 106,
+          "name": "",
+          "type": "",
+          "x": 4800,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 107,
+          "name": "",
+          "type": "",
+          "x": 4900,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 108,
+          "name": "",
+          "type": "",
+          "x": 5000,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 109,
+          "name": "",
+          "type": "",
+          "x": 5100,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 110,
+          "name": "",
+          "type": "",
+          "x": 5200,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 111,
+          "name": "",
+          "type": "",
+          "x": 5300,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 112,
+          "name": "",
+          "type": "",
+          "x": 6560,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 113,
+          "name": "",
+          "type": "",
+          "x": 6670,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 114,
+          "name": "",
+          "type": "",
+          "x": 6780,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 115,
+          "name": "",
+          "type": "",
+          "x": 7390,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 116,
+          "name": "",
+          "type": "",
+          "x": 7620,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 117,
+          "name": "",
+          "type": "",
+          "x": 7747,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 118,
+          "name": "",
+          "type": "",
+          "x": 7873,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 119,
+          "name": "",
+          "type": "",
+          "x": 8000,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 120,
+          "name": "",
+          "type": "",
+          "x": 9760,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 121,
+          "name": "",
+          "type": "",
+          "x": 9860,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 122,
+          "name": "",
+          "type": "",
+          "x": 9960,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 123,
+          "name": "",
+          "type": "",
+          "x": 10060,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 124,
+          "name": "",
+          "type": "",
+          "x": 10160,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 125,
+          "name": "",
+          "type": "",
+          "x": 10260,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 126,
+          "name": "",
+          "type": "",
+          "x": 10360,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 127,
+          "name": "",
+          "type": "",
+          "x": 10460,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 128,
+          "name": "",
+          "type": "",
+          "x": 10560,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 129,
+          "name": "",
+          "type": "",
+          "x": 10800,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 130,
+          "name": "",
+          "type": "",
+          "x": 10910,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 131,
+          "name": "",
+          "type": "",
+          "x": 11020,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 132,
+          "name": "",
+          "type": "",
+          "x": 11130,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 133,
+          "name": "",
+          "type": "",
+          "x": 11240,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 134,
+          "name": "",
+          "type": "",
+          "x": 11640,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 135,
+          "name": "",
+          "type": "",
+          "x": 11765,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 136,
+          "name": "",
+          "type": "",
+          "x": 11890,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 137,
+          "name": "",
+          "type": "",
+          "x": 12015,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 138,
+          "name": "",
+          "type": "",
+          "x": 12140,
+          "y": 782,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 16,
+      "name": "figuren",
+      "objects": [
+        {
+          "id": 41,
+          "name": "youtuber",
+          "type": "",
+          "x": 4060,
+          "y": 482,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 17,
+      "name": "ruecksetzpunkte",
+      "objects": [
+        {
+          "id": 29,
+          "name": "",
+          "type": "",
+          "x": 3420,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 62,
+          "name": "",
+          "type": "",
+          "x": 6620,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 84,
+          "name": "",
+          "type": "",
+          "x": 9520,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 18,
+      "name": "hinweise",
+      "objects": [
+        {
+          "id": 19,
+          "name": "Lauf in das Rohr hinein!",
+          "type": "",
+          "x": 1820,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 50,
+          "name": "Welches Rohr führt wohin?",
+          "type": "",
+          "x": 5180,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 75,
+          "name": "Ab durch die lange Leitung!",
+          "type": "",
+          "x": 7900,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 19,
+      "name": "deko",
+      "objects": [
+        {
+          "id": 139,
+          "name": "teddy",
+          "type": "",
+          "x": 240,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 140,
+          "name": "wuerfel",
+          "type": "",
+          "x": 800,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 141,
+          "name": "maschine",
+          "type": "",
+          "x": 1720,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 142,
+          "name": "teddy",
+          "type": "",
+          "x": 2300,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 143,
+          "name": "wuerfel",
+          "type": "",
+          "x": 3340,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 144,
+          "name": "maschine",
+          "type": "",
+          "x": 4260,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 145,
+          "name": "teddy",
+          "type": "",
+          "x": 4860,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 146,
+          "name": "maschine",
+          "type": "",
+          "x": 6560,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 147,
+          "name": "wuerfel",
+          "type": "",
+          "x": 7360,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 148,
+          "name": "teddy",
+          "type": "",
+          "x": 7760,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 149,
+          "name": "maschine",
+          "type": "",
+          "x": 9460,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 150,
+          "name": "wuerfel",
+          "type": "",
+          "x": 10180,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 151,
+          "name": "teddy",
+          "type": "",
+          "x": 10680,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 152,
+          "name": "maschine",
+          "type": "",
+          "x": 11720,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 153,
+          "name": "wuerfel",
+          "type": "",
+          "x": 12600,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 20,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 154,
+          "name": "klotz",
+          "type": "",
+          "x": 1926,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 155,
+          "name": "klotz",
+          "type": "",
+          "x": 1980,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 156,
+          "name": "klotz",
+          "type": "",
+          "x": 2034,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 157,
+          "name": "klotz",
+          "type": "",
+          "x": 1953,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 158,
+          "name": "klotz",
+          "type": "",
+          "x": 2007,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 159,
+          "name": "klotz",
+          "type": "",
+          "x": 1980,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 160,
+          "name": "ball",
+          "type": "",
+          "x": 5100,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 161,
+          "name": "klotz",
+          "type": "",
+          "x": 10126,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 162,
+          "name": "klotz",
+          "type": "",
+          "x": 10180,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 163,
+          "name": "klotz",
+          "type": "",
+          "x": 10234,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 164,
+          "name": "klotz",
+          "type": "",
+          "x": 10153,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 165,
+          "name": "klotz",
+          "type": "",
+          "x": 10207,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 166,
+          "name": "klotz",
+          "type": "",
+          "x": 10180,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 167,
+          "name": "ball",
+          "type": "",
+          "x": 11780,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 21,
+      "name": "orte",
+      "objects": [
+        {
+          "id": 5,
+          "name": "start",
+          "type": "",
+          "x": 400,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 6,
+          "name": "ziel",
+          "type": "",
+          "x": 12340,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 22,
+  "nextobjectid": 168,
+  "orientation": "orthogonal",
+  "properties": [
+    {
+      "name": "zauber",
+      "type": "string",
+      "value": "flitz"
+    }
+  ],
+  "renderorder": "right-down",
+  "tiledversion": "1.11.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 400
+}

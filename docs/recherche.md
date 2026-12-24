@@ -34,3 +34,31 @@ Zweite Runde, ebenfalls Dezember 2026, für Level 7 bis 10 und die beweglichen F
 
 - Matter.js oder [Phaser Box2D](https://phaser.io/news/2024/12/announcing-phaser-box2d) für die Figur. Die Regeln müssen bei jeder Bildrate gleich ablaufen, sonst ließe sich nicht nachweisen, dass jedes Level zu schaffen ist.
 - Weitere [Filter aus Phaser 4](https://github.com/phaserjs/phaser/blob/master/changelog/v4/4.0/CHANGELOG-v4.0.0.md). Jeder kostet einen zusätzlichen Durchgang je Bild, und das iPad ist noch nicht vermessen.
+
+## Zwanzig Welten
+
+Dritte Runde, Dezember 2026, für Level 11 bis 20, die Leistung und den Feinschliff.
+
+| Beobachtung                                                                                                    | Quelle                                                                                                                                                                                                                                      | Im Spiel                                                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Loren-Level leben vom Tempo und vom Sprung im richtigen Moment, frustrieren aber, wenn ein Fehler alles kostet | [GamesRadar](https://gamesradar.com/why-i-love-minecart-levels), [Aufstieg und Fall der Loren-Level](https://gamesradar.com/the-rise-and-fall-of-the-mine-cart-level), [Giant Bomb](https://giantbomb.com/wiki/Concepts/Mine_Cart_Sequence) | kurze Fahrten im Bergwerk, in der Lava und im Traumfest, mit Rücksetzpunkten davor             |
+| Welten aus einem einzigen Material wirken wie aus einem Guss                                                   | [Yoshi’s Woolly World](https://www.mariowiki.com/Yoshi's_Woolly_World), [Kirby’s Epic Yarn](https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/KirbysEpicYarn), [Yoshi’s Crafted World](https://www.mariowiki.com/Yoshi's_Crafted_World)      | auch Lava, Wasser und Wolkenmeer in den Abgründen bestehen aus Papier und Watte                |
+| Jedes Level hat eine eigene Idee, die es ausreizt                                                              | [Gimmick Level](https://www.tvtropes.org/pmwiki/pmwiki.php/Main/GimmickLevel), [2D-Leveldesign](https://gamedesignskills.com/game-design/2d-game-levels/)                                                                                   | ein Hauptbauteil je Welt, das letzte Level mischt sie                                          |
+| Wunder-Effekte ändern für kurze Zeit die Regeln                                                                | [Mario Wiki](https://www.mariowiki.com/Wonder_Power)                                                                                                                                                                                        | Zauberstern auch in allen neuen Leveln, jetzt mit Glitzerspur                                  |
+| Staub, Nachfedern und Gegenlehnen geben Bewegungen Gewicht                                                     | [Game Developer](https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation), [Amazon Developer](https://developer.amazon.com/docs/gamemaker/juicing-your-movements.html)                                                | Laufstaub, Luftblasen, Bremslage beim Umdrehen                                                 |
+| Aufwendiges vorab auf eine eigene Fläche malen und wiederverwenden                                             | [web.dev](https://web.dev/articles/canvas-performance.md)                                                                                                                                                                                   | Papierfasern liegen als nahtloses Muster bereit, statt bei jedem Bild einzeln gemalt zu werden |
+
+Musikland folgt der Idee, dass Spielen selbst Musik macht: Jede Taste und jede Trommel hat ihren Ton. Für Wippen, Seifenblasen, Rohre und Pusteblumen haben die Suchen keine brauchbare Quelle ergeben; ihre Umsetzung ist eigene Überlegung.
+
+### Gemessen
+
+Gleicher Rechner, Chromium ohne Grafikkarte, Qualitätsstufe 4. Vorher heißt: Fassung mit zehn Leveln.
+
+|                            | Vorher                | Nachher                           |
+| -------------------------- | --------------------- | --------------------------------- |
+| Karte öffnen               | 2,0 s, zehn Stationen | 1,3 s, zwanzig Stationen          |
+| Level laden (1 und 6)      | 2,5 bis 3,0 s         | 1,6 bis 2,0 s                     |
+| Rechenzeit je Bild, Median | 1,2 bis 1,8 ms        | 1,3 bis 1,4 ms                    |
+| Texturen im Level          | 128 bis 139 MB        | 76 bis 79 MB (Level 1, 13 und 18) |
+
+Das zeigt nur den Vergleich. Bildrate und Speicher auf dem iPad sind weiter ungemessen.

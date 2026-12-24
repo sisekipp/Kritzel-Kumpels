@@ -5,7 +5,7 @@ import type { Umfeld } from './fortgang.ts';
 import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
 import type { Spielfigur } from './spielfigur.ts';
-import { stelleAuf } from './koerper.ts';
+import { stelleAuf } from './koerperzustand.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
 
@@ -20,6 +20,10 @@ export interface Auftritt extends Figurzustand {
   readonly fliegt: boolean;
   /** Hält sich an einer Liane oder einem Ballon fest. */
   readonly haengt: boolean;
+  /** Saust gerade durch ein Rohr. */
+  readonly rutscht: boolean;
+  /** Bewegt sich aus eigener Kraft; wer auf einer Lore steht, läuft nicht. */
+  readonly laeuft: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
@@ -28,8 +32,11 @@ export interface Antrieb {
   schreite(lage: Umfeld): readonly Ereignis[];
 }
 
-function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz, wurf, griff } = koerper;
+/** Unter diesem Tempo gleitet die Figur auf dem Eis nur noch aus. */
+const LANGSAM = 60;
+
+function zeigeAuftritt({ koerper, wartet, schwimmt, rutscht }: Spielfigur): Auftritt {
+  const { x, y, blick, kennung, amBoden, einsatz, schwung, wurf, griff } = koerper;
   const sichtbar = wartet === 0;
   return {
     x,
@@ -41,7 +48,9 @@ function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
     sichtbar,
     schwimmt,
     fliegt: wurf !== 0,
-    haengt: griff !== '',
+    haengt: griff !== '' && !rutscht,
+    rutscht,
+    laeuft: sichtbar && Math.abs(schwung) > LANGSAM,
   };
 }
 

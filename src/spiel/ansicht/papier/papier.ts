@@ -1,5 +1,5 @@
-import { zwischen } from '../../kern/zufall.ts';
 import type { Zufall } from '../../kern/zufall.ts';
+import { holeFasern } from './fasern.ts';
 import type { Stift } from './zeichenblatt.ts';
 
 export interface Rahmen {
@@ -33,20 +33,14 @@ export function wirfSchatten(stift: Stift, pfad: Path2D, weite: number): void {
 
 /** Feine helle und dunkle Fasern geben glatten Flächen eine Papierstruktur. */
 export function streueFasern(stift: Stift, pfad: Path2D, zufall: Zufall, rahmen: Rahmen): void {
+  const [x, y] = [rahmen.x + zufall() * rahmen.breite, rahmen.y + zufall() * rahmen.hoehe];
+  // So viele Zufallszahlen brauchten die einzelnen Fasern früher; ohne sie stünde alles woanders
   const anzahl = Math.min(4000, Math.round((rahmen.breite * rahmen.hoehe) / 90));
-  stift.save();
-  stift.clip(pfad);
-  stift.lineWidth = 0.8;
-  for (let i = 0; i < anzahl; i += 1) {
-    const x = rahmen.x + zufall() * rahmen.breite;
-    const y = rahmen.y + zufall() * rahmen.hoehe;
-    stift.strokeStyle = i % 2 === 0 ? 'rgb(255 255 255 / 16%)' : 'rgb(40 25 10 / 11%)';
-    stift.beginPath();
-    stift.moveTo(x, y);
-    stift.lineTo(x + zwischen(zufall, -8, 8), y + zwischen(zufall, -4, 4));
-    stift.stroke();
+  for (let i = 2; i < anzahl * 4; i += 1) {
+    zufall();
   }
-  stift.restore();
+  stift.fillStyle = holeFasern(stift, x, y);
+  stift.fill(pfad);
 }
 
 /** Breite Flächen wiederholen sich als Kachel, dort darf das Licht nur von oben nach unten laufen. */

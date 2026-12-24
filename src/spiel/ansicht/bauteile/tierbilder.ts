@@ -3,8 +3,17 @@ import { haengeBallon } from '../papier/ballon.ts';
 import { TIERE_IN_DER_WILDNIS } from '../papier/dschungeltiere.ts';
 import { maleFlugsaurier, SAURIERBLATT } from '../papier/flugsaurier.ts';
 import { strich } from '../papier/formen.ts';
+import { TIERE_IM_GARTEN } from '../papier/gartentiere.ts';
+import { maleWal, TIERE_IM_MEER, WALBLATT } from '../papier/meerestiere.ts';
 import { TIERE_VOM_JAHRMARKT } from '../papier/naschtiere.ts';
 import { TIERE_BEI_NACHT } from '../papier/nachttiere.ts';
+import {
+  DRACHENBLATT,
+  maleDrache,
+  maleZeppelin,
+  TIERE_AUS_DER_SPIELKISTE,
+  ZEPPELINBLATT,
+} from '../papier/spielzeugtiere.ts';
 import { TIERBLATT, TIERE_AM_TAG } from '../papier/tiere.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
@@ -17,6 +26,9 @@ const TIERE = new Map<string, (stift: Stift) => void>(
     ...TIERE_BEI_NACHT,
     ...TIERE_IN_DER_WILDNIS,
     ...TIERE_VOM_JAHRMARKT,
+    ...TIERE_IM_MEER,
+    ...TIERE_IM_GARTEN,
+    ...TIERE_AUS_DER_SPIELKISTE,
   }),
 );
 
@@ -42,6 +54,9 @@ const KULISSENBILDER = new Map<string, Omit<Bild, 'name'>>([
       },
     },
   ],
+  ['wal', { masse: WALBLATT, male: maleWal }],
+  ['drache', { masse: DRACHENBLATT, male: maleDrache }],
+  ['zeppelin', { masse: ZEPPELINBLATT, male: maleZeppelin }],
   ['saurier', { masse: SAURIERBLATT, male: maleFlugsaurier }],
   [
     'schaukelaeffchen',

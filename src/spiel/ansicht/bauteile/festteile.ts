@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import type { Bauteile } from '../../kern/bauteile/teile.ts';
+import type { Bauteile, Trampolin } from '../../kern/bauteile/teile.ts';
 import { BODENLINIE } from '../../kern/karte.ts';
 import type { Level, Levelzustand } from '../../kern/level.ts';
 import type { Punkt } from '../../kern/welt.ts';
@@ -8,6 +8,7 @@ import { groesseVon, STERNBILD, stiftbild, ZAUBERSTERN } from '../levelbilder.ts
 import { RAND } from '../papier/pappteile.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
 import { puddingbild } from './fahrbilder.ts';
+import { federbild } from './neubilder.ts';
 import { KANONENBLATT, TEILBILD, torbild, trampolinbild } from './bauteilbilder.ts';
 
 type Bild = Phaser.GameObjects.Image;
@@ -21,6 +22,13 @@ const farbeVon = (gruppe: string) => GRUPPENFARBE.get(gruppe) ?? 0xff_ff_ff;
 const MASS = 1 / FEINHEIT;
 /** Oberkante des gemalten Fußes im Kanonenbild, gemessen von unten. */
 const KANONENFUSS = 12 / KANONENBLATT.hoehe;
+
+function trampolinname(teil: Trampolin, breite: number): string {
+  if (teil.art === 'tuch') {
+    return trampolinbild(breite);
+  }
+  return teil.art === 'pudding' ? puddingbild(teil) : federbild(teil);
+}
 
 /** Alles, was an seinem Platz bleibt, aber auf Berührung antwortet. */
 export class Festteile {
@@ -145,9 +153,9 @@ export class Festteile {
   #stelleTrampoline({ trampoline }: Bauteile): Map<string, Bild> {
     return new Map(
       trampoline.map((teil) => {
-        const { id, art, flaeche } = teil;
+        const { id, flaeche } = teil;
         const { links, rechts, oben } = flaeche;
-        const name = art === 'pudding' ? puddingbild(teil) : trampolinbild(rechts - links);
+        const name = trampolinname(teil, rechts - links);
         const bild = this.#szene.add.image((links + rechts) / 2, 0, name);
         // Der Ursprung liegt unten, damit das Tuch beim Federn nachgibt und die Füße stehen bleiben
         bild.setOrigin(0.5, 1).setScale(MASS);

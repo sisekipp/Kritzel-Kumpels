@@ -1,5 +1,7 @@
 import { zaehleBroesel } from './bauteile/bewegtes.ts';
 import type { Broesel } from './bauteile/bewegtes.ts';
+import { RUHELAGE } from './bauteile/lagen.ts';
+import type { Lagen } from './bauteile/lagen.ts';
 import { KEINE_RITTE } from './bauteile/reittiere.ts';
 import type { Ritte } from './bauteile/reittiere.ts';
 import { beruehre, beruehrtZauberstern } from './bauteile/wirkung.ts';
@@ -9,8 +11,8 @@ import { raeumeAuf } from './faehigkeiten/aufraeumen.ts';
 import { figurdaten } from './figurendaten.ts';
 import { bewegeImLevel } from './fortgang.ts';
 import type { Umfeld } from './fortgang.ts';
-import { stelleAuf } from './koerper.ts';
-import type { Koerper } from './koerper.ts';
+import { stelleAuf } from './koerperzustand.ts';
+import type { Koerper } from './koerperzustand.ts';
 import type { Ereignis, Level, Levelzustand } from './level.ts';
 import { ueberschneiden, umkreis, umriss } from './welt.ts';
 import type { Kasten, Punkt } from './welt.ts';
@@ -36,7 +38,9 @@ export interface Spielfigur {
   readonly zauber: number;
   readonly broesel: Broesel;
   readonly ritte: Ritte;
+  readonly lagen: Lagen;
   readonly schwimmt: boolean;
+  readonly rutscht: boolean;
   /** Was beim letzten Schritt mit der Figur geschah, nur zum Zeigen. */
   readonly vorfaelle: readonly Vorfall[];
 }
@@ -55,7 +59,9 @@ export function setzeEin(koerper: Koerper): Spielfigur {
     zauber: 0,
     broesel: UNBERUEHRT,
     ritte: KEINE_RITTE,
+    lagen: RUHELAGE,
     schwimmt: false,
+    rutscht: false,
     vorfaelle: [],
   };
 }
@@ -98,6 +104,7 @@ function warte(figur: Spielfigur): Spielfigur {
     vorfaelle: [],
     broesel: UNBERUEHRT,
     ritte: KEINE_RITTE,
+    lagen: RUHELAGE,
     zauber: 0,
   };
   return wartet > 0
@@ -112,10 +119,11 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
   }
   const { level, zustand } = umfeld;
   const fortgang = bewegeImLevel(figur, eingabe, umfeld);
-  const { koerper, vorfaelle, ereignisse, schwimmt, ritte, fuesse } = fortgang;
+  const { koerper, vorfaelle, ereignisse, schwimmt, rutscht, ritte, lagen, fuesse } = fortgang;
   const flaeche = umriss(koerper, figurdaten(koerper.kennung));
   const gestuerzt =
-    koerper.y < ABGRUND || level.gefahren.some((gefahr) => ueberschneiden(gefahr, flaeche));
+    !rutscht &&
+    (koerper.y < ABGRUND || level.gefahren.some((gefahr) => ueberschneiden(gefahr, flaeche)));
   const gesammelt = [
     ...ereignisse,
     ...sammle(flaeche, level, zustand),
@@ -131,7 +139,9 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
       zauber: verzaubert ? ZAUBERDAUER : Math.max(0, figur.zauber - 1),
       broesel: zaehleBroesel(level.teile.broeselbretter, figur.broesel, fuesse),
       ritte,
+      lagen,
       schwimmt,
+      rutscht,
       vorfaelle: verzaubert ? [...vorfaelle, { art: 'verzaubert', id: '' }] : vorfaelle,
     },
     ereignisse: gesammelt,

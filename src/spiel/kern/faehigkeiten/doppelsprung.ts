@@ -1,5 +1,5 @@
 import type { Eingabe } from '../eingabe.ts';
-import type { Koerper } from '../koerper.ts';
+import type { Koerper } from '../koerperzustand.ts';
 
 const LUFTSPRUNGTEMPO = 1150;
 

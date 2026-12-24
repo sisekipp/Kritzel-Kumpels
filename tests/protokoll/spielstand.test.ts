@@ -165,15 +165,18 @@ describe('Levelstände', () => {
 });
 
 describe('fuerGeraet', () => {
-  const alles = { ...nurLevel(7, { stifte: 9 }), figuren: ['oma' as const], zeitpunkt: 5 };
+  const alles = { ...nurLevel(12, { stifte: 9 }), figuren: ['oma' as const], zeitpunkt: 5 };
 
   it('schickt Seiten von heute den ganzen Stand', () => {
     expect(fuerGeraet(alles, FORMATKOPF.wert)).toEqual(alles);
   });
 
-  it('lässt für Seiten mit sechs Leveln die neuen weg, ohne dass beim Rückweg etwas verloren geht', () => {
-    const gekuerzt = fuerGeraet(alles, '2');
-    expect(gekuerzt).toEqual({ ...alles, level: alles.level.slice(0, 6) });
+  it.each([
+    ['2', 6],
+    ['2.10', 10],
+  ])('kürzt bei Kopf %s auf %i Level und verliert beim Rückweg nichts', (kopf, anzahl) => {
+    const gekuerzt = fuerGeraet(alles, kopf);
+    expect(gekuerzt).toEqual({ ...alles, level: alles.level.slice(0, anzahl) });
     expect(vereinige(alles, lies(gekuerzt) ?? LEERER_SPIELSTAND)).toEqual(alles);
   });
 

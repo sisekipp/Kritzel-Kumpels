@@ -1,7 +1,7 @@
 import type { Figurkennung } from '../../src/protokoll/figuren.ts';
 import type { Eingabe } from '../../src/spiel/kern/eingabe.ts';
 import { STARTFIGUR } from '../../src/spiel/kern/figurendaten.ts';
-import { stelleAuf } from '../../src/spiel/kern/koerper.ts';
+import { stelleAuf } from '../../src/spiel/kern/koerperzustand.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from '../../src/spiel/kern/level.ts';
 import type { Level, Levelzustand } from '../../src/spiel/kern/level.ts';
 import { setzeEin, spieleSchritt } from '../../src/spiel/kern/spielfigur.ts';

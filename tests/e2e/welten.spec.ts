@@ -1,3 +1,4 @@
+import { LEVELVERZEICHNIS } from '../../src/spiel/kern/levelverzeichnis.ts';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
@@ -11,32 +12,20 @@ import {
 
 const GESCHAFFT = { stifte: 40, sterne: 5, geschafft: true };
 const NEU = { stifte: 0, sterne: 0, geschafft: false };
-const NAMEN = [
-  'Bastelwiese',
-  'Am Strand',
-  'In der Stadt',
-  'Schnee und Eis',
-  'Die Geisterburg',
-  'Im Weltraum',
-  'Im Dschungel',
-  'Naschland',
-  'Auf dem Jahrmarkt',
-  'Dinotal',
-] as const;
-
 const sterne = (seite: Page) => seite.locator('.zaehler .sternreihe');
 
-/** Jeder Tastendruck führt eine Station weiter. */
-async function geheZurStation(seite: Page, ziel: number, von = 1): Promise<void> {
-  if (von < ziel) {
-    await seite.keyboard.press('ArrowRight', { delay: 100 });
-    const naechste = String(von + 1);
-    await expect(seite.locator('html')).toHaveAttribute('data-station', naechste);
-    await geheZurStation(seite, ziel, von + 1);
+/** Jeder Tastendruck führt eine Station weiter; das Spiel beginnt am zuletzt geschafften Level. */
+async function geheZurStation(seite: Page, ziel: number): Promise<void> {
+  const wurzel = seite.locator('html');
+  const steht = Number(await wurzel.getAttribute('data-station'));
+  if (steht !== ziel) {
+    await seite.keyboard.press(steht < ziel ? 'ArrowRight' : 'ArrowLeft', { delay: 100 });
+    await expect(wurzel).toHaveAttribute('data-station', String(steht + Math.sign(ziel - steht)));
+    await geheZurStation(seite, ziel);
   }
 }
 
-for (const [i, name] of NAMEN.entries()) {
+for (const [i, { name }] of LEVELVERZEICHNIS.entries()) {
   test(`betritt „${name}“ von der Karte aus und kommt zurück`, async ({ page }) => {
     await legeLevelstandAb(page, [...Array.from({ length: i }, () => GESCHAFFT), NEU]);
     const fehler = await oeffneSpiel(page, '?stufe=4');

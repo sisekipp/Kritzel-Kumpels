@@ -5,6 +5,7 @@ import type { Kasten, Punkt } from '../../kern/welt.ts';
 import { WINDSTRICH } from '../levelbilder.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
 import { BELAGSTIEFE, TEILBILD } from './bauteilbilder.ts';
+import { Stroemungsschau } from './stroemungsschau.ts';
 import { Wasserschau } from './wasserschau.ts';
 
 type Bahn = Phaser.GameObjects.TileSprite;
@@ -25,6 +26,7 @@ export class Umwelt {
   readonly #baender: readonly Bahn[];
   readonly #striche: readonly Windstrich[];
   readonly #gewaesser: readonly Kasten[];
+  readonly #stroemungen: Stroemungsschau;
   #wasser: Wasserschau | undefined;
 
   constructor(szene: Phaser.Scene, teile: Bauteile, windfarbe: number) {
@@ -34,6 +36,7 @@ export class Umwelt {
       const bahn = this.#legeBelag(belag);
       return belag.art === 'eis' ? [] : [bahn];
     });
+    this.#stroemungen = new Stroemungsschau(szene, teile.stroemungen, windfarbe);
     this.#striche = teile.aufwinde.flatMap((saeule) => this.#stelleSaeule(saeule, windfarbe));
   }
 
@@ -52,6 +55,7 @@ export class Umwelt {
     for (const bahn of this.#baender) {
       bahn.tilePositionX = -sekunden * BANDTEMPO * FEINHEIT;
     }
+    this.#stroemungen.zeige(sekunden);
     this.#wasser?.zeige(sekunden, vergangenS);
     for (const { bild, saeule, versatz } of this.#striche) {
       const anteil = (sekunden * 0.75 + versatz) % 1;

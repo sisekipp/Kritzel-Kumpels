@@ -3,7 +3,6 @@ import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
 import { ZAUBERDAUER } from '../kern/spielfigur.ts';
 import { SCHRITT_MS, Zeitschritt } from '../kern/zeitschritt.ts';
-import type { Anhalter } from './anhalter.ts';
 import { Bauteilschau } from './bauteile/bauteilschau.ts';
 import { Belebung } from './belebung.ts';
 import { Bewegungsschau } from './bewegungsschau.ts';
@@ -11,41 +10,23 @@ import { Buehne } from './buehne.ts';
 import { Effekte } from './effekte.ts';
 import { Ereignisschau } from './ereignisschau.ts';
 import { Fundstuecke } from './fundstuecke.ts';
-import type { Klangquelle } from './geraeusch.ts';
 import { stelleAufsKaertchen } from './heimkehr.ts';
 import { Kumpelreihe } from './kumpelreihe.ts';
 import { baueLevelAuf, findeFerne } from './levelbau.ts';
-import type { Levelmelder } from './levelmeldung.ts';
-import type { Levelwahl } from './levelwahl.ts';
+import type { Levelumgebung } from './levelumgebung.ts';
 import { Mitwirkender } from './mitwirkender.ts';
 import { WELTBILDER } from './papier/welten/index.ts';
-import type { Qualitaet } from './qualitaetssteuerung.ts';
+import { Sichtfeld } from './sichtfeld.ts';
 import { Spielzeug, SPIELZEUGPHYSIK } from './spielzeug.ts';
 import { meldeBereit, meldeLevelort } from './testspuren.ts';
 
 const LAENGSTES_BILD_S = 0.1;
 
-/** Was außerhalb der Szene auf Anfang und Ende eines Durchgangs reagiert. */
-export interface Levelbeobachter {
-  beginnt(durchgang: Durchgang): void;
-  geschafft(): void;
-  angekommen(durchgang: Durchgang): void;
-}
-
-interface Levelumgebung {
-  readonly wahl: Levelwahl;
-  readonly neuerDurchgang: () => Durchgang;
-  readonly beobachter: Levelbeobachter;
-  readonly melder: Levelmelder;
-  readonly klang: Klangquelle;
-  readonly anhalter: Anhalter;
-  readonly qualitaet: Qualitaet;
-}
-
 interface Aufbau {
   readonly durchgang: Durchgang;
   readonly buehne: Buehne;
   readonly belebung: Belebung;
+  readonly sichtfeld: Sichtfeld;
   readonly spielzeug: Spielzeug;
   readonly fundstuecke: Fundstuecke;
   readonly bauteile: Bauteilschau;
@@ -97,7 +78,7 @@ export class Levelszene extends Phaser.Scene {
     kumpel.zeige(durchgang.welt, anteil, vergangenS);
     buehne.folge(gezeigt.x);
     fundstuecke.zeige(this.cameras.main.worldView, zeitMs / 1000, vergangenS);
-    const { broesel, ritte, zauber: rest } = durchgang.spieler.figur;
+    const { broesel, ritte, lagen, koerper, zauber: rest } = durchgang.spieler.figur;
     // Am Ziel ist der Zauber vorbei, auch wenn er noch nicht abgelaufen war
     const zauber = durchgang.zustand.geschafft ? 0 : rest;
     // Wie die Figuren hinkt alles Bewegliche höchstens einen Schritt hinterher
@@ -107,11 +88,14 @@ export class Levelszene extends Phaser.Scene {
       sekunden: zeitMs / 1000,
       broesel,
       ritte,
+      lagen,
+      gast: { griff: koerper.griff, griffzeit: Math.max(0, koerper.griffzeit - 1 + anteil) },
       zaubert: zauber > 0,
       figurX: gezeigt.x,
       vergangenS,
     });
     belebung.zeige(zeitMs / 1000, this.cameras.main.scrollX, buehne.sichtbreite);
+    aufbau.sichtfeld.zeige(this.cameras.main.scrollX, buehne.sichtbreite);
     spielzeug.zeige();
     this.#umgebung.melder.zauber(zauber / ZAUBERDAUER);
     meldeLevelort(gezeigt);
@@ -145,6 +129,7 @@ export class Levelszene extends Phaser.Scene {
     const buehne = new Buehne(this, level.welt.breite, findeFerne(weltbild));
     const belebung = new Belebung(this, weltbild.leben);
     baueLevelAuf(this, level, weltbild);
+    const sichtfeld = Sichtfeld.allerFesten(this);
     const bauteile = new Bauteilschau(this, level, zustand, weltbild);
     const fundstuecke = new Fundstuecke(this, level, zustand);
     const effekte = new Effekte(this);
@@ -153,8 +138,17 @@ export class Levelszene extends Phaser.Scene {
     const spieler = new Mitwirkender(this, durchgang.spieler);
     bauteile.stelleVorneAuf();
     buehne.stelleVorneAuf(qualitaet.stufe, weltbild.wetter);
-    const teile = { belebung, spielzeug, durchgang, fundstuecke, bauteile, kumpel, spieler };
-    const mittel = { bauteile, spieler, effekte, klang };
+    const teile = {
+      belebung,
+      sichtfeld,
+      spielzeug,
+      durchgang,
+      fundstuecke,
+      bauteile,
+      kumpel,
+      spieler,
+    };
+    const mittel = { bauteile, spieler, effekte, klang, teile: level.teile };
     const ereignisse = new Ereignisschau({ ...teile, effekte, klang, melder });
     return { ...teile, buehne, ereignisse, bewegungen: new Bewegungsschau(mittel) };
   }
@@ -167,7 +161,8 @@ export class Levelszene extends Phaser.Scene {
     const neue = durchgang.schreite();
     spielzeug.schreite(durchgang.spieler.auftritt, durchgang.welt);
     kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
-    bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
+    const { vorfaelle, zauber } = durchgang.spieler.figur;
+    bewegungen.zeige(spieler.schritt, vorfaelle, zauber > 0);
     ereignisse.zeige(neue);
     if (durchgang.zustand.geschafft) {
       spieler.verbirg();

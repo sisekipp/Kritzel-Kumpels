@@ -40,6 +40,10 @@ export class Umrechner {
     oben: this.#boden - y,
   });
 
+  /** Eckpunkte einer in Tiled gezogenen Linie. */
+  readonly linie = ({ x, y, linie }: Tiledobjekt): Punkt[] =>
+    linie.map((ecke) => ({ x: x + ecke.x, y: this.#boden - y - ecke.y }));
+
   readonly oberkante = (objekt: Tiledobjekt): Hoehenlinie => {
     const { links, rechts, oben } = this.kasten(objekt);
     return [

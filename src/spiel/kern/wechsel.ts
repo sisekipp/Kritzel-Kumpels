@@ -1,7 +1,7 @@
 import { FIGURENKENNUNGEN } from '../../protokoll/figuren.ts';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { figurdaten, STARTFIGUR } from './figurendaten.ts';
-import type { Koerper } from './koerper.ts';
+import type { Koerper } from './koerperzustand.ts';
 import { istFrei, umriss } from './welt.ts';
 import type { Welt } from './welt.ts';
 

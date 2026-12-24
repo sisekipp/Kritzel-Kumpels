@@ -44,6 +44,8 @@ describe('Durchgang', () => {
       schwimmt: false,
       fliegt: false,
       haengt: false,
+      rutscht: false,
+      laeuft: true,
     };
     const zweite = new Zustandsantrieb(anfang, [
       { ...anfang, x: 890 },

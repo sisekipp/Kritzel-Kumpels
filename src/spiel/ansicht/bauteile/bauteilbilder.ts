@@ -21,6 +21,7 @@ import type { Groesse } from '../papier/pappteile.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
 import { fahrbilder } from './fahrbilder.ts';
+import { neubilder } from './neubilder.ts';
 import { kulissenbilder, maleTierbild } from './tierbilder.ts';
 
 export const TEILBILD = {
@@ -118,6 +119,7 @@ export function bauteilbilder({ teile }: Level, weltbild: Weltbild): Bild[] {
     ...bretter(zauberbreiten, zauberbild, maleZauberbrett),
     ...teile.tiere.map(({ art }) => maleTierbild(art)),
     ...fahrbilder(teile, weltbild),
+    ...neubilder(teile, weltbild),
     ...kulissenbilder(weltbild),
   ];
 }

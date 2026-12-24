@@ -1784,18 +1784,6 @@
           "point": true
         },
         {
-          "id": 77,
-          "name": "pizzabote",
-          "type": "",
-          "x": 7180,
-          "y": 392,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 109,
           "name": "eisesser",
           "type": "",

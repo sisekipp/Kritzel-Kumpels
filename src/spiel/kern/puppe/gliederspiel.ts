@@ -17,7 +17,7 @@ export type Gliederstellung = Readonly<Record<Gliedrolle, Gliedstellung>> & {
 
 export type Regungslage = Pick<
   Gliederlage,
-  'haltung' | 'steigen' | 'schwimmt' | 'fliegt' | 'haengt' | 'jubelt'
+  'haltung' | 'steigen' | 'schwimmt' | 'fliegt' | 'haengt' | 'jubelt' | 'balanciert'
 > & {
   /** Zurückgelegter Weg in Welteinheiten, für alles, was rollt. */
   readonly weg: number;
@@ -67,7 +67,8 @@ export class Gliederspiel {
     const { haltung, weg } = lage;
     const { schritt, laufen, landung } = haltung;
     this.#zeit += vergangenS;
-    this.#steht = laufen > 0.1 || haltung.flug > 0.1 ? 0 : this.#steht + vergangenS;
+    this.#steht =
+      laufen > 0.1 || haltung.flug > 0.1 || lage.balanciert ? 0 : this.#steht + vergangenS;
     if (landung > this.#landung) {
       this.#federn.kopf.stosse(LANDESTOSS);
       this.#federn.arm.stosse(-LANDESTOSS * 1.6);
@@ -87,7 +88,7 @@ export class Gliederspiel {
       // Das Bein, das nach vorne schwingt, hebt sich vom Boden
       beinVorn: { dreh: -beinVorn, hub: Math.max(0, heben) },
       beinHinten: { dreh: -beinHinten, hub: Math.max(0, -heben) },
-      blinzelt: blinzelt(this.#zeit, this.#versatz * 1.3),
+      blinzelt: regung.regung === 'schlafen' || blinzelt(this.#zeit, this.#versatz * 1.3),
     };
   }
 

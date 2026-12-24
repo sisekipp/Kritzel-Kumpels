@@ -19,6 +19,7 @@ const lage = (haltung: Partial<Haltung> = {}, teil: Partial<Regungslage> = {}): 
   fliegt: false,
   haengt: false,
   jubelt: false,
+  balanciert: false,
   weg: 0,
   ...teil,
 });
@@ -59,6 +60,18 @@ describe('Gliederspiel', () => {
     spiel.folge(lage({ laufen: 1 }), BILD_S);
     spiele(spiel, lage(), 100);
     expect(spiel.folge(lage(), BILD_S).arm.dreh).toBeCloseTo(0, 2);
+  });
+
+  it('schläft mit geschlossenen Augen, bis es weitergeht', () => {
+    const spiel = new Gliederspiel();
+    const wach = spiele(spiel, lage(), 60 * 31).map(({ blinzelt }) => blinzelt);
+    expect(wach).toContain(false);
+    spiele(spiel, lage(), 70);
+    const schlafend = spiele(spiel, lage(), 300);
+    expect(schlafend.every(({ blinzelt }) => blinzelt)).toBe(true);
+    expect(schlafend.at(-1)?.kopf.dreh).toBeGreaterThan(0.2);
+    const amRand = spiele(spiel, lage({}, { balanciert: true }), 60);
+    expect(amRand.every(({ blinzelt }) => blinzelt)).toBe(false);
   });
 
   it('lässt Kopf und Arm nach der Landung nachschwingen', () => {

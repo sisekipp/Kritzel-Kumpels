@@ -18,6 +18,8 @@ export interface Haltung {
 export interface Bewegungsbild extends Figurzustand {
   readonly amBoden: boolean;
   readonly einsatz: boolean;
+  /** Ohne Angabe läuft, wer am Boden vorankommt. */
+  readonly laeuft?: boolean;
 }
 
 const SCHRITTLAENGE = 26;
@@ -25,6 +27,8 @@ const UEBERGANG_S = 0.12;
 const FEDERN_S = 0.32;
 const ATEM_JE_SEKUNDE = 2.6;
 const FLATTERN_JE_SEKUNDE = 24;
+
+const istZuFuss = ({ amBoden, laeuft = true }: Bewegungsbild): boolean => amBoden && laeuft;
 
 /** Leitet die Haltung allein aus dem sichtbaren Zustand ab, egal wer die Figur bewegt. */
 export class Haltungsspur {
@@ -44,12 +48,13 @@ export class Haltungsspur {
   folge(zustand: Bewegungsbild, vergangenS: number): Haltung {
     const vorher = this.#vorher ?? zustand;
     const { amBoden } = zustand;
+    const zuFuss = istZuFuss(zustand);
     const weg = Math.abs(zustand.x - vorher.x);
     const naehere = (wert: number, ziel: boolean) =>
       wert + (Number(ziel) - wert) * Math.min(1, vergangenS / UEBERGANG_S);
     this.#zeit += vergangenS;
-    this.#schritt += amBoden ? weg / SCHRITTLAENGE : 0;
-    this.#laufen = naehere(this.#laufen, weg > 0 && amBoden);
+    this.#schritt += zuFuss ? weg / SCHRITTLAENGE : 0;
+    this.#laufen = naehere(this.#laufen, weg > 0 && zuFuss);
     this.#flug = naehere(this.#flug, !amBoden);
     this.#einsatz = naehere(this.#einsatz, zustand.einsatz);
     this.#landung =

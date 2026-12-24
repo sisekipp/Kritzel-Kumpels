@@ -1,6 +1,8 @@
-import type { Punkt } from '../../kern/welt.ts';
 import { erzeugeZufall } from '../../kern/zufall.ts';
 import { HERBST, LAUBGRUEN, stelleBaum, stelleTanne, VERSCHNEIT } from './baum.ts';
+import { kleiner, wieIn } from './inselbau.ts';
+import type { Teil } from './inselbau.ts';
+import { ZWEITE_INSEL } from './zweiteinsel.ts';
 import { stelleHaus } from './haus.ts';
 import type { Hausfarben } from './haus.ts';
 import { stapleBecher } from './kleinkram.ts';
@@ -12,23 +14,8 @@ import { JAHRMARKT } from './welten/jahrmarkt.ts';
 import { NASCHLAND } from './welten/naschland.ts';
 import { STADT } from './welten/stadt.ts';
 import { STRAND } from './welten/strand.ts';
-import type { Weltbild } from './welten/weltbild.ts';
 import { WELTRAUM } from './welten/weltraum.ts';
 import { WINTER } from './welten/winter.ts';
-import type { Stift } from './zeichenblatt.ts';
-
-type Teil = Punkt & { readonly stelle: (stift: Stift, x: number, y: number) => void };
-
-/** Aus der Ferne: in gewohnter Größe um den Fußpunkt gemalt und dann verkleinert. */
-const kleiner =
-  (mass: number, male: (stift: Stift) => void): Teil['stelle'] =>
-  (stift, x, y) => {
-    stift.save();
-    stift.translate(x, y);
-    stift.scale(mass, mass);
-    male(stift);
-    stift.restore();
-  };
 
 const baum = (hoehe: number, saat: number, toene = LAUBGRUEN) =>
   kleiner(0.6, (stift) => stelleBaum(stift, { x: 0, y: 0, hoehe: hoehe / 0.6, saat }, toene));
@@ -75,16 +62,6 @@ const [ROT, BLAU, GELB] = [
   haus({ wand: '#cfe6f2', seite: '#93b9d1', dach: '#4d79c0', band: '#f4b63f' }),
   haus({ wand: '#fbe9a9', seite: '#dcbf6b', dach: '#57a15d', band: '#ef6f7b' }),
 ];
-
-/** Setzt ein Dekoteil aus einem Level auf die Karte, den Fuß auf den Boden. */
-const wieIn = ({ deko }: Weltbild, name: string, mass: number): Teil['stelle'] =>
-  kleiner(mass, (stift) => {
-    const teil = deko[name];
-    if (teil !== undefined) {
-      stift.translate(-teil.masse.breite / 2, -teil.masse.hoehe);
-      teil.male(stift);
-    }
-  });
 
 const turm = (hoehe: number, dach: string): Teil['stelle'] =>
   kleiner(0.7, (stift) => {
@@ -171,4 +148,5 @@ export const INSELTEILE: readonly Teil[] = [
   { x: 2230, y: 900, stelle: becher },
   { x: 440, y: 910, stelle: baum(120, 77) },
   { x: 1720, y: 915, stelle: tanne(120) },
+  ...ZWEITE_INSEL,
 ];

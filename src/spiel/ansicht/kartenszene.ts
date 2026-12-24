@@ -5,19 +5,21 @@ import { Kartengang } from '../kern/kartengang.ts';
 import type { Kartenereignis } from '../kern/kartengang.ts';
 import { findeLevel } from '../kern/levelverzeichnis.ts';
 import { mische } from '../kern/mischen.ts';
-import { findeStation, KARTENBREITE, STATIONEN, zaehleOffene } from '../kern/weltkarte.ts';
+import {
+  findeAnfang,
+  findeStation,
+  KARTENBREITE,
+  STATIONEN,
+  zaehleOffene,
+} from '../kern/weltkarte.ts';
 import { Zeitschritt } from '../kern/zeitschritt.ts';
-import type { Fortschritt } from '../netz/fortschritt.ts';
-import type { Anhalter } from './anhalter.ts';
 import { Buehne } from './buehne.ts';
-import type { Klangquelle } from './geraeusch.ts';
 import { Kartenaufbau } from './kartenaufbau.ts';
 import { KARTENWEG } from './kartenbilder.ts';
-import type { Levelwahl } from './levelwahl.ts';
+import { Kartenblaetter } from './kartenblaetter.ts';
 import { erklaereSperre, Kartenschild } from './kartenschild.ts';
+import type { Kartenumgebung } from './kartenumgebung.ts';
 import { Papierfigur } from './papierfigur.ts';
-import type { Qualitaet } from './qualitaetssteuerung.ts';
-import type { Steuerung } from './steuerung.ts';
 import { meldeBereit, meldeStation } from './testspuren.ts';
 
 const FIGURENMASS = 0.72;
@@ -25,26 +27,9 @@ const FIGURENMASS = 0.72;
 const VORNE = 14;
 const LAENGSTES_BILD_S = 0.1;
 
-/** Was außerhalb der Szene auf die Karte reagiert: Menüs und Hinweise. */
-export interface Kartenbeobachter {
-  karteBeginnt(): void;
-  versperrt(grund: string): void;
-  oeffneAlbum(): void;
-}
-
-interface Kartenumgebung {
-  readonly beobachter: Kartenbeobachter;
-  readonly klang: Klangquelle;
-  readonly anhalter: Anhalter;
-  readonly qualitaet: Qualitaet;
-  readonly steuerung: Steuerung;
-  readonly tasten: { naechste(): Eingabe };
-  readonly fortschritt: Fortschritt;
-  readonly wahl: Levelwahl;
-}
-
 interface Aufbau {
   readonly buehne: Buehne;
+  readonly blaetter: Kartenblaetter;
   readonly karte: Kartenaufbau;
   readonly figur: Papierfigur;
   readonly gang: Kartengang;
@@ -71,12 +56,17 @@ export class Kartenszene extends Phaser.Scene {
   create(): void {
     const { beobachter, anhalter, steuerung, fortschritt } = this.#umgebung;
     const mitWeg = this.#station === undefined && fortschritt.istNeu;
+    const { stand } = fortschritt;
     const buehne = new Buehne(this, KARTENBREITE, []);
+    const blaetter = new Kartenblaetter(this);
     const karte = new Kartenaufbau(this);
     const figur = new Papierfigur(this, STARTFIGUR);
     karte.lassWolkenZiehen();
-    const gang = new Kartengang(KARTENWEG, this.#station ?? (mitWeg ? 0 : 1));
-    this.#aufbau = { buehne, karte, figur, gang };
+    const gang = new Kartengang(
+      KARTENWEG,
+      this.#station ?? (mitWeg ? 0 : findeAnfang(STATIONEN, stand)),
+    );
+    this.#aufbau = { buehne, blaetter, karte, figur, gang };
     this.#weiteVorher = gang.weite;
     this.#steheAuf(gang.station);
     this.frischeAuf();
@@ -129,7 +119,7 @@ export class Kartenszene extends Phaser.Scene {
     this.#reagiere(gang?.schreite(eingabe, this.#offen));
   }
 
-  #zeigeFigur({ buehne, figur, gang }: Aufbau, vergangenS: number): void {
+  #zeigeFigur({ buehne, blaetter, figur, gang }: Aufbau, vergangenS: number): void {
     const { x, y } = KARTENWEG.ortBei(mische(this.#weiteVorher, gang.weite, this.#zeit.anteil));
     figur.zeige(
       { x, y: 0, blick: gang.blick, amBoden: true, einsatz: false },
@@ -137,6 +127,7 @@ export class Kartenszene extends Phaser.Scene {
       vergangenS,
     );
     buehne.folge(x);
+    blaetter.deckeAuf(this.cameras.main.scrollX, buehne.sichtbreite);
   }
 
   #geheZu(station: number | undefined): void {

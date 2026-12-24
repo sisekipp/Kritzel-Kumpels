@@ -2,7 +2,7 @@ import type { Tonwahl } from '../kern/ablage.ts';
 import type { Spielort } from '../kern/musik/lieder.ts';
 import { Playlist } from '../kern/musik/playlist.ts';
 import type { Geraeusch, Klangquelle } from './geraeusch.ts';
-import { erzeugeGeraeusch } from './klangerzeuger.ts';
+import { erzeugeGeraeusch, erzeugeTastenton } from './klangerzeuger.ts';
 import { Musikant } from './musikant.ts';
 
 const TAKTGEBER_MS = 150;
@@ -73,6 +73,12 @@ export class Klang implements Klangquelle {
   spiele(geraeusch: Geraeusch): void {
     if (this.#wahl.geraeusche && this.#anlage?.geraet.state === 'running') {
       erzeugeGeraeusch(this.#anlage.geraet, geraeusch);
+    }
+  }
+
+  spieleTon(stufe: number): void {
+    if (this.#wahl.geraeusche && this.#anlage?.geraet.state === 'running') {
+      erzeugeTastenton(this.#anlage.geraet, stufe);
     }
   }
 

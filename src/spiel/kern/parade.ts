@@ -21,7 +21,16 @@ function naehere(von: Auftritt, ziel: Auftritt): Auftritt {
   }
   const anteil = AUFHOLTEMPO / weite;
   const [x, y] = [von.x + quer * anteil, von.y + hoch * anteil];
-  return { ...ziel, x, y, amBoden: false, fliegt: false, haengt: false, schwimmt: von.schwimmt };
+  return {
+    ...ziel,
+    x,
+    y,
+    amBoden: false,
+    fliegt: false,
+    haengt: false,
+    rutscht: false,
+    schwimmt: von.schwimmt,
+  };
 }
 
 /** Zuletzt gefundene Kumpel laufen der Spielfigur auf ihrer eigenen Spur hinterher. */
@@ -98,7 +107,8 @@ export class Parade {
     }
     const y = Math.max(boden, ort.y - FALLTEMPO);
     // Die Liane ist längst weitergeschwungen, also hängt hier niemand mehr
-    return { ...ort, y, amBoden: y === boden, fliegt: false, haengt: false };
+    const ruhig = { fliegt: false, haengt: false, rutscht: false, laeuft: false };
+    return { ...ort, y, amBoden: y === boden, ...ruhig };
   }
 
   /** Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird. */

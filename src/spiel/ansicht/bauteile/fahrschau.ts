@@ -81,20 +81,22 @@ export class Fahrschau {
     this.#szene = szene;
     this.#kraenze = riesenraeder.map((rad) => ({ rad, bild: this.#stelleRad(rad) }));
     this.#quellen = geysire.map((geysir) => this.#fasseQuelle(geysir, farbe));
-    this.#dinos = reittiere.map((tier) => ({
-      tier,
-      beine: BEINE.map(({ weit }) =>
-        szene.add
-          .image(0, 0, FAHRBILD.bein)
-          .setOrigin(0.5, 0.1)
-          .setScale(MASS)
-          .setTint(Math.abs(weit) > 60 ? 0xc8_c8_d8 : 0xff_ff_ff),
-      ),
-      rumpf: szene.add
-        .image(0, 0, FAHRBILD.dino)
-        .setOrigin(DINOMITTE / DINOBLATT.breite, 1)
-        .setScale(MASS),
-    }));
+    this.#dinos = reittiere
+      .filter(({ gleis }) => gleis === undefined)
+      .map((tier) => ({
+        tier,
+        beine: BEINE.map(({ weit }) =>
+          szene.add
+            .image(0, 0, FAHRBILD.bein)
+            .setOrigin(0.5, 0.1)
+            .setScale(MASS)
+            .setTint(Math.abs(weit) > 60 ? 0xc8_c8_d8 : 0xff_ff_ff),
+        ),
+        rumpf: szene.add
+          .image(0, 0, FAHRBILD.dino)
+          .setOrigin(DINOMITTE / DINOBLATT.breite, 1)
+          .setScale(MASS),
+      }));
   }
 
   zeige(lage: Fahrlage): void {

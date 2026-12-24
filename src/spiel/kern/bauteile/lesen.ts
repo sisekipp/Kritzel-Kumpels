@@ -1,12 +1,14 @@
 import type { Tiledkarte, Tiledobjekt } from '../tiled.ts';
 import type { Kasten } from '../welt.ts';
 import { leseFahrgeschaefte } from './fahrgeschaefte.ts';
+import type { Lies } from './fahrgeschaefte.ts';
+import { leseNachgiebiges } from './nachgiebiges.ts';
 import { KEINE_BAUTEILE } from './teile.ts';
 import type { Bauteile, Belag, Trampolin, Wunderkiste, Zauberart } from './teile.ts';
 import { Umrechner, waehle, zahl } from './umrechner.ts';
 
 const BELAEGE: readonly Belag['art'][] = ['eis', 'links', 'rechts'];
-const TRAMPOLINE: readonly Trampolin['art'][] = ['tuch', 'pudding'];
+const TRAMPOLINE: readonly Trampolin['art'][] = ['tuch', 'pudding', 'wolke', 'pilz', 'trommel'];
 const ZAUBER: readonly Zauberart[] = ['mond', 'flitz', 'huepf'];
 
 function leseKiste(objekt: Tiledobjekt, flaeche: Kasten): Wunderkiste {
@@ -19,6 +21,15 @@ function leseKiste(objekt: Tiledobjekt, flaeche: Kasten): Wunderkiste {
     ...(typeof stern === 'string' ? { stern } : {}),
   };
 }
+
+const leseLuftUndWasser = (
+  lies: Lies,
+  um: Umrechner,
+): Pick<Bauteile, 'gewaesser' | 'aufwinde' | 'stroemungen'> => ({
+  gewaesser: lies('gewaesser', um.kasten),
+  aufwinde: lies('aufwinde', um.kasten),
+  stroemungen: lies('stroemungen', (o) => ({ flaeche: um.kasten(o), tempo: zahl(o, 'tempo') })),
+});
 
 /** Liest alle Ebenen mit beweglichen und antwortenden Teilen. Fehlende Ebenen sind leer. */
 export function leseBauteile({ ebenen, werte }: Tiledkarte, boden: number): Bauteile {
@@ -33,6 +44,7 @@ export function leseBauteile({ ebenen, werte }: Tiledkarte, boden: number): Baut
       flaeche: um.kasten(o),
     })),
     ...leseFahrgeschaefte(lies, um),
+    ...leseNachgiebiges(lies, um),
     broeselbretter: lies('broeselbretter', (o) => {
       const { links, rechts, oben } = um.kasten(o);
       return { id: String(o.id), links, rechts, oben };
@@ -47,8 +59,7 @@ export function leseBauteile({ ebenen, werte }: Tiledkarte, boden: number): Baut
       art: waehle(BELAEGE, o.name, `Belag ${o.id}`),
       flaeche: um.kasten(o),
     })),
-    gewaesser: lies('gewaesser', um.kasten),
-    aufwinde: lies('aufwinde', um.kasten),
+    ...leseLuftUndWasser(lies, um),
     wunderkisten: lies('wunderkisten', (o) => leseKiste(o, um.kasten(o))),
     schalter: lies('schalter', (o) => ({ gruppe: o.name, ...um.punkt(o) })),
     tore: lies('tore', (o) => ({ gruppe: o.name, flaeche: um.kasten(o) })),

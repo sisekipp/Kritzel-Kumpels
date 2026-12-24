@@ -1,4 +1,6 @@
 import type { Lebewesen } from '../../../kern/kulissenleben.ts';
+import type { Grund } from '../abgrund.ts';
+import type { Sinkart } from '../federteile.ts';
 import type { Groesse } from '../pappteile.ts';
 import type { Blattmasse, Stift } from '../zeichenblatt.ts';
 
@@ -43,6 +45,12 @@ export interface Weltbild {
   readonly trampolin: 'tuch' | 'ball';
   /** Woran man sich festhält, wo die Karte einen Ballon vorsieht. */
   readonly ballon?: 'ballon' | 'saurier';
+  /** Woraus Bretter sind, die unter Gewicht einsinken; ohne Angabe aus Stein. */
+  readonly sinkt?: Sinkart;
+  /** Was unten in den Lücken wogt; ohne Angabe ist es dort nur dunkel. */
+  readonly grund?: Grund;
+  /** Was hier piekst oder brennt; ohne Angabe sind es Reißzwecken. */
+  readonly gefahr?: (stift: Stift, breite: number, hoehe: number) => void;
   /** Farbe der Luftsäule, die nach oben trägt. */
   readonly aufwind: number;
   readonly wetter: Wetter;

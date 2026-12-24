@@ -1900,18 +1900,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 108,
-          "name": "gassihund",
-          "type": "",
-          "x": 10480,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

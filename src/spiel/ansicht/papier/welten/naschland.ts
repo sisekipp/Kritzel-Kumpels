@@ -142,6 +142,7 @@ export const NASCHLAND: Weltbild = {
     },
   },
   trampolin: 'tuch',
+  grund: { art: 'wellen', farben: ['#6e4028', '#8a5434'], kante: '#c89468', tiefe: '#3c2016' },
   aufwind: 0xff_e0_a0,
   wetter: {
     bild: 'schnipsel',

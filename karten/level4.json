@@ -1817,47 +1817,11 @@
           "point": true
         },
         {
-          "id": 53,
-          "name": "oma",
-          "type": "",
-          "x": 3950,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 73,
-          "name": "gassigeher",
-          "type": "",
-          "x": 5900,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 82,
           "name": "weihnachtsmann",
           "type": "",
           "x": 6980,
           "y": 552,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 104,
-          "name": "spaghettimann",
-          "type": "",
-          "x": 8650,
-          "y": 872,
           "width": 0,
           "height": 0,
           "rotation": 0,

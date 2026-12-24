@@ -88,6 +88,8 @@ const TOENE: Readonly<Record<Geraeusch, readonly Klangteil[]>> = {
     { form: 'sine', von: 1200, bis: 800, dauer: 0.12, laut: 0.08, nach: 0.1 },
   ],
   platsch: [{ form: 'sine', von: 420, bis: 160, dauer: 0.18, laut: 0.08 }],
+  plopp: [{ form: 'sine', von: 260, bis: 980, dauer: 0.09, laut: 0.2 }],
+  trommel: [{ form: 'sine', von: 160, bis: 62, dauer: 0.3, laut: 0.34 }],
 };
 
 const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
@@ -96,8 +98,23 @@ const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
   aufraeumen: { von: 900, bis: 2600, dauer: 0.35, laut: 0.2 },
   kanone: { von: 700, bis: 120, dauer: 0.4, laut: 0.4 },
   platsch: { von: 900, bis: 2400, dauer: 0.3, laut: 0.22 },
+  trommel: { von: 500, bis: 160, dauer: 0.12, laut: 0.2 },
   wind: { von: 300, bis: 1300, dauer: 2.6, laut: 0.35 },
 };
+
+const GRUNDTON = 262;
+/** Halbtöne der Dur-Tonleiter. */
+const DUR = [0, 2, 4, 5, 7, 9, 11];
+
+/** Klingt wie ein Spielzeugklavier: ein heller Anschlag über einem weichen Ton. */
+export function erzeugeTastenton(geraet: AudioContext, stufe: number): void {
+  const halbtoene =
+    (DUR[(stufe - 1) % DUR.length] ?? 0) + 12 * Math.floor((stufe - 1) / DUR.length);
+  const von = GRUNDTON * 2 ** (halbtoene / 12);
+  const beginn = geraet.currentTime;
+  erzeugeTon(geraet.destination, { form: 'triangle', von, beginn, dauer: 0.7, laut: 0.2 });
+  erzeugeTon(geraet.destination, { form: 'sine', von: von * 4, beginn, dauer: 0.16, laut: 0.06 });
+}
 
 export function erzeugeGeraeusch(geraet: AudioContext, geraeusch: Geraeusch): void {
   for (const { nach = 0, ...ton } of TOENE[geraeusch]) {

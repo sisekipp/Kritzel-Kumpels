@@ -1,3 +1,4 @@
+import { grundbilder } from './abgruende.ts';
 import type Phaser from 'phaser';
 import { bauteilbilder } from './bauteile/bauteilbilder.ts';
 import { landschaftsbilder, maleBild } from './bilder.ts';
@@ -22,6 +23,7 @@ export class Bildervorrat {
       [
         ...landschaftsbilder(weltbild),
         ...levelbilder(wahl.level, weltbild),
+        ...grundbilder(weltbild),
         ...bauteilbilder(wahl.level, weltbild),
         ...spielzeugbilder(wahl.level),
       ].map((bild) => [bild.name, bild]),

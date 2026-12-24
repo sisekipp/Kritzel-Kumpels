@@ -1,7 +1,7 @@
 import { lied } from './kurzschrift.ts';
 import type { Stueck } from './stueck.ts';
 
-/** Lieder für die Welten ab Level 7, ebenfalls eigens für dieses Spiel geschrieben. */
+/** Lieder für die Welten von Level 7 bis 10, ebenfalls eigens für dieses Spiel geschrieben. */
 export const NEUE_LIEDER = {
   dschungel: [
     lied([

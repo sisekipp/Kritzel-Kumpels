@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { ortDesFahrbretts } from '../../kern/bauteile/bahnen.ts';
 import { ortDesTiers } from '../../kern/bauteile/bewegtes.ts';
 import type { Broesel } from '../../kern/bauteile/bewegtes.ts';
+import type { Lagen } from '../../kern/bauteile/lagen.ts';
 import type { Ritte } from '../../kern/bauteile/reittiere.ts';
 import type { Bauteile, Broeselbrett, Fahrbrett, Tier } from '../../kern/bauteile/teile.ts';
 import { BODENLINIE } from '../../kern/karte.ts';
@@ -10,6 +11,7 @@ import { RAND } from '../papier/pappteile.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
 import { broeselbild, fahrbild, zauberbild } from './bauteilbilder.ts';
 import { gondelbild } from './fahrbilder.ts';
+import type { Gast } from './reiseschau.ts';
 import { tierbild } from './tierbilder.ts';
 
 type Bild = Phaser.GameObjects.Image;
@@ -22,15 +24,34 @@ export interface Augenblick {
   readonly broesel: Broesel;
   readonly zaubert: boolean;
   readonly ritte: Ritte;
+  readonly lagen: Lagen;
+  /** Woran die Spielfigur hängt oder womit sie gerade verreist. */
+  readonly gast: Gast;
   /** Wo die Spielfigur gerade gezeichnet wird. */
   readonly figurX: number;
   readonly vergangenS: number;
 }
 
 /** Diese Tiere schlagen mit den Flügeln, die anderen watscheln. */
-const FLIEGER = new Set(['schmetterling', 'moewe', 'taube', 'fledermaus', 'eule', 'papagei']);
-const SCHWEBER = new Set(['geist', 'fisch', 'qualle', 'ufo']);
-const HUEPFER = new Set(['frosch', 'gummibaer', 'kueken']);
+const FLIEGER = new Set([
+  'schmetterling',
+  'moewe',
+  'taube',
+  'fledermaus',
+  'eule',
+  'papagei',
+  'biene',
+]);
+const SCHWEBER = new Set([
+  'geist',
+  'fisch',
+  'qualle',
+  'ufo',
+  'gluehwurm',
+  'seepferdchen',
+  'oktopus',
+]);
+const HUEPFER = new Set(['frosch', 'gummibaer', 'kueken', 'grille', 'wolkenschaf', 'kistenkasper']);
 /** Ab hier trägt ein bröselndes Brett nicht mehr, siehe Spielkern. */
 const FAELLT_AB = 45;
 const KOMMT_WIEDER = 185;

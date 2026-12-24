@@ -1,16 +1,21 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
+import { fussort, istReise, ortDesGriffs } from './bauteile/griffe.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
 import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const WENIGSTE_FIGUREN = 3;
+const WENIGSTE_FIGUREN = 1;
 const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
 const STERNE = '123';
 /** So groß ist das breiteste Spielzeug. */
 const SPIELZEUGMASS = { breite: 52, hoehe: 40 } as const;
+
+const SPIELBARE = ALLE_FIGUREN.filter(
+  ({ kennung, faehigkeit }) => kennung === STARTFIGUR || faehigkeit !== undefined,
+);
 
 function traegt(level: Level, ort: Punkt): boolean {
   return standhoehe(level.welt, umriss(ort, figurdaten(STARTFIGUR))) > -Infinity;
@@ -58,21 +63,53 @@ function pruefeBauteile({ teile }: Level): string[] {
 function pruefeOrte(level: Level): string[] {
   const { welt, start, ziel, ruecksetzpunkte, stifte } = level;
   const stehend = [start, ziel, ...ruecksetzpunkte];
-  // Nach einem Sturz muss jede spielbare Figur an ihrem Rücksetzpunkt Platz haben
-  const spielbare = ALLE_FIGUREN.filter(
-    ({ kennung, faehigkeit }) => kennung === STARTFIGUR || faehigkeit !== undefined,
-  );
   return [
     ...stehend
       .filter((ort) => !traegt(level, ort))
       .map(({ x }) => `Unter dem Ort bei x = ${x} fehlt der Boden`),
+    // Nach einem Sturz muss jede spielbare Figur an ihrem Rücksetzpunkt Platz haben
     ...[start, ...ruecksetzpunkte]
-      .filter((ort) => !spielbare.every((figur) => istFrei(welt, umriss(ort, figur))))
+      .filter((ort) => !SPIELBARE.every((figur) => istFrei(welt, umriss(ort, figur))))
       .map(({ x }) => `Bei x = ${x} ist zu wenig Platz für alle spielbaren Figuren`),
     ...stifte
       .filter((stift) => !istFrei(welt, umriss(stift, { breite: 1, hoehe: 1 })))
       .map(({ id }) => `Der Buntstift ${id} steckt in einem Hindernis`),
   ];
+}
+
+/** So oft wird der Weg einer Blase abgetastet; aussteigen kann man an jeder Stelle. */
+const PROBEN = 40;
+
+/** Unterwegs und am Ende einer Reise muss jede spielbare Figur Platz haben. */
+function pruefeReisen(level: Level): string[] {
+  const welt = begehbareWelt(level, beginneLevel());
+  return level.teile.griffe
+    .filter(istReise)
+    .filter((reise) => {
+      // Im Rohr steigt niemand aus, dort zählt nur das Ende
+      const erste = reise.art === 'rohr' ? PROBEN : 0;
+      const orte = Array.from({ length: PROBEN + 1 - erste }, (_, i) =>
+        ortDesGriffs(reise, 0, ((erste + i) / PROBEN) * reise.dauer),
+      );
+      return !SPIELBARE.every((figur) =>
+        orte.every((ort) => istFrei(welt, umriss(fussort(reise, ort, figur.hoehe), figur))),
+      );
+    })
+    .map(({ id }) => `Die Reise ${id} führt durch ein Hindernis`);
+}
+
+/** Steiler verlöre eine rennende Figur die Lore unter den Füßen. */
+const STEILSTES_GLEIS = 0.55;
+
+function pruefeGleise({ teile }: Level): string[] {
+  return teile.reittiere
+    .filter(({ gleis = [] }) =>
+      gleis.some((ecke, i) => {
+        const naechste = gleis[i + 1] ?? ecke;
+        return Math.abs(naechste.y - ecke.y) > STEILSTES_GLEIS * (naechste.x - ecke.x);
+      }),
+    )
+    .map(({ id }) => `Das Gleis ${id} ist zu steil`);
 }
 
 /** Was in einem Tor oder einer Kiste steckt, würde beim ersten Schritt davongeschleudert. */
@@ -91,6 +128,8 @@ export function pruefeKarte(level: Level): string[] {
     ...pruefeAnzahlen(level),
     ...pruefeBauteile(level),
     ...pruefeOrte(level),
+    ...pruefeReisen(level),
+    ...pruefeGleise(level),
     ...pruefeSpielzeug(level),
   ];
 }

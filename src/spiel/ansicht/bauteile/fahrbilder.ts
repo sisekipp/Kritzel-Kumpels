@@ -97,7 +97,7 @@ export function fahrbilder(teile: Bauteile, { ballon = 'ballon' }: Weltbild): Bi
     ...(griffe.has('liane')
       ? [{ name: FAHRBILD.blatt, masse: LIANENBLATT, male: maleLianenblatt }]
       : []),
-    ...(teile.reittiere.length > 0
+    ...(teile.reittiere.some(({ gleis }) => gleis === undefined)
       ? [
           { name: FAHRBILD.dino, masse: DINOBLATT, male: maleDino },
           { name: FAHRBILD.bein, masse: DINOBEIN, male: maleDinobein },
