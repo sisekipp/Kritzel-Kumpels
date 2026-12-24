@@ -148,7 +148,7 @@ export class Levelszene extends Phaser.Scene {
       return;
     }
     const neue = durchgang.schreite();
-    kumpel.schreite(durchgang.spieler.auftritt);
+    kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
     bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
     ereignisse.zeige(neue);
     if (durchgang.zustand.geschafft) {

@@ -103,15 +103,14 @@ test('gibt am Schild einen Rat', async ({ page }) => {
   await expect(page.locator('.hinweis')).toContainText('Hüpf auf den Ball!');
 });
 
-test('feiert erst den Fund und zeigt danach den Rat vom Schild daneben', async ({ page }) => {
+test('zeigt einen Fund und den Rat vom Schild daneben zugleich', async ({ page }) => {
   await oeffneLevel(page, 3640, 6);
   await page.keyboard.down('ArrowRight');
-  await expect(page.locator('.fund')).toBeVisible();
-  await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) > 3850);
-  await page.keyboard.up('ArrowRight');
-  await expect(page.locator('.fund')).toBeVisible();
   await expect(page.locator('.hinweis')).toContainText('Bereit zum Abflug?');
-  await expect(page.locator('.fund')).toBeHidden();
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('.hinweis')).toBeVisible();
+  await expect(page.locator('.fund')).toContainText('Tierarzt');
+  await expect(page.locator('.fund')).toBeVisible();
 });
 
 test('wechselt in der Pause zum nächsten Lied', async ({ page }) => {

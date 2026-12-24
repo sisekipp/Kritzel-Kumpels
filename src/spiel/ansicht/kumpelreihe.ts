@@ -1,7 +1,9 @@
 import type Phaser from 'phaser';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Auftritt } from '../kern/antrieb.ts';
+import { figurdaten } from '../kern/figurendaten.ts';
 import { Parade } from '../kern/parade.ts';
+import { standhoehe, umriss } from '../kern/welt.ts';
 import type { Welt } from '../kern/welt.ts';
 import { Mitwirkender } from './mitwirkender.ts';
 
@@ -20,7 +22,7 @@ export class Kumpelreihe {
     this.#szene = szene;
     this.#lage = szene.add.layer();
     this.#anfang = anfang;
-    this.#parade.schreite(anfang);
+    this.#parade.schreite(anfang, () => anfang.y);
   }
 
   schliesseAn(kennung: Figurkennung): void {
@@ -37,9 +39,9 @@ export class Kumpelreihe {
     }
   }
 
-  schreite(vorne: Auftritt): void {
+  schreite(vorne: Auftritt, welt: Welt): void {
     this.#kumpel.forEach((kumpel) => kumpel.merke());
-    this.#parade.schreite(vorne);
+    this.#parade.schreite(vorne, (ort) => standhoehe(welt, umriss(ort, figurdaten(ort.kennung))));
   }
 
   verbirg(): void {

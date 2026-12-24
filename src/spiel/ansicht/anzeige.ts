@@ -29,9 +29,7 @@ export class Anzeige {
   readonly #fundname = baue('strong', '');
   readonly #fund: HTMLElement;
   readonly #hinweis = baue('p', 'hinweis');
-  #uhr = 0;
-  /** Hinweis, der erst nach der Freude über einen Fund erscheint. */
-  #danach: string | undefined;
+  readonly #uhren = new Map<HTMLElement, number>();
 
   constructor({ wechsle, pausiere }: Knopfdruck) {
     this.#wechsler = baueKnopf('', wechsle, 'rundknopf wechsler');
@@ -73,10 +71,10 @@ export class Anzeige {
 
   /** Beim Wechsel zwischen Karte und Level gilt keine alte Meldung mehr. */
   verbirgMeldungen(): void {
-    clearTimeout(this.#uhr);
-    this.#danach = undefined;
-    this.#fund.hidden = true;
-    this.#hinweis.hidden = true;
+    for (const meldung of [this.#fund, this.#hinweis]) {
+      clearTimeout(this.#uhren.get(meldung));
+      meldung.hidden = true;
+    }
   }
 
   zeigeSterne(bits: number): void {
@@ -110,27 +108,18 @@ export class Anzeige {
     this.#zeigeKurz(this.#fund, FUNDDAUER_MS);
   }
 
+  /** Steht gerade ein Fund da, erscheint der Hinweis darunter. */
   zeigeHinweis(text: string): void {
-    if (!this.#fund.hidden) {
-      this.#danach = text;
-      return;
-    }
     this.#hinweis.textContent = text;
     this.#zeigeKurz(this.#hinweis, HINWEISDAUER_MS);
   }
 
   #zeigeKurz(meldung: HTMLElement, dauerMs: number): void {
-    const danach = this.#danach;
-    this.verbirgMeldungen();
-    this.#danach = danach;
+    clearTimeout(this.#uhren.get(meldung));
     meldung.hidden = false;
-    this.#uhr = setTimeout(() => {
+    const uhr = setTimeout(() => {
       meldung.hidden = true;
-      const naechster = this.#danach;
-      this.#danach = undefined;
-      if (naechster !== undefined) {
-        this.zeigeHinweis(naechster);
-      }
     }, dauerMs);
+    this.#uhren.set(meldung, uhr);
   }
 }

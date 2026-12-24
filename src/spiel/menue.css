@@ -126,6 +126,11 @@
   font-size: 22px;
 }
 
+/* Fund und Hinweis dürfen zugleich zu sehen sein */
+.fund:not([hidden]) ~ .hinweis {
+  top: calc(max(16px, env(safe-area-inset-top)) + clamp(90px, 20vmin, 150px) + 40px);
+}
+
 /* Auf der Karte steht oben schon das Schild der Station */
 [data-szene='karte']:not([data-level]) .hinweis {
   top: auto;
