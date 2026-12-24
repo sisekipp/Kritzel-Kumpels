@@ -94,6 +94,8 @@ test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page })
   await oeffneLevel(page, 9050, 2);
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('.zauberbalken')).toBeVisible({ timeout: 10_000 });
+  // Wer unter dem Stern stehen bleibt, wird gleich noch einmal verzaubert
+  await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) > 9250);
   await page.keyboard.up('ArrowRight');
   await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 25_000 });
 });
