@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { Auftritt } from '../kern/antrieb.ts';
+import { gehtHindurch, RAMMBOCK } from '../kern/gedraenge.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Level } from '../kern/level.ts';
@@ -20,10 +21,11 @@ type Koerper = MatterJS.BodyType;
 const BRETTDICKE = 26;
 /** Unter dem Boden geht es noch weiter; so rutscht nichts durch die Kante. */
 const BODENTIEFE = 150;
-/** Reicht vom Fuß bis zur Hüfte; mehr braucht es nicht, um etwas umzustoßen. */
-const FIGUR = { breite: 60, hoehe: 120 } as const;
 /** Weiter kommt keine Figur in einem Zeitschritt, auch nicht aus der Kanone. */
 const WEITESTER_SCHRITT = 60;
+/** Gruppe der Figur; wer sie aus seiner Maske nimmt, geht durch sie hindurch. */
+const FIGURGRUPPE = 2;
+const ALLE_GRUPPEN = 0xffffffff;
 const VERSTECK = { x: -500, y: -500 } as const;
 
 /**
@@ -43,7 +45,13 @@ export class Spielzeug {
     const { matter } = szene;
     this.#teile = level.spielzeug.map(({ bild: art, x, y }) => {
       const { breite, hoehe, rund, dichte } = findeSpielzeug(art);
-      const wesen = { density: dichte, friction: 0.35, restitution: rund ? 0.62 : 0.2 };
+      const collisionFilter = { mask: ALLE_GRUPPEN };
+      const wesen = {
+        density: dichte,
+        friction: 0.35,
+        restitution: rund ? 0.62 : 0.2,
+        collisionFilter,
+      };
       const mitte = BODENLINIE - y - hoehe / 2;
       return {
         bild: szene.add.image(x, mitte, spielzeugbild(art)).setScale(1 / FEINHEIT),
@@ -58,8 +66,15 @@ export class Spielzeug {
       for (const sperre of welt.kaesten.filter((kasten) => !immerDa.has(kasten))) {
         this.#sperren.set(sperre, this.#stelleAuf(sperre));
       }
-      const fest = { isStatic: true, friction: 0.1, restitution: 0.4 };
-      this.#figur = matter.add.rectangle(VERSTECK.x, VERSTECK.y, FIGUR.breite, FIGUR.hoehe, fest);
+      const collisionFilter = { category: FIGURGRUPPE };
+      const fest = { isStatic: true, friction: 0.1, restitution: 0.4, collisionFilter };
+      this.#figur = matter.add.rectangle(
+        VERSTECK.x,
+        VERSTECK.y,
+        RAMMBOCK.breite,
+        RAMMBOCK.hoehe,
+        fest,
+      );
     }
   }
 
@@ -70,13 +85,18 @@ export class Spielzeug {
     }
     this.#raeumeSperren(kaesten);
     const { body, vector } = this.#szene.matter;
-    const ort = sichtbar ? { x, y: BODENLINIE - y - FIGUR.hoehe / 2 } : VERSTECK;
+    const ort = sichtbar ? { x, y: BODENLINIE - y - RAMMBOCK.hoehe / 2 } : VERSTECK;
     const { position } = this.#figur;
     const springt = Math.hypot(ort.x - position.x, ort.y - position.y) > WEITESTER_SCHRITT;
     body.setPosition(this.#figur, vector.create(ort.x, ort.y), !springt);
     if (springt) {
       // Aus dem Versteck zurück wäre sie sonst ein Geschoss und schleuderte alles davon
       body.setVelocity(this.#figur, vector.create(0, 0));
+    }
+    for (const { koerper } of this.#teile) {
+      const maske = koerper.collisionFilter;
+      const frei = gehtHindurch(maske.mask !== ALLE_GRUPPEN, ort, koerper.position);
+      maske.mask = frei ? ALLE_GRUPPEN - FIGURGRUPPE : ALLE_GRUPPEN;
     }
     this.#szene.matter.world.step(SCHRITT_MS);
   }
