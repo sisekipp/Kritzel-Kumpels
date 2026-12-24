@@ -25,12 +25,27 @@ const lies = (layers: unknown[], eigene: object = {}) =>
     properties: werte(eigene),
   });
 
+const RAD = { radius: 200, gondeln: 2, breite: 160, dauer: 900 };
+const GONDEL = { ort: { x: 920, y: 400 }, breite: 160, weg: { x: 0, y: 0 }, dauer: 900 };
+
 describe('Bauteile einer Karte', () => {
   it('kommen aus ihren Ebenen und zählen Höhen über dem Boden', () => {
     const level = lies(
       [
-        ebene('trampoline', objekt(3, '', [100, 860, 120, 12])),
+        ebene(
+          'trampoline',
+          objekt(3, '', [100, 860, 120, 12]),
+          objekt(25, 'pudding', [0, 772, 50, 100]),
+        ),
         ebene('fahrbretter', objekt(4, '', [200, 672, 160, 24], { wegX: 9, wegY: -8, dauer: 240 })),
+        ebene('riesenraeder', objekt(20, '', [1000, 472], RAD)),
+        ebene(
+          'griffe',
+          objekt(21, 'liane', [30, 172], { laenge: 300, ausschlag: 200, dauer: 150 }),
+          objekt(22, 'ballon', [40, 772], { wegX: 5, wegY: 90, dauer: 400 }),
+        ),
+        ebene('reittiere', objekt(23, 'dino', [60, 872], { laenge: 900 })),
+        ebene('geysire', objekt(24, '', [70, 372, 100, 500], { dauer: 200 })),
         ebene('broeselbretter', objekt(5, '', [300, 772, 100, 24])),
         ebene('tiere', objekt(6, 'krabbe', [400, 872], { wegX: 50, wegY: 0, dauer: 120 })),
         ebene('kanonen', objekt(7, '', [500, 872], { tempo: 800, hoehe: 400 })),
@@ -50,10 +65,22 @@ describe('Bauteile einer Karte', () => {
     );
     const kiste = { links: 900, rechts: 1000, unten: 300, oben: 400 };
     expect(level.teile).toEqual<Bauteile>({
-      trampoline: [{ id: '3', flaeche: { links: 100, rechts: 220, unten: 0, oben: 12 } }],
+      trampoline: [
+        { id: '3', art: 'tuch', flaeche: { links: 100, rechts: 220, unten: 0, oben: 12 } },
+        { id: '25', art: 'pudding', flaeche: { links: 0, rechts: 50, unten: 0, oben: 100 } },
+      ],
       fahrbretter: [
         { id: '4', ort: { x: 200, y: 200 }, breite: 160, weg: { x: 9, y: -8 }, dauer: 240 },
+        { ...GONDEL, id: '20-1', kreis: { radius: 200, versatz: 0 } },
+        { ...GONDEL, id: '20-2', kreis: { radius: 200, versatz: 0.5 } },
       ],
+      riesenraeder: [{ id: '20', mitte: { x: 1000, y: 400 }, ...RAD }],
+      griffe: [
+        { id: '21', art: 'liane', ort: { x: 30, y: 700 }, laenge: 300, ausschlag: 200, dauer: 150 },
+        { id: '22', art: 'ballon', ort: { x: 40, y: 100 }, weg: { x: 5, y: 90 }, dauer: 400 },
+      ],
+      reittiere: [{ id: '23', art: 'dino', ort: { x: 60, y: 0 }, laenge: 900 }],
+      geysire: [{ id: '24', flaeche: { links: 70, rechts: 170, unten: 0, oben: 500 }, dauer: 200 }],
       broeselbretter: [{ id: '5', links: 300, rechts: 400, oben: 100 }],
       tiere: [{ id: '6', art: 'krabbe', ort: { x: 400, y: 0 }, weg: { x: 50, y: 0 }, dauer: 120 }],
       kanonen: [{ id: '7', x: 500, y: 0, tempo: 800, hoehe: 400 }],
@@ -102,6 +129,18 @@ describe('Bauteile einer Karte', () => {
       [ebene('belaege', objekt(8, 'lava', [0, 0]))],
       {},
       'Belag 8: „lava“ gibt es nicht, nur eis, links, rechts',
+    ],
+    [
+      'unbekannter Griff',
+      [ebene('griffe', objekt(8, 'seil', [0, 0]))],
+      {},
+      'Griff 8: „seil“ gibt es nicht, nur liane, ballon',
+    ],
+    [
+      'unbekanntes Trampolin',
+      [ebene('trampoline', objekt(8, 'matratze', [0, 0]))],
+      {},
+      'Trampolin 8: „matratze“ gibt es nicht, nur tuch, pudding',
     ],
     ['fremder Zauber', [], { zauber: 'schlaf' }, 'Zauber der Karte: „schlaf“ gibt es nicht'],
     [

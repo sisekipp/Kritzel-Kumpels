@@ -8,6 +8,7 @@ import { stelleHuegel } from '../landschaft.ts';
 import type { Stift } from '../zeichenblatt.ts';
 import { schichte } from './ebenen.ts';
 import { klotzAus, vereise } from './kloetze.ts';
+import { NAHES } from './nahes.ts';
 import type { Weltbild } from './weltbild.ts';
 
 const HANG = { mitte: 322, hub: 32, wellen: 2, versatz: 3.4 } as const;
@@ -112,6 +113,7 @@ export const WINTER: Weltbild = {
     wolken: maleWolken,
     ferne: maleBerge,
     dorf: maleWinterwald,
+    nah: NAHES.winter,
     boden: {
       flaeche: ['#c4d8f0', '#e2eefb', '#ffffff'],
       weg: '#d5e6f7',
@@ -138,4 +140,9 @@ export const WINTER: Weltbild = {
   trampolin: 'tuch',
   aufwind: 0xff_ff_ff,
   wetter: { bild: 'bausch', farben: [0xff_ff_ff], groesse: 0.35, fall: 0.8, dichte: 0.6 },
+  leben: [
+    { bild: 'eule', art: 'zieht', hoehe: 260, weite: 2100, dauer: 29, mass: 0.5 },
+    { bild: 'pinguin', art: 'springt', hoehe: 756, weite: 1500, dauer: 3.3, mass: 0.65 },
+    { bild: 'pinguin', art: 'springt', hoehe: 756, weite: 2300, dauer: 4.1, mass: 0.5 },
+  ],
 };

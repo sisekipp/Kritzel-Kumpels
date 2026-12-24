@@ -7,6 +7,7 @@ import type { Stift } from '../zeichenblatt.ts';
 import { schichte } from './ebenen.ts';
 import { klotzAus, sprenkle } from './kloetze.ts';
 import { streueSterne } from './nachthimmel.ts';
+import { NAHES } from './nahes.ts';
 import type { Weltbild } from './weltbild.ts';
 
 const EBENE = { mitte: 330, hub: 22, wellen: 3, versatz: 0.4 } as const;
@@ -123,6 +124,7 @@ export const WELTRAUM: Weltbild = {
     wolken: malePlaneten,
     ferne: maleMondberge,
     dorf: maleStation,
+    nah: NAHES.weltraum,
     boden: {
       flaeche: ['#8f8ab0', '#aaa5c9', '#c9c4e0'],
       weg: '#dcd8ec',
@@ -159,4 +161,9 @@ export const WELTRAUM: Weltbild = {
     fall: 0.15,
     dichte: 0.3,
   },
+  leben: [
+    { bild: 'ufo', art: 'zieht', hoehe: 230, weite: 1900, dauer: 26, mass: 0.55 },
+    { bild: 'ufo', art: 'zieht', hoehe: 380, weite: 2700, dauer: 44, mass: 0.35 },
+    { bild: 'mondkalb', art: 'springt', hoehe: 756, weite: 1700, dauer: 5.2, mass: 0.55 },
+  ],
 };

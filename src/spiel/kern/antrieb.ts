@@ -1,9 +1,10 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
 import type { Eingabe } from './eingabe.ts';
+import type { Umfeld } from './fortgang.ts';
 import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
-import type { Spielfigur, Umfeld } from './spielfigur.ts';
+import type { Spielfigur } from './spielfigur.ts';
 import { stelleAuf } from './koerper.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
@@ -17,6 +18,8 @@ export interface Auftritt extends Figurzustand {
   readonly schwimmt: boolean;
   /** Unterwegs aus der Kanone. */
   readonly fliegt: boolean;
+  /** Hält sich an einer Liane oder einem Ballon fest. */
+  readonly haengt: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
@@ -26,9 +29,20 @@ export interface Antrieb {
 }
 
 function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz, wurf } = koerper;
+  const { x, y, blick, kennung, amBoden, einsatz, wurf, griff } = koerper;
   const sichtbar = wartet === 0;
-  return { x, y, blick, kennung, amBoden, einsatz, sichtbar, schwimmt, fliegt: wurf !== 0 };
+  return {
+    x,
+    y,
+    blick,
+    kennung,
+    amBoden,
+    einsatz,
+    sichtbar,
+    schwimmt,
+    fliegt: wurf !== 0,
+    haengt: griff !== '',
+  };
 }
 
 /** Eine Figur, die Eingaben folgt. */

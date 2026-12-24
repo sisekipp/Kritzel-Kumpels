@@ -1,14 +1,16 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
-import { zaehleStifte } from './level.ts';
+import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
 import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const WENIGSTE_FIGUREN = 6;
+const WENIGSTE_FIGUREN = 3;
 const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
 const STERNE = '123';
+/** So groß ist das breiteste Spielzeug. */
+const SPIELZEUGMASS = { breite: 52, hoehe: 40 } as const;
 
 function traegt(level: Level, ort: Punkt): boolean {
   return standhoehe(level.welt, umriss(ort, figurdaten(STARTFIGUR))) > -Infinity;
@@ -73,9 +75,24 @@ function pruefeOrte(level: Level): string[] {
   ];
 }
 
+/** Was in einem Tor oder einer Kiste steckt, würde beim ersten Schritt davongeschleudert. */
+function pruefeSpielzeug(level: Level): string[] {
+  const welt = begehbareWelt(level, beginneLevel());
+  const trampoline = level.teile.trampoline.map(({ flaeche }) => flaeche);
+  const besetzt = { ...welt, kaesten: [...welt.kaesten, ...trampoline] };
+  return level.spielzeug
+    .filter((ding) => !istFrei(besetzt, umriss(ding, SPIELZEUGMASS)))
+    .map(({ bild, x }) => `Spielzeug „${bild}“ bei x = ${x} steckt in einem Hindernis`);
+}
+
 /** Alle Mängel einer Karte als Sätze. Eine leere Liste heißt: Das Level darf ins Spiel. */
 export function pruefeKarte(level: Level): string[] {
-  return [...pruefeAnzahlen(level), ...pruefeBauteile(level), ...pruefeOrte(level)];
+  return [
+    ...pruefeAnzahlen(level),
+    ...pruefeBauteile(level),
+    ...pruefeOrte(level),
+    ...pruefeSpielzeug(level),
+  ];
 }
 
 /** Prüft alle Level zusammen: Jede Figur hat genau ein Versteck, die mit Fähigkeit im ersten. */

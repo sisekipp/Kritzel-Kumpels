@@ -6,6 +6,10 @@ import type { Hausfarben } from './haus.ts';
 import { stapleBecher } from './kleinkram.ts';
 import { legePappe, vieleck } from './papier.ts';
 import { stelleTurm } from './welten/burg.ts';
+import { DINOTAL } from './welten/dinotal.ts';
+import { DSCHUNGEL } from './welten/dschungel.ts';
+import { JAHRMARKT } from './welten/jahrmarkt.ts';
+import { NASCHLAND } from './welten/naschland.ts';
 import { STADT } from './welten/stadt.ts';
 import { STRAND } from './welten/strand.ts';
 import type { Weltbild } from './welten/weltbild.ts';
@@ -96,6 +100,19 @@ const [LATERNE, AMPEL] = [wieIn(STADT, 'laterne', 0.42), wieIn(STADT, 'ampel', 0
 const SCHNEEMANN = wieIn(WINTER, 'schneemannchen', 0.5);
 const [RAKETE, KRATER] = [wieIn(WELTRAUM, 'rakete', 0.62), wieIn(WELTRAUM, 'krater', 0.5)];
 
+const [URWALDBAUM, FARN, GOETZE] = [
+  wieIn(DSCHUNGEL, 'urwaldbaum', 0.42),
+  wieIn(DSCHUNGEL, 'farn', 0.5),
+  wieIn(DSCHUNGEL, 'goetze', 0.55),
+];
+const [LOLLI, ZUCKERSTANGE, MUFFIN] = [
+  wieIn(NASCHLAND, 'lolli', 0.44),
+  wieIn(NASCHLAND, 'zuckerstange', 0.42),
+  wieIn(NASCHLAND, 'muffin', 0.55),
+];
+const [ZELT, LOSBUDE] = [wieIn(JAHRMARKT, 'zelt', 0.44), wieIn(JAHRMARKT, 'losbude', 0.42)];
+const [URPALME, DINOEI] = [wieIn(DINOTAL, 'urpalme', 0.42), wieIn(DINOTAL, 'dinoei', 0.5)];
+
 const schneetanne = (hoehe: number) =>
   kleiner(0.6, (stift) => stelleTanne(stift, { x: 0, y: 0, hoehe: hoehe / 0.6 }, VERSCHNEIT));
 
@@ -114,6 +131,15 @@ export const INSELTEILE: readonly Teil[] = [
   { x: 2400, y: 520, stelle: turm(170, '#57a15d') },
   { x: 2740, y: 470, stelle: RAKETE },
   { x: 2890, y: 455, stelle: KRATER },
+  { x: 3150, y: 470, stelle: URWALDBAUM },
+  { x: 3400, y: 480, stelle: URWALDBAUM },
+  { x: 3280, y: 500, stelle: GOETZE },
+  { x: 3630, y: 470, stelle: LOLLI },
+  { x: 3850, y: 480, stelle: MUFFIN },
+  { x: 4090, y: 490, stelle: ZELT },
+  { x: 4290, y: 500, stelle: ZELT },
+  { x: 4510, y: 470, stelle: URPALME },
+  { x: 4720, y: 480, stelle: URPALME },
   { x: 1410, y: 545, stelle: ROT },
   { x: 1620, y: 550, stelle: BLAU },
   { x: 1520, y: 590, stelle: GELB },
@@ -130,6 +156,15 @@ export const INSELTEILE: readonly Teil[] = [
   { x: 1860, y: 830, stelle: schneetanne(130) },
   { x: 2870, y: 720, stelle: KRATER },
   { x: 2760, y: 830, stelle: RAKETE },
+  { x: 3180, y: 880, stelle: URWALDBAUM },
+  { x: 3420, y: 860, stelle: FARN },
+  { x: 3640, y: 850, stelle: MUFFIN },
+  { x: 3850, y: 830, stelle: ZUCKERSTANGE },
+  { x: 3740, y: 890, stelle: LOLLI },
+  { x: 4080, y: 860, stelle: LOSBUDE },
+  { x: 4310, y: 870, stelle: ZELT },
+  { x: 4540, y: 820, stelle: DINOEI },
+  { x: 4700, y: 860, stelle: URPALME },
   { x: 2560, y: 890, stelle: baum(130, 76, HERBST) },
   { x: 960, y: 895, stelle: GELB },
   { x: 1330, y: 900, stelle: baum(130, 74) },

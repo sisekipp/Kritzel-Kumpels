@@ -1,10 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
-import {
-  fahrtUnter,
-  ortDesFahrbretts,
-  ortDesTiers,
-} from '../../src/spiel/kern/bauteile/bewegtes.ts';
+import { ortDesFahrbretts } from '../../src/spiel/kern/bauteile/bahnen.ts';
+import { fahrtUnter, ortDesTiers } from '../../src/spiel/kern/bauteile/bewegtes.ts';
 import { KEINE_BAUTEILE } from '../../src/spiel/kern/bauteile/teile.ts';
 import { setzeEin } from '../../src/spiel/kern/spielfigur.ts';
 import { fuehreVor, mal, mitTeilen, steht, welt } from './hilfe.ts';

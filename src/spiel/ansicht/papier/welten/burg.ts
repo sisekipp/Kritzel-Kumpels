@@ -6,6 +6,7 @@ import type { Stift } from '../zeichenblatt.ts';
 import { schichte } from './ebenen.ts';
 import { klotzAus, mauere } from './kloetze.ts';
 import { haengeMond, streueSterne } from './nachthimmel.ts';
+import { NAHES } from './nahes.ts';
 import type { Weltbild } from './weltbild.ts';
 
 interface Turm {
@@ -132,6 +133,7 @@ export const BURG: Weltbild = {
     wolken: maleNebel,
     ferne: maleFernesSchloss,
     dorf: maleBurgmauer,
+    nah: NAHES.burg,
     boden: {
       flaeche: ['#6f6786', '#8b82a3', '#a9a0bf'],
       weg: '#b8596b',
@@ -164,4 +166,9 @@ export const BURG: Weltbild = {
     fall: -0.35,
     dichte: 0.25,
   },
+  leben: [
+    { bild: 'fledermaus', art: 'zieht', hoehe: 220, weite: 1500, dauer: 14, mass: 0.5 },
+    { bild: 'fledermaus', art: 'zieht', hoehe: 360, weite: 2100, dauer: 21, mass: 0.35 },
+    { bild: 'geist', art: 'steigt', hoehe: 0, weite: 1900, dauer: 23, mass: 0.7 },
+  ],
 };

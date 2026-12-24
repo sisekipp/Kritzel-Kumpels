@@ -12,6 +12,7 @@ const beiX = (x: number, rest: Partial<Auftritt> = {}): Auftritt => ({
   sichtbar: true,
   schwimmt: false,
   fliegt: false,
+  haengt: false,
   ...rest,
 });
 
@@ -71,5 +72,18 @@ describe('Parade', () => {
     const kennungen = parade.reihe.map(({ kennung }) => kennung);
     expect(kennungen).toEqual(['ritter', 'alien', 'pirat', 'koch']);
     expect(parade.reihe[3]?.x).toBe(199 - 64);
+  });
+
+  it('lässt Nachzügler von der Liane zu Boden sinken, sobald die Figur steht', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    for (let i = 0; i < 40; i += 1) {
+      parade.schreite(beiX(i, { y: 300, amBoden: false, haengt: true }), () => 0);
+    }
+    expect(parade.reihe[0]?.haengt).toBe(true);
+    for (let i = 0; i < 60; i += 1) {
+      parade.schreite(beiX(40), () => 0);
+    }
+    expect(parade.reihe[0]).toMatchObject({ y: 0, amBoden: true, haengt: false });
   });
 });

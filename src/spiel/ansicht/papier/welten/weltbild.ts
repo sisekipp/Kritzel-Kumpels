@@ -1,3 +1,4 @@
+import type { Lebewesen } from '../../../kern/kulissenleben.ts';
 import type { Groesse } from '../pappteile.ts';
 import type { Blattmasse, Stift } from '../zeichenblatt.ts';
 
@@ -40,7 +41,10 @@ export interface Weltbild {
   readonly klotz: (stift: Stift, groesse: Groesse) => void;
   readonly deko: Readonly<Record<string, Dekobild>>;
   readonly trampolin: 'tuch' | 'ball';
+  /** Woran man sich festhält, wo die Karte einen Ballon vorsieht. */
+  readonly ballon?: 'ballon' | 'saurier';
   /** Farbe der Luftsäule, die nach oben trägt. */
   readonly aufwind: number;
   readonly wetter: Wetter;
+  readonly leben: readonly Lebewesen[];
 }

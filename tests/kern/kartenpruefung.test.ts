@@ -19,7 +19,9 @@ describe('pruefeKarte', () => {
       'Superhund gehört in Level 1',
       'Müllmann gehört in Level 1',
     ]);
-    expect(pruefeReihe(alle.slice(0, -1))).toContain('Alien braucht genau ein Versteck');
+    expect(pruefeReihe(alle.slice(0, -1))).toContain(
+      'Kaktus mit Luftballon braucht genau ein Versteck',
+    );
     expect(pruefeReihe([...alle, gut])).toContain('König braucht genau ein Versteck');
     expect(pruefeReihe([])).toHaveLength(39 + 3);
   });
@@ -32,10 +34,14 @@ describe('pruefeKarte', () => {
 
   it.each<[string, Partial<Level>]>([
     ['Es sind 99 statt 100 Buntstifte', { stifte: gut.stifte.slice(1) }],
-    ['Es sind 5 Figuren statt 6 bis 8', verstecke((alt) => alt.slice(0, 5))],
+    ['Es sind 2 Figuren statt 3 bis 8', verstecke((alt) => alt.slice(0, 2))],
     [
-      'Es sind 9 Figuren statt 6 bis 8',
-      verstecke((alt) => [...alt, { kennung: 'oma', x: 1, y: 0 }]),
+      'Es sind 9 Figuren statt 3 bis 8',
+      verstecke((alt) => [
+        ...alt,
+        { kennung: 'oma', x: 1, y: 0 },
+        { kennung: 'eisesser', x: 1, y: 0 },
+      ]),
     ],
     ['Goldsterne: „23“ statt „123“', teile({ sterne: gut.teile.sterne.slice(1) })],
     [
@@ -85,6 +91,19 @@ describe('pruefeKarte', () => {
     [
       'Der Buntstift 5 steckt in einem Hindernis',
       { stifte: [{ id: '5', x: 1220, y: 50 }, ...gut.stifte.slice(1)] },
+    ],
+    [
+      'Spielzeug „dose“ bei x = 470 steckt in einem Hindernis',
+      {
+        spielzeug: [
+          { bild: 'dose', x: 470, y: 0 },
+          { bild: 'ball', x: 420, y: 0 },
+        ],
+        ...teile({
+          tore: [{ gruppe: 'rot', flaeche: { links: 480, rechts: 500, unten: 0, oben: 90 } }],
+          schalter: [{ gruppe: 'rot', x: 1, y: 0 }],
+        }),
+      },
     ],
   ])('bemängelt: %s', (mangel, aenderung) => {
     expect(pruefeKarte({ ...gut, ...aenderung })).toEqual([mangel]);

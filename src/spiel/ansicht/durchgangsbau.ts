@@ -4,6 +4,10 @@ import lauf3 from '../../../karten/durchlauf/level3-alles-gefunden.json';
 import lauf4 from '../../../karten/durchlauf/level4-alles-gefunden.json';
 import lauf5 from '../../../karten/durchlauf/level5-alles-gefunden.json';
 import lauf6 from '../../../karten/durchlauf/level6-alles-gefunden.json';
+import lauf7 from '../../../karten/durchlauf/level7-alles-gefunden.json';
+import lauf8 from '../../../karten/durchlauf/level8-alles-gefunden.json';
+import lauf9 from '../../../karten/durchlauf/level9-alles-gefunden.json';
+import lauf10 from '../../../karten/durchlauf/level10-alles-gefunden.json';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { leseAufzeichnung } from '../kern/aufzeichnung.ts';
 import { Durchgang } from '../kern/durchgang.ts';
@@ -17,7 +21,18 @@ import type { Punkt } from '../kern/welt.ts';
 import type { Fortschritt } from '../netz/fortschritt.ts';
 import type { Levelwahl } from './levelwahl.ts';
 
-const LAEUFE: readonly unknown[] = [lauf1, lauf2, lauf3, lauf4, lauf5, lauf6];
+const LAEUFE: readonly unknown[] = [
+  lauf1,
+  lauf2,
+  lauf3,
+  lauf4,
+  lauf5,
+  lauf6,
+  lauf7,
+  lauf8,
+  lauf9,
+  lauf10,
+];
 /** Ab Level 2 rechnen die Aufzeichnungen mit den Figuren, die etwas Besonderes können. */
 const KOENNER: readonly Figurkennung[] = ['pupsmann', 'superhund', 'muellmann'];
 

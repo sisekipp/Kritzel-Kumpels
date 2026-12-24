@@ -67,6 +67,7 @@ function baueLevel(karte: Tiledkarte): Level {
     verstecke: ebene('figuren').map(leseVersteck),
     ruecksetzpunkte: ebene('ruecksetzpunkte').map(fundort),
     deko: ebene('deko').map(leseDeko),
+    spielzeug: ebene('spielzeug').map(leseDeko),
     teile,
     start: einziger(ebene('orte'), 'start'),
     ziel: einziger(ebene('orte'), 'ziel'),

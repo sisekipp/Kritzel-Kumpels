@@ -17,6 +17,10 @@ export const LEVELVERZEICHNIS: readonly [Leveleintrag, ...Leveleintrag[]] = [
   { nummer: 4, name: 'Schnee und Eis', welt: 'winter' },
   { nummer: 5, name: 'Die Geisterburg', welt: 'burg' },
   { nummer: 6, name: 'Im Weltraum', welt: 'weltraum' },
+  { nummer: 7, name: 'Im Dschungel', welt: 'dschungel' },
+  { nummer: 8, name: 'Naschland', welt: 'naschland' },
+  { nummer: 9, name: 'Auf dem Jahrmarkt', welt: 'jahrmarkt' },
+  { nummer: 10, name: 'Dinotal', welt: 'dinotal' },
 ];
 
 export function findeLevel(nummer: number): Leveleintrag | undefined {

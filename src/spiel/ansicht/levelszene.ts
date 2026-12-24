@@ -5,6 +5,7 @@ import { ZAUBERDAUER } from '../kern/spielfigur.ts';
 import { SCHRITT_MS, Zeitschritt } from '../kern/zeitschritt.ts';
 import type { Anhalter } from './anhalter.ts';
 import { Bauteilschau } from './bauteile/bauteilschau.ts';
+import { Belebung } from './belebung.ts';
 import { Bewegungsschau } from './bewegungsschau.ts';
 import { Buehne } from './buehne.ts';
 import { Effekte } from './effekte.ts';
@@ -19,6 +20,7 @@ import type { Levelwahl } from './levelwahl.ts';
 import { Mitwirkender } from './mitwirkender.ts';
 import { WELTBILDER } from './papier/welten/index.ts';
 import type { Qualitaet } from './qualitaetssteuerung.ts';
+import { Spielzeug, SPIELZEUGPHYSIK } from './spielzeug.ts';
 import { meldeBereit, meldeLevelort } from './testspuren.ts';
 
 const LAENGSTES_BILD_S = 0.1;
@@ -43,6 +45,8 @@ interface Levelumgebung {
 interface Aufbau {
   readonly durchgang: Durchgang;
   readonly buehne: Buehne;
+  readonly belebung: Belebung;
+  readonly spielzeug: Spielzeug;
   readonly fundstuecke: Fundstuecke;
   readonly bauteile: Bauteilschau;
   readonly kumpel: Kumpelreihe;
@@ -58,7 +62,7 @@ export class Levelszene extends Phaser.Scene {
   #aufbau: Aufbau | undefined;
 
   constructor(umgebung: Levelumgebung) {
-    super('level');
+    super({ key: 'level', physics: SPIELZEUGPHYSIK });
     this.#umgebung = umgebung;
   }
 
@@ -81,7 +85,8 @@ export class Levelszene extends Phaser.Scene {
       return;
     }
     const aufbau = this.#aufbau;
-    const { durchgang, buehne, fundstuecke, bauteile, kumpel, spieler } = aufbau;
+    const { durchgang, buehne, belebung, spielzeug, fundstuecke, bauteile, kumpel, spieler } =
+      aufbau;
     this.#umgebung.qualitaet.pruefe(deltaMs, (stufe) => buehne.setzeStufe(stufe));
     for (let i = this.#zeit.vergangen(deltaMs); i > 0; i -= 1) {
       this.#schreite(aufbau);
@@ -92,12 +97,22 @@ export class Levelszene extends Phaser.Scene {
     kumpel.zeige(durchgang.welt, anteil, vergangenS);
     buehne.folge(gezeigt.x);
     fundstuecke.zeige(this.cameras.main.worldView, zeitMs / 1000, vergangenS);
-    const { broesel, zauber: rest } = durchgang.spieler.figur;
+    const { broesel, ritte, zauber: rest } = durchgang.spieler.figur;
     // Am Ziel ist der Zauber vorbei, auch wenn er noch nicht abgelaufen war
     const zauber = durchgang.zustand.geschafft ? 0 : rest;
     // Wie die Figuren hinkt alles Bewegliche höchstens einen Schritt hinterher
     const uhr = Math.max(0, durchgang.uhr - 1 + anteil);
-    bauteile.zeige({ uhr, sekunden: zeitMs / 1000, broesel, zaubert: zauber > 0 });
+    bauteile.zeige({
+      uhr,
+      sekunden: zeitMs / 1000,
+      broesel,
+      ritte,
+      zaubert: zauber > 0,
+      figurX: gezeigt.x,
+      vergangenS,
+    });
+    belebung.zeige(zeitMs / 1000, this.cameras.main.scrollX, buehne.sichtbreite);
+    spielzeug.zeige();
     this.#umgebung.melder.zauber(zauber / ZAUBERDAUER);
     meldeLevelort(gezeigt);
   }
@@ -128,26 +143,29 @@ export class Levelszene extends Phaser.Scene {
     const { level, zustand } = durchgang;
     const weltbild = WELTBILDER[wahl.eintrag.welt];
     const buehne = new Buehne(this, level.welt.breite, findeFerne(weltbild));
+    const belebung = new Belebung(this, weltbild.leben);
     baueLevelAuf(this, level, weltbild);
-    const bauteile = new Bauteilschau(this, level, zustand, weltbild.aufwind);
+    const bauteile = new Bauteilschau(this, level, zustand, weltbild);
     const fundstuecke = new Fundstuecke(this, level, zustand);
     const effekte = new Effekte(this);
+    const spielzeug = new Spielzeug(this, level, durchgang.welt);
     const kumpel = new Kumpelreihe(this, durchgang.spieler.auftritt);
     const spieler = new Mitwirkender(this, durchgang.spieler);
     bauteile.stelleVorneAuf();
     buehne.stelleVorneAuf(qualitaet.stufe, weltbild.wetter);
-    const teile = { durchgang, fundstuecke, bauteile, kumpel, spieler };
+    const teile = { belebung, spielzeug, durchgang, fundstuecke, bauteile, kumpel, spieler };
     const mittel = { bauteile, spieler, effekte, klang };
     const ereignisse = new Ereignisschau({ ...teile, effekte, klang, melder });
     return { ...teile, buehne, ereignisse, bewegungen: new Bewegungsschau(mittel) };
   }
 
-  #schreite({ durchgang, spieler, kumpel, ereignisse, bewegungen }: Aufbau): void {
+  #schreite({ durchgang, spielzeug, spieler, kumpel, ereignisse, bewegungen }: Aufbau): void {
     spieler.merke();
     if (durchgang.zustand.geschafft) {
       return;
     }
     const neue = durchgang.schreite();
+    spielzeug.schreite(durchgang.spieler.auftritt, durchgang.welt);
     kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
     bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
     ereignisse.zeige(neue);

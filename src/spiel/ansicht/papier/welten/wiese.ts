@@ -6,6 +6,7 @@ import { maleDorf, maleFerneHuegel } from '../landschaft.ts';
 import { maleKarton } from '../pappteile.ts';
 import { maleBueschel } from '../vordergrund.ts';
 import { schichte } from './ebenen.ts';
+import { NAHES } from './nahes.ts';
 import type { Weltbild } from './weltbild.ts';
 
 const ZAUN = { breite: 320, hoehe: 150 } as const;
@@ -17,6 +18,7 @@ export const WIESE: Weltbild = {
     wolken: maleWolken,
     ferne: maleFerneHuegel,
     dorf: maleDorf,
+    nah: NAHES.wiese,
     boden: WIESENBODEN,
   }),
   bueschel: maleBueschel,
@@ -41,4 +43,9 @@ export const WIESE: Weltbild = {
     fall: 1,
     dichte: 0.35,
   },
+  leben: [
+    { bild: 'schmetterling', art: 'zieht', hoehe: 430, weite: 1600, dauer: 38, mass: 0.45 },
+    { bild: 'heissluft', art: 'zieht', hoehe: 230, weite: 2600, dauer: 85, mass: 0.6 },
+    { bild: 'marienkaefer', art: 'springt', hoehe: 756, weite: 2000, dauer: 4.7, mass: 0.5 },
+  ],
 };

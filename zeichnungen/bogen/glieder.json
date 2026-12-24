@@ -1,0 +1,1949 @@
+{
+  "mass": 0.93,
+  "lid": [1392, 1527, 40],
+  "figuren": {
+    "alien": {
+      "breite": 276,
+      "hoehe": 348,
+      "auge": [168, 97, 21],
+      "glieder": [
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1549, 608],
+          "masse": [125, 149],
+          "lage": [69, 24],
+          "drehpunkt": [113, 171]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [0, 0],
+          "masse": [276, 348],
+          "lage": [0, 0],
+          "drehpunkt": [138, 348]
+        }
+      ]
+    },
+    "astronaut": {
+      "breite": 224,
+      "hoehe": 290,
+      "auge": [125, 67, 18],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [570, 1276],
+          "masse": [50, 93],
+          "lage": [22, 197],
+          "drehpunkt": [50, 212]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1142, 1274],
+          "masse": [53, 96],
+          "lage": [66, 194],
+          "drehpunkt": [90, 212]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [279, 334],
+          "masse": [124, 188],
+          "lage": [100, 88],
+          "drehpunkt": [103, 160]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1375, 763],
+          "masse": [169, 139],
+          "lage": [0, 0],
+          "drehpunkt": [74, 133]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1890, 601],
+          "masse": [126, 153],
+          "lage": [2, 119],
+          "drehpunkt": [112, 290]
+        }
+      ]
+    },
+    "bananenmann": {
+      "breite": 240,
+      "hoehe": 337,
+      "auge": [139, 94, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [816, 1464],
+          "masse": [44, 61],
+          "lage": [33, 276],
+          "drehpunkt": [56, 280]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [622, 1465],
+          "masse": [46, 60],
+          "lage": [71, 276],
+          "drehpunkt": [91, 280]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [393, 650],
+          "masse": [113, 143],
+          "lage": [127, 73],
+          "drehpunkt": [127, 172]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [451, 0],
+          "masse": [185, 284],
+          "lage": [0, 0],
+          "drehpunkt": [120, 337]
+        }
+      ]
+    },
+    "bauarbeiter": {
+      "breite": 220,
+      "hoehe": 235,
+      "auge": [110, 59, 18],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1055, 1374],
+          "masse": [48, 81],
+          "lage": [10, 152],
+          "drehpunkt": [36, 165]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1722, 1373],
+          "masse": [52, 85],
+          "lage": [52, 150],
+          "drehpunkt": [75, 165]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [351, 935],
+          "masse": [133, 126],
+          "lage": [87, 42],
+          "drehpunkt": [88, 127]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1314, 1163],
+          "masse": [135, 109],
+          "lage": [0, 0],
+          "drehpunkt": [57, 103]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [332, 1284],
+          "masse": [95, 92],
+          "lage": [10, 92],
+          "drehpunkt": [110, 235]
+        }
+      ]
+    },
+    "dackel": {
+      "breite": 300,
+      "hoehe": 121,
+      "auge": [249, 22, 15],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [718, 1526],
+          "masse": [45, 44],
+          "lage": [10, 75],
+          "drehpunkt": [32, 80]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [523, 1525],
+          "masse": [45, 49],
+          "lage": [194, 72],
+          "drehpunkt": [216, 80]
+        },
+        {
+          "rolle": "schweif",
+          "schwer": false,
+          "bogen": [127, 1490],
+          "masse": [27, 41],
+          "lage": [0, 19],
+          "drehpunkt": [21, 56]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [690, 1273],
+          "masse": [102, 97],
+          "lage": [198, 0],
+          "drehpunkt": [216, 56]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1722, 1461],
+          "masse": [297, 78],
+          "lage": [3, 27],
+          "drehpunkt": [150, 121]
+        }
+      ]
+    },
+    "eisesser": {
+      "breite": 207,
+      "hoehe": 312,
+      "auge": [114, 128, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [795, 1273],
+          "masse": [55, 97],
+          "lage": [2, 215],
+          "drehpunkt": [31, 231]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [126, 1212],
+          "masse": [59, 99],
+          "lage": [51, 212],
+          "drehpunkt": [77, 231]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [639, 0],
+          "masse": [123, 248],
+          "lage": [84, 0],
+          "drehpunkt": [87, 206]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [271, 1064],
+          "masse": [140, 113],
+          "lage": [0, 71],
+          "drehpunkt": [56, 178]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [925, 1278],
+          "masse": [104, 93],
+          "lage": [5, 163],
+          "drehpunkt": [104, 312]
+        }
+      ]
+    },
+    "fastfood": {
+      "breite": 238,
+      "hoehe": 274,
+      "auge": [107, 58, 21],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [877, 1373],
+          "masse": [45, 85],
+          "lage": [6, 189],
+          "drehpunkt": [30, 203]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1777, 1373],
+          "masse": [50, 85],
+          "lage": [45, 189],
+          "drehpunkt": [68, 203]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [1819, 214],
+          "masse": [160, 209],
+          "lage": [78, 40],
+          "drehpunkt": [79, 140]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [414, 1064],
+          "masse": [141, 113],
+          "lage": [0, 0],
+          "drehpunkt": [48, 104]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [900, 771],
+          "masse": [89, 134],
+          "lage": [5, 91],
+          "drehpunkt": [119, 274]
+        }
+      ]
+    },
+    "feuerwehrmann": {
+      "breite": 288,
+      "hoehe": 329,
+      "auge": [124, 79, 20],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [871, 1166],
+          "masse": [42, 102],
+          "lage": [30, 227],
+          "drehpunkt": [52, 243]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [230, 1180],
+          "masse": [48, 102],
+          "lage": [66, 227],
+          "drehpunkt": [88, 243]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [1145, 0],
+          "masse": [193, 241],
+          "lage": [95, 55],
+          "drehpunkt": [95, 165]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1887, 757],
+          "masse": [156, 141],
+          "lage": [0, 0],
+          "drehpunkt": [69, 132]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [298, 525],
+          "masse": [92, 154],
+          "lage": [27, 116],
+          "drehpunkt": [144, 329]
+        }
+      ]
+    },
+    "fussballer": {
+      "breite": 197,
+      "hoehe": 274,
+      "auge": [104, 63, 18],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1309, 1373],
+          "masse": [43, 83],
+          "lage": [7, 191],
+          "drehpunkt": [32, 206]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1932, 1373],
+          "masse": [51, 83],
+          "lage": [44, 191],
+          "drehpunkt": [65, 206]
+        },
+        {
+          "rolle": "rad",
+          "schwer": false,
+          "bogen": [1499, 1374],
+          "masse": [81, 81],
+          "lage": [112, 187],
+          "drehpunkt": [153, 227]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [322, 1463],
+          "masse": [64, 70],
+          "lage": [72, 94],
+          "drehpunkt": [75, 137]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1772, 1038],
+          "masse": [130, 124],
+          "lage": [0, 0],
+          "drehpunkt": [47, 115]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [801, 911],
+          "masse": [83, 126],
+          "lage": [8, 102],
+          "drehpunkt": [99, 274]
+        }
+      ]
+    },
+    "gassigeher": {
+      "breite": 266,
+      "hoehe": 300,
+      "auge": [109, 75, 21],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [775, 1373],
+          "masse": [45, 88],
+          "lage": [9, 210],
+          "drehpunkt": [32, 225]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [622, 1372],
+          "masse": [47, 90],
+          "lage": [48, 207],
+          "drehpunkt": [69, 225]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [1314, 1040],
+          "masse": [136, 120],
+          "lage": [130, 180],
+          "drehpunkt": [176, 288]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [945, 1042],
+          "masse": [111, 117],
+          "lage": [77, 105],
+          "drehpunkt": [77, 153]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1153, 907],
+          "masse": [133, 129],
+          "lage": [0, 0],
+          "drehpunkt": [51, 120]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [633, 618],
+          "masse": [94, 145],
+          "lage": [7, 105],
+          "drehpunkt": [133, 300]
+        }
+      ]
+    },
+    "gassihund": {
+      "breite": 259,
+      "hoehe": 265,
+      "auge": [127, 34, 23],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [823, 1373],
+          "masse": [51, 88],
+          "lage": [19, 172],
+          "drehpunkt": [49, 188]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1599, 1373],
+          "masse": [51, 87],
+          "lage": [64, 174],
+          "drehpunkt": [87, 188]
+        },
+        {
+          "rolle": "schweif",
+          "schwer": false,
+          "bogen": [775, 1464],
+          "masse": [38, 67],
+          "lage": [1, 137],
+          "drehpunkt": [36, 191]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [1798, 617],
+          "masse": [86, 142],
+          "lage": [173, 123],
+          "drehpunkt": [212, 254]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [877, 1461],
+          "masse": [94, 75],
+          "lage": [95, 87],
+          "drehpunkt": [96, 125]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1536, 1163],
+          "masse": [164, 106],
+          "lage": [0, 0],
+          "drehpunkt": [67, 98]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [487, 935],
+          "masse": [104, 125],
+          "lage": [8, 85],
+          "drehpunkt": [130, 265]
+        }
+      ]
+    },
+    "hotdoghund": {
+      "breite": 289,
+      "hoehe": 160,
+      "auge": [249, 29, 14],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1435, 1527],
+          "masse": [48, 37],
+          "lage": [43, 123],
+          "drehpunkt": [66, 125]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [816, 1528],
+          "masse": [54, 36],
+          "lage": [164, 123],
+          "drehpunkt": [191, 125]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1188, 1464],
+          "masse": [90, 65],
+          "lage": [199, 9],
+          "drehpunkt": [214, 58]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [737, 617],
+          "masse": [289, 151],
+          "lage": [0, 0],
+          "drehpunkt": [145, 160]
+        }
+      ]
+    },
+    "kaktus": {
+      "breite": 279,
+      "hoehe": 331,
+      "auge": [153, 83, 25],
+      "glieder": [
+        {
+          "rolle": "schweif",
+          "schwer": false,
+          "bogen": [1453, 1040],
+          "masse": [51, 113],
+          "lage": [0, 86],
+          "drehpunkt": [50, 172]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [116, 829],
+          "masse": [143, 135],
+          "lage": [136, 71],
+          "drehpunkt": [137, 172]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [279, 0],
+          "masse": [169, 331],
+          "lage": [22, 0],
+          "drehpunkt": [140, 331]
+        }
+      ]
+    },
+    "klopapiermann": {
+      "breite": 244,
+      "hoehe": 362,
+      "auge": [159, 123, 22],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [83, 1212],
+          "masse": [40, 100],
+          "lage": [61, 249],
+          "drehpunkt": [82, 268]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1247, 1165],
+          "masse": [52, 103],
+          "lage": [95, 249],
+          "drehpunkt": [116, 268]
+        },
+        {
+          "rolle": "schweif",
+          "schwer": false,
+          "bogen": [794, 1166],
+          "masse": [74, 104],
+          "lage": [0, 258],
+          "drehpunkt": [66, 282]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1113, 447],
+          "masse": [120, 169],
+          "lage": [124, 130],
+          "drehpunkt": [127, 214]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1747, 426],
+          "masse": [140, 188],
+          "lage": [44, 0],
+          "drehpunkt": [98, 177]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [532, 646],
+          "masse": [90, 143],
+          "lage": [53, 157],
+          "drehpunkt": [122, 362]
+        }
+      ]
+    },
+    "koch": {
+      "breite": 250,
+      "hoehe": 325,
+      "auge": [128, 101, 20],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1599, 1272],
+          "masse": [51, 98],
+          "lage": [17, 227],
+          "drehpunkt": [44, 244]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1653, 1272],
+          "masse": [52, 98],
+          "lage": [62, 227],
+          "drehpunkt": [85, 244]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1153, 1039],
+          "masse": [158, 123],
+          "lage": [92, 105],
+          "drehpunkt": [95, 192]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [932, 448],
+          "masse": [150, 166],
+          "lage": [3, 0],
+          "drehpunkt": [65, 156]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1547, 901],
+          "masse": [94, 133],
+          "lage": [18, 137],
+          "drehpunkt": [125, 325]
+        }
+      ]
+    },
+    "koenig": {
+      "breite": 211,
+      "hoehe": 287,
+      "auge": [137, 86, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1359, 1275],
+          "masse": [40, 94],
+          "lage": [37, 192],
+          "drehpunkt": [58, 210]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [623, 1276],
+          "masse": [52, 93],
+          "lage": [71, 192],
+          "drehpunkt": [93, 210]
+        },
+        {
+          "rolle": "umhang",
+          "schwer": false,
+          "bogen": [1663, 430],
+          "masse": [51, 152],
+          "lage": [0, 135],
+          "drehpunkt": [46, 144]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [0, 988],
+          "masse": [109, 124],
+          "lage": [102, 98],
+          "drehpunkt": [103, 172]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1029, 619],
+          "masse": [141, 144],
+          "lage": [20, 0],
+          "drehpunkt": [72, 138]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1549, 760],
+          "masse": [95, 138],
+          "lage": [30, 124],
+          "drehpunkt": [106, 287]
+        }
+      ]
+    },
+    "muellmann": {
+      "breite": 213,
+      "hoehe": 276,
+      "auge": [113, 58, 17],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1135, 1373],
+          "masse": [49, 88],
+          "lage": [7, 187],
+          "drehpunkt": [33, 201]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [0, 1332],
+          "masse": [55, 91],
+          "lage": [50, 185],
+          "drehpunkt": [71, 201]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [1486, 0],
+          "masse": [135, 219],
+          "lage": [78, 55],
+          "drehpunkt": [81, 146]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [594, 1041],
+          "masse": [138, 119],
+          "lage": [0, 0],
+          "drehpunkt": [51, 110]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [532, 486],
+          "masse": [98, 157],
+          "lage": [9, 97],
+          "drehpunkt": [107, 276]
+        }
+      ]
+    },
+    "oma": {
+      "breite": 261,
+      "hoehe": 293,
+      "auge": [115, 79, 18],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [618, 1528],
+          "masse": [48, 36],
+          "lage": [7, 249],
+          "drehpunkt": [37, 252]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1188, 1532],
+          "masse": [64, 36],
+          "lage": [49, 249],
+          "drehpunkt": [74, 252]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [0, 549],
+          "masse": [173, 154],
+          "lage": [88, 139],
+          "drehpunkt": [91, 164]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [116, 967],
+          "masse": [152, 126],
+          "lage": [0, 0],
+          "drehpunkt": [52, 120]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1287, 440],
+          "masse": [118, 170],
+          "lage": [0, 106],
+          "drehpunkt": [131, 293]
+        }
+      ]
+    },
+    "pirat": {
+      "breite": 226,
+      "hoehe": 300,
+      "auge": [124, 78, 20],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1452, 1276],
+          "masse": [48, 93],
+          "lage": [25, 207],
+          "drehpunkt": [52, 222]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [430, 1284],
+          "masse": [51, 92],
+          "lage": [67, 207],
+          "drehpunkt": [87, 222]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [1890, 426],
+          "masse": [132, 172],
+          "lage": [94, 92],
+          "drehpunkt": [93, 162]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1647, 767],
+          "masse": [143, 138],
+          "lage": [7, 0],
+          "drehpunkt": [68, 129]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [199, 525],
+          "masse": [96, 156],
+          "lage": [24, 112],
+          "drehpunkt": [113, 300]
+        }
+      ]
+    },
+    "pizzabote": {
+      "breite": 268,
+      "hoehe": 287,
+      "auge": [107, 69, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [188, 1285],
+          "masse": [44, 92],
+          "lage": [7, 195],
+          "drehpunkt": [32, 210]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [235, 1285],
+          "masse": [49, 92],
+          "lage": [45, 195],
+          "drehpunkt": [67, 210]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [0, 351],
+          "masse": [196, 195],
+          "lage": [72, 0],
+          "drehpunkt": [75, 164]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [558, 1163],
+          "masse": [129, 110],
+          "lage": [0, 14],
+          "drehpunkt": [48, 115]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [262, 829],
+          "masse": [86, 132],
+          "lage": [6, 101],
+          "drehpunkt": [134, 287]
+        }
+      ]
+    },
+    "polizist": {
+      "breite": 214,
+      "hoehe": 267,
+      "auge": [118, 69, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1198, 1372],
+          "masse": [45, 89],
+          "lage": [14, 178],
+          "drehpunkt": [39, 192]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [570, 1372],
+          "masse": [49, 91],
+          "lage": [53, 176],
+          "drehpunkt": [73, 192]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1236, 613],
+          "masse": [136, 149],
+          "lage": [78, 37],
+          "drehpunkt": [81, 147]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [801, 1040],
+          "masse": [141, 123],
+          "lage": [2, 0],
+          "drehpunkt": [56, 115]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1059, 1042],
+          "masse": [87, 116],
+          "lage": [11, 98],
+          "drehpunkt": [107, 267]
+        }
+      ]
+    },
+    "pupsmann": {
+      "breite": 205,
+      "hoehe": 271,
+      "auge": [172, 60, 21],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [126, 1314],
+          "masse": [45, 92],
+          "lage": [71, 179],
+          "drehpunkt": [94, 195]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [484, 1373],
+          "masse": [50, 90],
+          "lage": [110, 181],
+          "drehpunkt": [130, 195]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [1964, 901],
+          "masse": [79, 128],
+          "lage": [0, 125],
+          "drehpunkt": [41, 244]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1055, 1458],
+          "masse": [61, 77],
+          "lage": [140, 97],
+          "drehpunkt": [141, 144]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1619, 1040],
+          "masse": [133, 120],
+          "lage": [64, 0],
+          "drehpunkt": [113, 111]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [737, 449],
+          "masse": [125, 162],
+          "lage": [37, 96],
+          "drehpunkt": [103, 271]
+        }
+      ]
+    },
+    "ritter": {
+      "breite": 238,
+      "hoehe": 303,
+      "auge": [145, 91, 19],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1402, 1275],
+          "masse": [47, 94],
+          "lage": [42, 209],
+          "drehpunkt": [67, 224]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1708, 1273],
+          "masse": [55, 97],
+          "lage": [83, 206],
+          "drehpunkt": [105, 224]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1624, 218],
+          "masse": [120, 209],
+          "lage": [117, 65],
+          "drehpunkt": [117, 176]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [176, 684],
+          "masse": [174, 142],
+          "lage": [0, 0],
+          "drehpunkt": [86, 136]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [0, 706],
+          "masse": [113, 142],
+          "lage": [30, 118],
+          "drehpunkt": [119, 303]
+        }
+      ]
+    },
+    "roboter": {
+      "breite": 214,
+      "hoehe": 325,
+      "auge": [118, 94, 17],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [974, 1461],
+          "masse": [49, 72],
+          "lage": [5, 253],
+          "drehpunkt": [33, 257]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [261, 1463],
+          "masse": [58, 72],
+          "lage": [48, 253],
+          "drehpunkt": [74, 257]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [112, 1096],
+          "masse": [115, 113],
+          "lage": [99, 136],
+          "drehpunkt": [101, 185]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1408, 608],
+          "masse": [138, 152],
+          "lage": [4, 0],
+          "drehpunkt": [51, 150]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [0, 851],
+          "masse": [113, 134],
+          "lage": [0, 130],
+          "drehpunkt": [107, 325]
+        }
+      ]
+    },
+    "rockstar": {
+      "breite": 284,
+      "hoehe": 321,
+      "auge": [139, 90, 23],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1198, 1273],
+          "masse": [44, 96],
+          "lage": [36, 224],
+          "drehpunkt": [60, 241]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [0, 1230],
+          "masse": [60, 99],
+          "lage": [74, 222],
+          "drehpunkt": [95, 241]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1032, 1278],
+          "masse": [100, 93],
+          "lage": [159, 0],
+          "drehpunkt": [210, 45]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [451, 287],
+          "masse": [179, 196],
+          "lage": [102, 100],
+          "drehpunkt": [102, 170]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1793, 903],
+          "masse": [168, 132],
+          "lage": [0, 12],
+          "drehpunkt": [80, 138]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1677, 617],
+          "masse": [118, 147],
+          "lage": [3, 122],
+          "drehpunkt": [142, 321]
+        }
+      ]
+    },
+    "schlafwandler": {
+      "breite": 289,
+      "hoehe": 327,
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [871, 1271],
+          "masse": [51, 99],
+          "lage": [53, 225],
+          "drehpunkt": [81, 242]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1766, 1273],
+          "masse": [52, 97],
+          "lage": [98, 225],
+          "drehpunkt": [121, 242]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [690, 1163],
+          "masse": [101, 107],
+          "lage": [188, 0],
+          "drehpunkt": [243, 46]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [900, 908],
+          "masse": [66, 127],
+          "lage": [188, 200],
+          "drehpunkt": [220, 314]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [671, 1465],
+          "masse": [87, 58],
+          "lage": [130, 148],
+          "drehpunkt": [133, 183]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1331, 905],
+          "masse": [192, 132],
+          "lage": [0, 21],
+          "drehpunkt": [104, 147]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [625, 766],
+          "masse": [94, 138],
+          "lage": [54, 131],
+          "drehpunkt": [145, 327]
+        }
+      ]
+    },
+    "schneemann": {
+      "breite": 240,
+      "hoehe": 335,
+      "auge": [154, 87, 19],
+      "glieder": [
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1703, 1163],
+          "masse": [46, 106],
+          "lage": [0, 49],
+          "drehpunkt": [24, 97]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1499, 1458],
+          "masse": [68, 77],
+          "lage": [172, 31],
+          "drehpunkt": [206, 67]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1653, 1373],
+          "masse": [66, 87],
+          "lage": [141, 114],
+          "drehpunkt": [142, 171]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1173, 765],
+          "masse": [155, 139],
+          "lage": [40, 0],
+          "drehpunkt": [94, 137]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1819, 0],
+          "masse": [136, 211],
+          "lage": [25, 124],
+          "drehpunkt": [120, 335]
+        }
+      ]
+    },
+    "spaghettimann": {
+      "breite": 231,
+      "hoehe": 312,
+      "auge": [139, 100, 21],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [518, 1276],
+          "masse": [49, 94],
+          "lage": [35, 218],
+          "drehpunkt": [62, 234]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1821, 1273],
+          "masse": [49, 97],
+          "lage": [78, 215],
+          "drehpunkt": [99, 234]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1644, 908],
+          "masse": [125, 129],
+          "lage": [106, 95],
+          "drehpunkt": [109, 184]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1498, 430],
+          "masse": [162, 175],
+          "lage": [0, 0],
+          "drehpunkt": [81, 153]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1526, 1037],
+          "masse": [90, 121],
+          "lage": [36, 138],
+          "drehpunkt": [116, 312]
+        }
+      ]
+    },
+    "superhund": {
+      "breite": 242,
+      "hoehe": 177,
+      "auge": [198, 32, 17],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [571, 1525],
+          "masse": [44, 47],
+          "lage": [58, 92],
+          "drehpunkt": [80, 99]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [671, 1526],
+          "masse": [44, 47],
+          "lage": [140, 92],
+          "drehpunkt": [162, 99]
+        },
+        {
+          "rolle": "umhang",
+          "schwer": false,
+          "bogen": [1570, 1463],
+          "masse": [148, 70],
+          "lage": [0, 5],
+          "drehpunkt": [145, 53]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [158, 1463],
+          "masse": [100, 73],
+          "lage": [142, 9],
+          "drehpunkt": [155, 67]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [945, 1162],
+          "masse": [194, 113],
+          "lage": [0, 61],
+          "drehpunkt": [121, 177]
+        }
+      ]
+    },
+    "taucher": {
+      "breite": 253,
+      "hoehe": 329,
+      "auge": [139, 86, 23],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [0, 1115],
+          "masse": [80, 112],
+          "lage": [0, 217],
+          "drehpunkt": [63, 234]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1453, 1161],
+          "masse": [80, 112],
+          "lage": [74, 217],
+          "drehpunkt": [93, 234]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1986, 1373],
+          "masse": [53, 82],
+          "lage": [140, 0],
+          "drehpunkt": [167, 36]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [287, 1379],
+          "masse": [152, 81],
+          "lage": [101, 123],
+          "drehpunkt": [104, 168]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [992, 907],
+          "masse": [158, 132],
+          "lage": [7, 14],
+          "drehpunkt": [78, 141]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [513, 792],
+          "masse": [95, 134],
+          "lage": [25, 126],
+          "drehpunkt": [127, 329]
+        }
+      ]
+    },
+    "taxifahrer": {
+      "breite": 377,
+      "hoehe": 280,
+      "auge": [177, 45, 23],
+      "glieder": [
+        {
+          "rolle": "rad",
+          "schwer": false,
+          "bogen": [1119, 1464],
+          "masse": [66, 66],
+          "lage": [34, 202],
+          "drehpunkt": [67, 235]
+        },
+        {
+          "rolle": "rad",
+          "schwer": false,
+          "bogen": [389, 1463],
+          "masse": [69, 68],
+          "lage": [239, 201],
+          "drehpunkt": [273, 235]
+        },
+        {
+          "rolle": "arm",
+          "schwer": true,
+          "bogen": [0, 1502],
+          "masse": [124, 52],
+          "lage": [155, 70],
+          "drehpunkt": [158, 118]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [332, 1180],
+          "masse": [136, 101],
+          "lage": [68, 0],
+          "drehpunkt": [121, 98]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [765, 0],
+          "masse": [377, 245],
+          "lage": [0, 35],
+          "drehpunkt": [189, 280]
+        }
+      ]
+    },
+    "tierarzt": {
+      "breite": 309,
+      "hoehe": 289,
+      "auge": [114, 46, 22],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [63, 1315],
+          "masse": [46, 92],
+          "lage": [6, 184],
+          "drehpunkt": [32, 199]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1296, 1275],
+          "masse": [60, 95],
+          "lage": [46, 184],
+          "drehpunkt": [68, 199]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [1624, 0],
+          "masse": [192, 215],
+          "lage": [117, 74],
+          "drehpunkt": [216, 277]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [461, 1466],
+          "masse": [59, 58],
+          "lage": [86, 110],
+          "drehpunkt": [83, 130]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1752, 1165],
+          "masse": [143, 105],
+          "lage": [0, 0],
+          "drehpunkt": [49, 98]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [633, 445],
+          "masse": [101, 170],
+          "lage": [8, 84],
+          "drehpunkt": [155, 289]
+        }
+      ]
+    },
+    "vampir": {
+      "breite": 274,
+      "hoehe": 301,
+      "auge": [151, 78, 22],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [461, 1527],
+          "masse": [34, 43],
+          "lage": [65, 258],
+          "drehpunkt": [82, 262]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1355, 1527],
+          "masse": [34, 43],
+          "lage": [93, 258],
+          "drehpunkt": [110, 262]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1355, 1467],
+          "masse": [113, 57],
+          "lage": [161, 0],
+          "drehpunkt": [219, 24]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [611, 907],
+          "masse": [94, 131],
+          "lage": [150, 66],
+          "drehpunkt": [145, 166]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1359, 1372],
+          "masse": [137, 92],
+          "lage": [44, 32],
+          "drehpunkt": [93, 120]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [932, 248],
+          "masse": [178, 197],
+          "lage": [0, 102],
+          "drehpunkt": [137, 301]
+        }
+      ]
+    },
+    "weihnachtsmann": {
+      "breite": 247,
+      "hoehe": 327,
+      "auge": [168, 105, 20],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1247, 1271],
+          "masse": [46, 99],
+          "lage": [66, 228],
+          "drehpunkt": [89, 245]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1536, 1272],
+          "masse": [60, 99],
+          "lage": [106, 228],
+          "drehpunkt": [131, 245]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1905, 1163],
+          "masse": [98, 106],
+          "lage": [148, 117],
+          "drehpunkt": [146, 193]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1341, 228],
+          "masse": [154, 209],
+          "lage": [34, 0],
+          "drehpunkt": [111, 147]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [765, 248],
+          "masse": [164, 198],
+          "lage": [0, 127],
+          "drehpunkt": [124, 327]
+        }
+      ]
+    },
+    "youtuber": {
+      "breite": 244,
+      "hoehe": 282,
+      "auge": [112, 68, 22],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [672, 1373],
+          "masse": [45, 89],
+          "lage": [7, 191],
+          "drehpunkt": [32, 206]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [720, 1373],
+          "masse": [52, 89],
+          "lage": [46, 191],
+          "drehpunkt": [70, 206]
+        },
+        {
+          "rolle": "begleiter",
+          "schwer": false,
+          "bogen": [639, 251],
+          "masse": [102, 191],
+          "lage": [142, 91],
+          "drehpunkt": [205, 271]
+        },
+        {
+          "rolle": "schwebt",
+          "schwer": false,
+          "bogen": [1830, 1373],
+          "masse": [99, 85],
+          "lage": [141, 0],
+          "drehpunkt": [190, 39]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [174, 1380],
+          "masse": [68, 80],
+          "lage": [77, 101],
+          "drehpunkt": [76, 158]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1905, 1038],
+          "masse": [137, 122],
+          "lage": [0, 2],
+          "drehpunkt": [49, 116]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [708, 911],
+          "masse": [90, 127],
+          "lage": [6, 102],
+          "drehpunkt": [122, 282]
+        }
+      ]
+    },
+    "zauberer": {
+      "breite": 220,
+      "hoehe": 332,
+      "auge": [125, 116, 20],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [471, 1180],
+          "masse": [44, 101],
+          "lage": [25, 229],
+          "drehpunkt": [48, 246]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1142, 1165],
+          "masse": [52, 106],
+          "lage": [63, 226],
+          "drehpunkt": [85, 246]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [406, 486],
+          "masse": [123, 161],
+          "lage": [94, 74],
+          "drehpunkt": [95, 203]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1341, 0],
+          "masse": [142, 225],
+          "lage": [6, 0],
+          "drehpunkt": [66, 156]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [722, 771],
+          "masse": [89, 137],
+          "lage": [23, 136],
+          "drehpunkt": [110, 332]
+        }
+      ]
+    },
+    "original1": {
+      "breite": 91,
+      "hoehe": 317,
+      "auge": [72, 133, 10],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [537, 1441],
+          "masse": [28, 64],
+          "lage": [8, 252],
+          "drehpunkt": [23, 255]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [537, 1373],
+          "masse": [27, 65],
+          "lage": [30, 252],
+          "drehpunkt": [42, 255]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [568, 1466],
+          "masse": [36, 56],
+          "lage": [52, 147],
+          "drehpunkt": [54, 171]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [199, 351],
+          "masse": [77, 159],
+          "lage": [9, 9],
+          "drehpunkt": [39, 162]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [735, 1041],
+          "masse": [52, 108],
+          "lage": [9, 152],
+          "drehpunkt": [46, 317]
+        }
+      ]
+    },
+    "original2": {
+      "breite": 191,
+      "hoehe": 220,
+      "auge": [117, 31, 17],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [0, 1426],
+          "masse": [40, 73],
+          "lage": [15, 147],
+          "drehpunkt": [38, 158]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [1309, 1459],
+          "masse": [43, 73],
+          "lage": [49, 147],
+          "drehpunkt": [68, 158]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1898, 1272],
+          "masse": [108, 98],
+          "lage": [83, 39],
+          "drehpunkt": [86, 106]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [925, 1374],
+          "masse": [127, 84],
+          "lage": [15, 0],
+          "drehpunkt": [59, 77]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [814, 771],
+          "masse": [83, 137],
+          "lage": [15, 61],
+          "drehpunkt": [96, 220]
+        }
+      ]
+    },
+    "original3": {
+      "breite": 201,
+      "hoehe": 288,
+      "auge": [143, 58, 18],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [112, 1409],
+          "masse": [43, 78],
+          "lage": [8, 210],
+          "drehpunkt": [32, 225]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [58, 1410],
+          "masse": [42, 78],
+          "lage": [45, 210],
+          "drehpunkt": [63, 225]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1029, 766],
+          "masse": [115, 138],
+          "lage": [78, 115],
+          "drehpunkt": [80, 173]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [353, 796],
+          "masse": [157, 136],
+          "lage": [16, 3],
+          "drehpunkt": [60, 132]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1798, 762],
+          "masse": [78, 138],
+          "lage": [11, 120],
+          "drehpunkt": [101, 288]
+        }
+      ]
+    },
+    "original4": {
+      "breite": 169,
+      "hoehe": 410,
+      "auge": [140, 127, 15],
+      "glieder": [
+        {
+          "rolle": "beinHinten",
+          "schwer": false,
+          "bogen": [1197, 1165],
+          "masse": [47, 105],
+          "lage": [47, 303],
+          "drehpunkt": [73, 324]
+        },
+        {
+          "rolle": "beinVorn",
+          "schwer": false,
+          "bogen": [281, 1180],
+          "masse": [48, 102],
+          "lage": [88, 303],
+          "drehpunkt": [108, 324]
+        },
+        {
+          "rolle": "arm",
+          "schwer": false,
+          "bogen": [1246, 1373],
+          "masse": [60, 88],
+          "lage": [109, 172],
+          "drehpunkt": [113, 217]
+        },
+        {
+          "rolle": "kopf",
+          "schwer": false,
+          "bogen": [1145, 244],
+          "masse": [139, 200],
+          "lage": [17, 0],
+          "drehpunkt": [78, 193]
+        },
+        {
+          "rolle": "rumpf",
+          "schwer": false,
+          "bogen": [1498, 222],
+          "masse": [98, 198],
+          "lage": [37, 180],
+          "drehpunkt": [85, 410]
+        }
+      ]
+    }
+  }
+}

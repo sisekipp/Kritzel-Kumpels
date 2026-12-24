@@ -73,6 +73,7 @@ describe('leseKarte', () => {
       stifte: [{ id: '9', x: 700, y: 100 }],
       verstecke: [{ kennung: 'alien', x: 750, y: 0 }],
       ruecksetzpunkte: [{ id: '11', x: 800, y: 0 }],
+      spielzeug: [],
       deko: [{ bild: 'baum', x: 850, y: 0 }],
       teile: KEINE_BAUTEILE,
       start: { x: 100, y: 0 },

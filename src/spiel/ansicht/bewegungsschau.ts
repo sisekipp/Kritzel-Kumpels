@@ -17,7 +17,11 @@ const VORFALLKLANG: Readonly<Record<Vorfall['art'], Geraeusch>> = {
   gehuepft: 'quietsch',
   angestossen: 'stups',
   verzaubert: 'zauber',
+  gegriffen: 'stups',
 };
+
+/** So stark drückt ein Sprung die Wasseroberfläche. */
+const EINTAUCHTEMPO = 420;
 
 /** Begleitet die Bewegungen der Spielfigur mit Staub, Spritzern, Kunststücken und Geräuschen. */
 export class Bewegungsschau {
@@ -28,7 +32,7 @@ export class Bewegungsschau {
   }
 
   zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[]): void {
-    const { klang, effekte } = this.#mittel;
+    const { klang } = this.#mittel;
     vorfaelle.forEach((vorfall) => this.#zeigeVorfall(vorfall, jetzt));
     if (vorher.sichtbar !== jetzt.sichtbar) {
       if (!jetzt.sichtbar) {
@@ -37,8 +41,7 @@ export class Bewegungsschau {
       return;
     }
     if (vorher.schwimmt !== jetzt.schwimmt) {
-      klang.spiele('platsch');
-      effekte.spritze(jetzt);
+      this.#platsche(jetzt);
     }
     if (vorher.amBoden !== jetzt.amBoden && vorfaelle.length === 0) {
       this.#zeigeAbsprung(vorher.y < jetzt.y, jetzt);
@@ -46,6 +49,13 @@ export class Bewegungsschau {
     if (jetzt.einsatz && !vorher.einsatz) {
       this.#zeigeEinsatz(jetzt);
     }
+  }
+
+  #platsche(ort: Schrittpaar['jetzt']): void {
+    const { klang, effekte, bauteile } = this.#mittel;
+    klang.spiele('platsch');
+    effekte.spritze(ort);
+    bauteile.platsche(ort, ort.schwimmt ? -EINTAUCHTEMPO : EINTAUCHTEMPO);
   }
 
   #zeigeEinsatz(jetzt: Schrittpaar['jetzt']): void {
@@ -63,7 +73,7 @@ export class Bewegungsschau {
     bauteile.zeigeVorfall(vorfall);
     if (vorfall.art === 'verzaubert') {
       effekte.juble({ x: ort.x, y: ort.y + 100 }, 24);
-    } else if (vorfall.art !== 'angestossen') {
+    } else if (vorfall.art !== 'angestossen' && vorfall.art !== 'gegriffen') {
       effekte.staube(ort);
       spieler.akrobatik.schlageSalto();
     }

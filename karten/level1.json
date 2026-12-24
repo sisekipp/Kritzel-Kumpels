@@ -2200,18 +2200,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 153,
-          "name": "bananenmann",
-          "type": "",
-          "x": 13420,
-          "y": 422,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,
@@ -2579,10 +2567,70 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 19,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 185,
+          "name": "ball",
+          "type": "",
+          "x": 820,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 186,
+          "name": "klotz",
+          "type": "",
+          "x": 1472,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 187,
+          "name": "klotz",
+          "type": "",
+          "x": 1528,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 188,
+          "name": "klotz",
+          "type": "",
+          "x": 1500,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 19,
-  "nextobjectid": 185,
+  "nextlayerid": 20,
+  "nextobjectid": 189,
   "orientation": "orthogonal",
   "properties": [
     {

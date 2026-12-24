@@ -2,20 +2,24 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In sechs Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
+Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In zehn Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
 
 Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Ein geschafftes Level öffnet das nächste.
 
-| Level | Welt            | Besonderes                                             |
-| ----- | --------------- | ------------------------------------------------------ |
-| 1     | Bastelwiese     | Wunderkisten, Trampolin                                |
-| 2     | Am Strand       | Schwimmen, Wasserbälle, fahrende und bröselnde Bretter |
-| 3     | In der Stadt    | Laufbänder, Hydrant mit Aufwind, Kanone, Schalter      |
-| 4     | Schnee und Eis  | glattes Eis, Eisschollen, Gondel, Kanone               |
-| 5     | Die Geisterburg | Schalter und Tore, freundliche Geister, Aufwind        |
-| 6     | Im Weltraum     | geringe Schwerkraft, Kanone, Strahl nach oben          |
+| Level | Welt              | Besonderes                                             |
+| ----- | ----------------- | ------------------------------------------------------ |
+| 1     | Bastelwiese       | Wunderkisten, Trampolin                                |
+| 2     | Am Strand         | Schwimmen, Wasserbälle, fahrende und bröselnde Bretter |
+| 3     | In der Stadt      | Laufbänder, Hydrant mit Aufwind, Kanone, Schalter      |
+| 4     | Schnee und Eis    | glattes Eis, Eisschollen, Gondel, Kanone               |
+| 5     | Die Geisterburg   | Schalter und Tore, freundliche Geister, Aufwind        |
+| 6     | Im Weltraum       | geringe Schwerkraft, Kanone, Strahl nach oben          |
+| 7     | Im Dschungel      | an Lianen über Schluchten schwingen                    |
+| 8     | Naschland         | wackelnde Puddinge, Brausegeysire                      |
+| 9     | Auf dem Jahrmarkt | Riesenrad fahren, an Luftballons fliegen               |
+| 10    | Dinotal           | auf dem Dino reiten, Geysire, Flugsaurier              |
 
-In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt oder hüpft von selbst. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
+In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt oder hüpft von selbst. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Alle Figuren bewegen Kopf, Arme, Beine und Füße. Bälle, Dosen und Bauklötze lassen sich umrennen. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
 
 Dass alles auf einem iPad Pro der 1. Generation mit 60 Bildern pro Sekunde läuft, ist das Ziel, aber dort noch nicht gemessen.
 
@@ -33,7 +37,7 @@ pnpm dev
 
 ## Musik
 
-Jede Welt hat eine eigene Playlist mit drei Liedern, die Karte zwei. Die Titelkarte vor dem Level nennt das Lied, „Nächstes Lied“ in der Pause wechselt es. Alle Lieder sind für dieses Spiel gesetzt und stehen als Noten in `src/spiel/kern/musik/lieder.ts`; Tondateien gibt es nicht.
+Jede Welt hat eine eigene Playlist mit drei Liedern, die Karte zwei. Die Titelkarte vor dem Level nennt das Lied, „Nächstes Lied“ in der Pause wechselt es. Alle Lieder sind für dieses Spiel gesetzt und stehen als Noten in `src/spiel/kern/musik`; Tondateien gibt es nicht.
 
 ## Bedienung
 
@@ -111,10 +115,12 @@ Die Karten `karten/level1.json` bis `level6.json` lassen sich mit [Tiled](https:
 
 ### Ein Level ergänzen
 
-1. Karte `karten/level7.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
+1. Karte `karten/level11.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
 2. In `src/spiel/kern/levelverzeichnis.ts` Name und Welt eintragen, in `weltkarte.ts` die Station, `LEVELZAHL` in `src/protokoll/spielstand.ts` erhöhen.
-3. `pnpm durchlauf 7` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
-4. Eine neue Welt braucht außerdem ein Weltbild in `ansicht/papier/welten` und Lieder in `kern/musik/lieder.ts`.
+3. `pnpm durchlauf 11` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
+4. Eine neue Welt braucht außerdem ein Weltbild in `ansicht/papier/welten` mit Farben für die Titelkarte in `menue.css` und Lieder in `kern/musik`.
+
+Umfallendes Spielzeug kommt in die Punktebene `spielzeug`, erlaubt sind `ball`, `dose` und `klotz`. Es wird mit Matter.js berechnet und darf für keinen Weg nötig sein, denn die Spielregeln kennen es nicht.
 
 ## Messlauf
 

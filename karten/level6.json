@@ -1709,18 +1709,6 @@
           "point": true
         },
         {
-          "id": 60,
-          "name": "original3",
-          "type": "",
-          "x": 5830,
-          "y": 572,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 73,
           "name": "astronaut",
           "type": "",
@@ -1737,18 +1725,6 @@
           "name": "fussballer",
           "type": "",
           "x": 9850,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 123,
-          "name": "original4",
-          "type": "",
-          "x": 11150,
           "y": 872,
           "width": 0,
           "height": 0,
@@ -2074,10 +2050,46 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 20,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 146,
+          "name": "ball",
+          "type": "",
+          "x": 860,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 147,
+          "name": "ball",
+          "type": "",
+          "x": 1300,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 20,
-  "nextobjectid": 146,
+  "nextlayerid": 21,
+  "nextobjectid": 148,
   "orientation": "orthogonal",
   "properties": [
     {

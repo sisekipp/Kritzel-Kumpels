@@ -56,7 +56,7 @@ test('sammelt die Figuren am Kärtchen und lässt sich erneut spielen', async ({
   const abschluss = fenster(page, 'Geschafft!');
   await expect(abschluss).toBeVisible({ timeout: 20_000 });
   await page.keyboard.up('ArrowRight');
-  await expect(abschluss).toContainText('2 von 8 Figuren');
+  await expect(abschluss).toContainText('2 von 7 Figuren');
   await knopf(page, 'Album').click();
   await expect(fenster(page, 'Album').locator('.gefunden')).toHaveCount(3);
   await knopf(page, 'Zurück').click();

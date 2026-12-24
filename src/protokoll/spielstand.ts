@@ -5,10 +5,12 @@ export const SPIELSTANDPFAD = '/api/spielstand';
 export const MAX_SPIELSTAND_BYTES = 8 * 1024;
 export const STIFTE_JE_LEVEL = 100;
 const STERNE_JE_LEVEL = 3;
-export const LEVELZAHL = 6;
+export const LEVELZAHL = 10;
 const FORMAT = 2;
 /** Mit diesem Kopf sagt ein Gerät, welches Format es versteht. Ohne ihn ist es das alte. */
-export const FORMATKOPF = { name: 'Spielstand-Format', wert: String(FORMAT) } as const;
+export const FORMATKOPF = { name: 'Spielstand-Format', wert: `${FORMAT}.${LEVELZAHL}` } as const;
+/** Seiten aus der Zeit mit sechs Leveln schicken nur die Nummer des Formats. */
+const ERSTE_WELTKARTE = { kopf: String(FORMAT), level: 6 } as const;
 /** Bis zur Weltkarte gab es nur Level 1. Solche Stände liegen noch auf Geräten und online. */
 const ALTES_FORMAT = 1;
 /** Eine falsch gestellte Uhr darf höchstens so weit in die Zukunft zeigen. */
@@ -47,8 +49,18 @@ export const LEERER_SPIELSTAND: Spielstand = {
   zeitpunkt: 0,
 };
 
-/** Antwort für Seiten, die beim Veröffentlichen von Format 2 noch offen waren. */
-export function inAltesFormat(stand: Spielstand): object {
+/** Antwort in der Fassung, die das fragende Gerät laut seinem Kopf versteht. */
+export function fuerGeraet(stand: Spielstand, kopf: string | null): object {
+  if (kopf === FORMATKOPF.wert) {
+    return stand;
+  }
+  return kopf === ERSTE_WELTKARTE.kopf
+    ? { ...stand, level: stand.level.slice(0, ERSTE_WELTKARTE.level) }
+    : inAltesFormat(stand);
+}
+
+/** Für Seiten, die beim Veröffentlichen von Format 2 noch offen waren. */
+function inAltesFormat(stand: Spielstand): object {
   const { stifte, geschafft } = levelstand(stand, 1);
   const { figuren, zeitpunkt } = stand;
   return { format: ALTES_FORMAT, figuren, stifte, geschafft, zeitpunkt };

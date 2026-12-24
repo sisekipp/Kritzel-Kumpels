@@ -1,4 +1,7 @@
 import type { Hoehenlinie, Kasten, Punkt, Welt } from '../welt.ts';
+import { ortDesFahrbretts, unterwegs } from './bahnen.ts';
+import { reitlinien } from './reittiere.ts';
+import type { Ritte } from './reittiere.ts';
 import type { Bauteile, Broeselbrett, Fahrbrett, Tier } from './teile.ts';
 
 export const TIERMASSE = { breite: 90, hoehe: 70 } as const;
@@ -9,20 +12,6 @@ const WIEDER_DA = 210;
 
 /** Schritte seit dem ersten Betreten, je bröselndem Brett. */
 export type Broesel = ReadonlyMap<string, number>;
-
-/** Weicher Weg hin und zurück: an den Enden langsam, in der Mitte schnell. */
-function unterwegs(
-  { ort, weg, dauer }: Pick<Fahrbrett, 'ort' | 'weg' | 'dauer'>,
-  uhr: number,
-): Punkt {
-  const anteil = (1 - Math.cos((uhr / dauer) * 2 * Math.PI)) / 2;
-  return { x: ort.x + weg.x * anteil, y: ort.y + weg.y * anteil };
-}
-
-/** Linkes Ende der Oberkante zur Zeit `uhr`, gemessen in Zeitschritten seit Levelbeginn. */
-export function ortDesFahrbretts(brett: Fahrbrett, uhr: number): Punkt {
-  return unterwegs(brett, uhr);
-}
 
 /** Wo ein Tier steht und wohin es gerade schaut. */
 export function ortDesTiers(tier: Tier, uhr: number): Punkt & { readonly blick: -1 | 1 } {
@@ -65,11 +54,19 @@ export function zaehleBroesel(
   ]);
 }
 
+/** Wovon abhängt, was gerade wo trägt. */
+export interface Augenblick {
+  readonly uhr: number;
+  readonly broesel: Broesel;
+  readonly ritte: Ritte;
+  readonly zaubert: boolean;
+}
+
 /** Die Welt in diesem Augenblick, mit allem, was fährt, bröselt oder nur durch Zauber da ist. */
 export function weltImAugenblick(
   welt: Welt,
   teile: Bauteile,
-  { uhr, broesel, zaubert }: { uhr: number; broesel: Broesel; zaubert: boolean },
+  { uhr, broesel, ritte, zaubert }: Augenblick,
 ): Welt {
   const linien = [
     ...teile.trampoline.map(({ flaeche }) => linie(flaeche.links, flaeche.rechts, flaeche.oben)),
@@ -77,6 +74,7 @@ export function weltImAugenblick(
     ...teile.broeselbretter
       .filter(({ id }) => traegtNoch(broesel, id))
       .map(({ links, rechts, oben }) => linie(links, rechts, oben)),
+    ...reitlinien(teile, ritte),
     ...(zaubert ? teile.zauberbretter : []),
   ];
   return linien.length === 0 ? welt : { ...welt, linien: [...welt.linien, ...linien] };

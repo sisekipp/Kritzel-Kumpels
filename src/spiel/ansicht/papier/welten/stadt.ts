@@ -5,6 +5,7 @@ import { KACHELBREITE, ueberDieNaht } from '../kachel.ts';
 import type { Stift } from '../zeichenblatt.ts';
 import { schichte } from './ebenen.ts';
 import { klotzAus, setzeFenster } from './kloetze.ts';
+import { NAHES } from './nahes.ts';
 import type { Weltbild } from './weltbild.ts';
 
 /** Blasse Hochhäuser weit hinten. */
@@ -104,6 +105,7 @@ export const STADT: Weltbild = {
     wolken: maleWolken,
     ferne: maleHochhaeuser,
     dorf: maleStrasse,
+    nah: NAHES.stadt,
     boden: {
       flaeche: ['#9a95a8', '#b4afc0', '#cfcad8'],
       weg: '#6e6a7c',
@@ -133,4 +135,9 @@ export const STADT: Weltbild = {
     fall: 0.8,
     dichte: 0.22,
   },
+  leben: [
+    { bild: 'taube', art: 'zieht', hoehe: 240, weite: 1700, dauer: 17, mass: 0.5 },
+    { bild: 'heissluft', art: 'zieht', hoehe: 200, weite: 2700, dauer: 75, mass: 0.7 },
+    { bild: 'maus', art: 'springt', hoehe: 756, weite: 2100, dauer: 3.9, mass: 0.5 },
+  ],
 };

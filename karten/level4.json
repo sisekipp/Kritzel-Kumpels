@@ -1805,18 +1805,6 @@
       "name": "figuren",
       "objects": [
         {
-          "id": 20,
-          "name": "koch",
-          "type": "",
-          "x": 1700,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 37,
           "name": "schneemann",
           "type": "",
@@ -2206,10 +2194,70 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 22,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 151,
+          "name": "ball",
+          "type": "",
+          "x": 850,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 152,
+          "name": "klotz",
+          "type": "",
+          "x": 1272,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 153,
+          "name": "klotz",
+          "type": "",
+          "x": 1328,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 154,
+          "name": "klotz",
+          "type": "",
+          "x": 1300,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 22,
-  "nextobjectid": 151,
+  "nextlayerid": 23,
+  "nextobjectid": 155,
   "orientation": "orthogonal",
   "properties": [
     {

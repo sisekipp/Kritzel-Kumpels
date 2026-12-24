@@ -21,7 +21,7 @@ function naehere(von: Auftritt, ziel: Auftritt): Auftritt {
   }
   const anteil = AUFHOLTEMPO / weite;
   const [x, y] = [von.x + quer * anteil, von.y + hoch * anteil];
-  return { ...ziel, x, y, amBoden: false, fliegt: false, schwimmt: von.schwimmt };
+  return { ...ziel, x, y, amBoden: false, fliegt: false, haengt: false, schwimmt: von.schwimmt };
 }
 
 /** Zuletzt gefundene Kumpel laufen der Spielfigur auf ihrer eigenen Spur hinterher. */
@@ -84,11 +84,7 @@ export class Parade {
   /** Während die Spielfigur steht, landet jeder dort, wo er gerade ist. */
   #warte(stelle: number, ort: Auftritt, bodenUnter: Bodensuche): Auftritt {
     if (!ort.sichtbar) {
-      // Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird
-      const verborgen = this.#spur.findIndex(({ sichtbar }) => !sichtbar);
-      const luecke = Math.min(this.#luecken[stelle] ?? 0, Math.max(0, verborgen - 1));
-      this.#luecken[stelle] = luecke;
-      return this.#spur[luecke] ?? ort;
+      return this.#tauchAuf(stelle, ort);
     }
     if (ort.schwimmt) {
       return ort;
@@ -101,6 +97,15 @@ export class Parade {
       return naehere(ort, this.#spur[luecke] ?? ort);
     }
     const y = Math.max(boden, ort.y - FALLTEMPO);
-    return { ...ort, y, amBoden: y === boden, fliegt: false };
+    // Die Liane ist längst weitergeschwungen, also hängt hier niemand mehr
+    return { ...ort, y, amBoden: y === boden, fliegt: false, haengt: false };
+  }
+
+  /** Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird. */
+  #tauchAuf(stelle: number, ort: Auftritt): Auftritt {
+    const verborgen = this.#spur.findIndex(({ sichtbar }) => !sichtbar);
+    const luecke = Math.min(this.#luecken[stelle] ?? 0, Math.max(0, verborgen - 1));
+    this.#luecken[stelle] = luecke;
+    return this.#spur[luecke] ?? ort;
   }
 }
