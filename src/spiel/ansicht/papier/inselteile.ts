@@ -2,6 +2,7 @@ import { erzeugeZufall } from '../../kern/zufall.ts';
 import { HERBST, LAUBGRUEN, stelleBaum, stelleTanne, VERSCHNEIT } from './baum.ts';
 import { kleiner, wieIn } from './inselbau.ts';
 import type { Teil } from './inselbau.ts';
+import { NEUE_INSELN } from './neueinseln.ts';
 import { ZWEITE_INSEL } from './zweiteinsel.ts';
 import { stelleHaus } from './haus.ts';
 import type { Hausfarben } from './haus.ts';
@@ -149,4 +150,5 @@ export const INSELTEILE: readonly Teil[] = [
   { x: 440, y: 910, stelle: baum(120, 77) },
   { x: 1720, y: 915, stelle: tanne(120) },
   ...ZWEITE_INSEL,
+  ...NEUE_INSELN,
 ];

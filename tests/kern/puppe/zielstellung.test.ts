@@ -128,6 +128,37 @@ describe('Regungen im Stand', () => {
     expect(Math.max(...koepfe)).toBeGreaterThan(0.2);
   });
 
+  it('klappt wie ein Hampelmann alle Glieder zugleich auf, aber nie nach innen', () => {
+    const offen = rege('hampeln', 1 / 16);
+    const huelle = Math.sin(Math.PI / 16);
+    expect(offen.beinVorn).toBeCloseTo(huelle * 0.7);
+    expect(offen.beinHinten).toBeCloseTo(huelle * -0.7);
+    expect(offen.arm).toBeCloseTo(huelle * 1.2);
+    expect(offen.kopf).toBeCloseTo(huelle * -0.08);
+    expect(Math.abs(rege('hampeln', 3 / 16).arm)).toBe(0);
+  });
+
+  it('verbeugt sich und grüßt mit der Hand an der Mütze', () => {
+    const tief = rege('verbeugen', 0.5);
+    expect([tief.beinVorn, tief.beinHinten, tief.arm, tief.kopf]).toEqual([0, -0.3, 0.5, 0.4]);
+    expect(rege('salutieren', 0.5)).toMatchObject({ arm: 1.25, kopf: -0.1 });
+    // Früh oben, spät unten
+    expect(rege('salutieren', 0.2).arm).toBe(1.25);
+    expect(rege('salutieren', 0.05).arm).toBeCloseTo(Math.sin(0.05 * Math.PI) * 2.75);
+  });
+
+  it('packt beim Einsatz an, während die Beine weiterlaufen', () => {
+    const ruhig = findeZiel(lage({}, { einsatz: 1 }));
+    expect(ruhig).toEqual({ beinVorn: 0, beinHinten: 0, arm: 0.95, kopf: 0 });
+    const imLauf = findeZiel(
+      lage({ zeit: viertel / 9 }, { einsatz: 1, laufen: 1, schritt: viertel }),
+    );
+    expect(imLauf.beinVorn).toBeCloseTo(0.8);
+    expect(imLauf.kopf).toBeCloseTo(0.14);
+    expect(findeZiel(lage({ zeit: viertel / 18 }, { einsatz: 1 })).arm).toBeCloseTo(1.25);
+    expect(findeZiel(lage({}, { einsatz: 0.5 })).arm).toBe(0);
+  });
+
   it('lässt beim Einschlafen langsam den Kopf sinken und atmet dann ruhig', () => {
     expect(rege('schlafen', 0).kopf).toBe(0);
     expect(rege('schlafen', 1).kopf).toBeCloseTo(0.3);
@@ -152,6 +183,9 @@ describe('Regungen im Stand', () => {
       'strecken',
       'tanzen',
       'nicken',
+      'hampeln',
+      'verbeugen',
+      'salutieren',
     );
     await fc.assert(
       fc.property(regung, fc.constantFrom(0, 1), (eine, verlauf) => {

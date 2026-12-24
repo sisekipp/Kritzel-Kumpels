@@ -19,7 +19,9 @@ describe('pruefeKarte', () => {
       'Superhund gehört in Level 1',
       'Müllmann gehört in Level 1',
     ]);
-    expect(pruefeReihe(alle.slice(0, -1))).toContain('Spaghetti-Mann braucht genau ein Versteck');
+    expect(pruefeReihe(alle.toSpliced(19, 1))).toContain(
+      'Spaghetti-Mann braucht genau ein Versteck',
+    );
     expect(pruefeReihe([...alle, gut])).toContain('König braucht genau ein Versteck');
     expect(pruefeReihe([])).toHaveLength(39 + 3);
   });

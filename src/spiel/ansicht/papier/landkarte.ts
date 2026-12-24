@@ -15,10 +15,12 @@ export const BLATTZAHL = Math.ceil(KARTENBREITE / KACHELBREITE);
 /** Weiter ragt kein Bastelteil zur Seite hinaus. */
 const REICHWEITE = 260;
 
-/** Linker und rechter Rand der beiden Inseln; dazwischen liegt das Riff im Meer. */
+/** Linker und rechter Rand der Inseln; hinter der ersten liegt das Riff im Meer. */
 const INSELN = [
   [0, 4960],
-  [5330, KARTENBREITE],
+  [5330, 9400],
+  [9400, 13_785],
+  [13_785, KARTENBREITE],
 ] as const;
 
 /** Inselrand mit Buchten; `weiter` schiebt ihn für den Strand nach außen. */
@@ -49,7 +51,7 @@ function legeMeer(stift: Stift, blatt: Rahmen): void {
   streueFasern(stift, rechteck(blatt), erzeugeZufall(90 + blatt.x), blatt);
   stift.strokeStyle = 'rgb(255 255 255 / 55%)';
   stift.lineWidth = 5;
-  for (let i = 0; i < 170; i += 1) {
+  for (let i = 0; i < 330; i += 1) {
     const [x, y] = [zufall() * KARTENBREITE, zufall() * WELTHOEHE];
     stift.beginPath();
     stift.arc(x, y, 17, Math.PI * 1.15, Math.PI * 1.85);
@@ -105,10 +107,10 @@ function klebeWeg(stift: Stift, punkte: readonly Punkt[]): void {
 function streueBlumen(stift: Stift): void {
   const zufall = erzeugeZufall(85);
   const farben = ['#fffaf0', '#ffd043', '#ef6f7b', '#c79be0'];
-  for (let i = 0; i < 280; i += 1) {
+  for (let i = 0; i < 560; i += 1) {
     const x = zwischen(zufall, 170, KARTENBREITE - 170);
     const y = zwischen(zufall, 370, 890);
-    if (x > 4760 && x < 5530) {
+    if (INSELN.every(([links, rechts]) => x < links + 200 || x > rechts - 200)) {
       continue;
     }
     const bluete = new Path2D();

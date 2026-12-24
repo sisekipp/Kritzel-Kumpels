@@ -65,10 +65,20 @@ function teamarbeit(level: Level): Plan {
   return [...wege, ...arbeiten];
 }
 
-function zustaendig(nummer: number, level: Level, { x, y }: Punkt): Figurkennung {
+/** Wer hier zuständig ist und wo es danach wieder Boden gibt. */
+function zustaendig(
+  nummer: number,
+  level: Level,
+  { x, y }: Punkt,
+): Pick<Etappe, 'mit' | 'landung'> {
   const punkt = { links: x, rechts: x + 1, unten: y, oben: y + 1 };
   const stelle = stellenIn(nummer, level).find((eine) => ueberschneiden(eine.flaeche, punkt));
-  return stelle?.mit ?? STARTFIGUR;
+  if (stelle === undefined) {
+    return { mit: STARTFIGUR };
+  }
+  const { links, rechts, unten } = stelle.flaeche;
+  const rand = (ort: number) => ({ x: ort, y: Math.max(0, unten) });
+  return { mit: stelle.mit, landung: [rand(links), rand(rechts)] };
 }
 
 /** Orte in der Luft werden von unten erreicht. */
@@ -101,7 +111,7 @@ function sterne(nummer: number, level: Level): Plan {
   );
   return teile.sterne.map((ort) => {
     const stern = bei(darunter(ort, 180), {
-      mit: zustaendig(nummer, level, ort),
+      ...zustaendig(nummer, level, ort),
       erreicht: ({ zustand }) => zustand.sterne.has(ort.id),
     });
     return ort.id === ZAUBERZIEL ? zauber.concat(stern) : [stern];
@@ -113,16 +123,16 @@ function funde(nummer: number, level: Level): Plan {
   return [
     ...stifte.map((ort) =>
       bei(darunter(ort), {
-        mit: zustaendig(nummer, level, ort),
+        ...zustaendig(nummer, level, ort),
         erreicht: ({ zustand }) => zustand.stifte.has(ort.id),
       }),
     ),
-    ...verstecke.map(({ kennung, x, y }) => ({
-      x,
-      y,
-      mit: zustaendig(nummer, level, { x, y }),
-      erreicht: ({ zustand }: Partie) => zustand.funde.has(kennung),
-    })),
+    ...verstecke.map((versteck) =>
+      bei(versteck, {
+        ...zustaendig(nummer, level, versteck),
+        erreicht: ({ zustand }) => zustand.funde.has(versteck.kennung),
+      }),
+    ),
     ...teile.wunderkisten.map(({ id, flaeche }) => ({
       x: (flaeche.links + flaeche.rechts) / 2,
       y: flaeche.unten - 200,
@@ -143,7 +153,10 @@ function ordne(plan: Plan): Etappe[] {
 
 /** Auf dem Tunneldach und im Tunnel liegen Stifte übereinander: erst unten fertig werden. */
 function zuerstDurchDenTunnel(nummer: number, etappen: readonly Etappe[]): Etappe[] {
-  const links = STELLEN[nummer]?.find(({ mit }) => mit === 'muellmann')?.flaeche.links ?? 0;
+  const links = STELLEN[nummer]?.find(({ mit }) => mit === 'muellmann')?.flaeche.links;
+  if (links === undefined) {
+    return [...etappen];
+  }
   const imTunnel = ({ mit }: Etappe) => mit === 'muellmann';
   return [
     ...etappen.filter((etappe) => etappe.x < links && !imTunnel(etappe)),

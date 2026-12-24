@@ -7,6 +7,9 @@ export type Regung =
   | 'strecken'
   | 'tanzen'
   | 'nicken'
+  | 'hampeln'
+  | 'verbeugen'
+  | 'salutieren'
   | 'schlafen';
 
 const REIHENFOLGE: readonly Regung[] = [
@@ -16,6 +19,9 @@ const REIHENFOLGE: readonly Regung[] = [
   'strecken',
   'tanzen',
   'nicken',
+  'hampeln',
+  'verbeugen',
+  'salutieren',
 ];
 const GEDULD_S = 2.4;
 /** Wer so lange wartet, nickt im Stehen ein. */

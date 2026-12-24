@@ -75,8 +75,29 @@ function balanciere({ zeit }: Gliederlage): Zielstellung {
   return { beinVorn: 0.3 + rudern * 0.22, beinHinten: 0, arm: 0.8 + rudern * 0.5, kopf: -0.2 };
 }
 
-function regeSich({ zeit, regung: { regung, verlauf } }: Gliederlage): Zielstellung {
+/** Wie ein Hampelmann, an dessen Schnur jemand zieht: Alles klappt zugleich auf und zu. */
+function hample(huelle: number, verlauf: number): Zielstellung {
+  const zug = huelle * Math.max(0, Math.sin(verlauf * 8 * Math.PI));
+  return { beinVorn: zug * 0.7, beinHinten: -zug * 0.7, arm: zug * 1.2, kopf: -zug * 0.08 };
+}
+
+function regeSich(lage: Gliederlage): Zielstellung {
+  const { verlauf } = lage.regung;
   const huelle = Math.sin(verlauf * Math.PI);
+  switch (lage.regung.regung) {
+    case 'hampeln':
+      return hample(huelle, verlauf);
+    case 'verbeugen':
+      return { ...STEHEND, beinHinten: -huelle * 0.3, arm: huelle * 0.5, kopf: huelle * 0.4 };
+    case 'salutieren':
+      // Die Hand bleibt eine Weile an der Mütze
+      return { ...STEHEND, arm: Math.min(1, huelle * 2.2) * 1.25, kopf: -huelle * 0.1 };
+    default:
+      return wartet(lage, huelle);
+  }
+}
+
+function wartet({ zeit, regung: { regung, verlauf } }: Gliederlage, huelle: number): Zielstellung {
   switch (regung) {
     case 'winken':
       return {

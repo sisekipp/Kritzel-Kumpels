@@ -1908,18 +1908,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 74,
-          "name": "fussballer",
-          "type": "",
-          "x": 7900,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

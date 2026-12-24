@@ -11,6 +11,7 @@ import { Laufteile } from './laufteile.ts';
 import type { Augenblick } from './laufteile.ts';
 import { Lorenschau } from './lorenschau.ts';
 import { Nachgebeschau } from './nachgebeschau.ts';
+import { Reittierschau } from './reittierschau.ts';
 import { Reiseschau } from './reiseschau.ts';
 import { Umwelt } from './umwelt.ts';
 import { Wegschau } from './wegschau.ts';
@@ -24,6 +25,7 @@ export class Bauteilschau {
   readonly #griffe: Griffschau;
   readonly #nachgebe: Nachgebeschau;
   readonly #loren: Lorenschau;
+  readonly #reittiere: Reittierschau;
   readonly #reisen: Reiseschau;
   readonly #wege: Wegschau;
   readonly #hindernisse: Hindernisschau;
@@ -31,7 +33,8 @@ export class Bauteilschau {
 
   constructor(szene: Phaser.Scene, level: Level, zustand: Levelzustand, weltbild: Weltbild) {
     this.#umwelt = new Umwelt(szene, level.teile, weltbild.aufwind);
-    this.#fahr = new Fahrschau(szene, level.teile, weltbild.aufwind);
+    this.#fahr = new Fahrschau(szene, level.teile, weltbild);
+    this.#reittiere = new Reittierschau(szene, level.teile.reittiere, weltbild);
     this.#wege = new Wegschau(szene, level.teile);
     this.#fest = new Festteile(szene, level, zustand);
     this.#loren = new Lorenschau(szene, level.teile.reittiere);
@@ -57,6 +60,7 @@ export class Bauteilschau {
     this.#lauf.zeige(augenblick);
     this.#nachgebe.zeige(augenblick.lagen, this.#sekunden);
     this.#loren.zeige(augenblick);
+    this.#reittiere.zeige(augenblick);
     this.#reisen.zeige(augenblick.gast, this.#sekunden);
     this.#wege.zeige(augenblick.gast, augenblick.uhr, this.#sekunden);
     this.#hindernisse.zeige(this.#sekunden);

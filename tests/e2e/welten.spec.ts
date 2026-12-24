@@ -167,12 +167,12 @@ test('gibt am Schild einen Rat', async ({ page }) => {
 });
 
 test('zeigt einen Fund und den Rat vom Schild daneben zugleich', async ({ page }) => {
-  await oeffneLevel(page, 3640, 6);
+  await oeffneLevel(page, 4360, 13);
   await page.keyboard.down('ArrowRight');
-  await expect(page.locator('.hinweis')).toContainText('Bereit zum Abflug?');
+  await expect(page.locator('.hinweis')).toContainText('Der Wind schiebt dich an!');
   await page.keyboard.up('ArrowRight');
   await expect(page.locator('.hinweis')).toBeVisible();
-  await expect(page.locator('.fund')).toContainText('Tierarzt');
+  await expect(page.locator('.fund')).toContainText('Hund geht Gassi');
   await expect(page.locator('.fund')).toBeVisible();
 });
 

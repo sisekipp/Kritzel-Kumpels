@@ -1814,18 +1814,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 122,
-          "name": "taxifahrer",
-          "type": "",
-          "x": 10980,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

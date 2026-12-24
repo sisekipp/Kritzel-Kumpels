@@ -1815,18 +1815,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 82,
-          "name": "weihnachtsmann",
-          "type": "",
-          "x": 6980,
-          "y": 552,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

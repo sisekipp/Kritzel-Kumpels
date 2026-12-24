@@ -1782,18 +1782,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 109,
-          "name": "eisesser",
-          "type": "",
-          "x": 10250,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

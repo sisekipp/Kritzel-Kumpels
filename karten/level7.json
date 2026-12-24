@@ -1888,18 +1888,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 68,
-          "name": "original3",
-          "type": "",
-          "x": 6540,
-          "y": 592,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

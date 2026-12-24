@@ -1710,18 +1710,6 @@
       "name": "figuren",
       "objects": [
         {
-          "id": 34,
-          "name": "kaktus",
-          "type": "",
-          "x": 2930,
-          "y": 592,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 104,
           "name": "original4",
           "type": "",

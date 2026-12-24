@@ -16,7 +16,7 @@ import {
   maleRadstaender,
 } from '../papier/fahrgeschaefte.ts';
 import { maleSaurierMitStange, SAURIERBLATT } from '../papier/flugsaurier.ts';
-import type { Weltbild } from '../papier/welten/weltbild.ts';
+import type { Reittierbild, Weltbild } from '../papier/welten/weltbild.ts';
 
 export const FAHRBILD = {
   ballon: 'halteballon',
@@ -24,6 +24,7 @@ export const FAHRBILD = {
   bein: 'reitdino-bein',
   blatt: 'lianenblatt',
 } as const;
+export const DINO: Reittierbild = { rumpf: maleDino, bein: maleDinobein };
 const GONDELDICKE = 26;
 const GEYSIRHOEHE = 40;
 const LIANENBLATT = { breite: 80, hoehe: 44 } as const;
@@ -64,8 +65,19 @@ function radbilder({ riesenraeder }: Bauteile): Bild[] {
   });
 }
 
+const reittierbilder = ({ reittiere }: Bauteile, { rumpf, bein }: Reittierbild): Bild[] =>
+  reittiere.some(({ gleis }) => gleis === undefined)
+    ? [
+        { name: FAHRBILD.dino, masse: DINOBLATT, male: rumpf },
+        { name: FAHRBILD.bein, masse: DINOBEIN, male: bein },
+      ]
+    : [];
+
 /** Bilder für alles, worauf, woran oder womit eine Figur mitfährt. */
-export function fahrbilder(teile: Bauteile, { ballon = 'ballon' }: Weltbild): Bild[] {
+export function fahrbilder(
+  teile: Bauteile,
+  { ballon = 'ballon', reittier = DINO }: Weltbild,
+): Bild[] {
   const griffe = new Set(teile.griffe.map(({ art }) => art));
   const saurier = ballon === 'saurier';
   return [
@@ -97,11 +109,6 @@ export function fahrbilder(teile: Bauteile, { ballon = 'ballon' }: Weltbild): Bi
     ...(griffe.has('liane')
       ? [{ name: FAHRBILD.blatt, masse: LIANENBLATT, male: maleLianenblatt }]
       : []),
-    ...(teile.reittiere.some(({ gleis }) => gleis === undefined)
-      ? [
-          { name: FAHRBILD.dino, masse: DINOBLATT, male: maleDino },
-          { name: FAHRBILD.bein, masse: DINOBEIN, male: maleDinobein },
-        ]
-      : []),
+    ...reittierbilder(teile, reittier),
   ];
 }

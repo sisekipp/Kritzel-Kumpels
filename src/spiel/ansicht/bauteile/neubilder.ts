@@ -112,13 +112,13 @@ function nachgiebige(teile: Bauteile, { sinkt = 'stein' }: Weltbild): Bild[] {
   ];
 }
 
-function lorenbilder({ reittiere }: Bauteile): Bild[] {
+function lorenbilder({ reittiere }: Bauteile, lore = maleLore): Bild[] {
   const gleise = reittiere.flatMap(({ gleis }) => (gleis === undefined ? [] : [gleis]));
   if (gleise.length === 0) {
     return [];
   }
   return [
-    { name: NEUBILD.lore, masse: LORENBLATT, male: maleLore },
+    { name: NEUBILD.lore, masse: LORENBLATT, male: lore },
     { name: NEUBILD.rad, masse: LORENRAD, male: maleLorenrad },
     { name: NEUBILD.gleis, masse: GLEISKACHEL, male: (stift) => maleGleis(stift, GLEISKACHEL) },
     ...gleise.flatMap(findeBoecke).map(({ y }) => {
@@ -158,6 +158,6 @@ function reisebilder({ griffe }: Bauteile): Bild[] {
 export const neubilder = (teile: Bauteile, weltbild: Weltbild): Bild[] => [
   ...federnde(teile),
   ...nachgiebige(teile, weltbild),
-  ...lorenbilder(teile),
+  ...lorenbilder(teile, weltbild.lore),
   ...reisebilder(teile),
 ];

@@ -17,6 +17,7 @@ import type { Levelumgebung } from './levelumgebung.ts';
 import { Mitwirkender } from './mitwirkender.ts';
 import { WELTBILDER } from './papier/welten/index.ts';
 import { Teamhilfe } from './teamhilfe.ts';
+import { Stimmung } from './stimmung.ts';
 import { Sichtfeld } from './sichtfeld.ts';
 import { Spielzeug, SPIELZEUGPHYSIK } from './spielzeug.ts';
 import { meldeBereit, meldeLevelort } from './testspuren.ts';
@@ -34,6 +35,7 @@ interface Aufbau {
   readonly kumpel: Kumpelreihe;
   readonly spieler: Mitwirkender;
   readonly teamhilfe: Teamhilfe;
+  readonly stimmung: Stimmung;
   readonly ereignisse: Ereignisschau;
   readonly bewegungen: Bewegungsschau;
 }
@@ -100,6 +102,7 @@ export class Levelszene extends Phaser.Scene {
     aufbau.sichtfeld.zeige(this.cameras.main.scrollX, buehne.sichtbreite);
     spielzeug.zeige();
     aufbau.teamhilfe.zeige(durchgang, zeitMs / 1000);
+    aufbau.stimmung.zeige(gezeigt, durchgang.zustand.stifte.size, zeitMs / 1000);
     this.#umgebung.melder.zauber(zauber / ZAUBERDAUER);
     meldeLevelort(gezeigt);
   }
@@ -143,6 +146,7 @@ export class Levelszene extends Phaser.Scene {
     const spieler = new Mitwirkender(this, durchgang.spieler);
     bauteile.stelleVorneAuf();
     buehne.stelleVorneAuf(qualitaet.stufe, weltbild.wetter);
+    const stimmung = new Stimmung(this, weltbild);
     const teile = {
       belebung,
       sichtfeld,
@@ -152,6 +156,7 @@ export class Levelszene extends Phaser.Scene {
       bauteile,
       kumpel,
       teamhilfe,
+      stimmung,
       spieler,
     };
     const mittel = { bauteile, spieler, effekte, klang, teile: level.teile };
