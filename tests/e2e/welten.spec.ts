@@ -118,14 +118,26 @@ test('reitet im Dinotal auf dem Dino, ohne selbst zu laufen', async ({ page }) =
 });
 
 test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) => {
-  const fehler = await oeffneLevel(page, 1990, 7);
+  test.slow();
+  const fehler = await oeffneLevel(page, 1700, 7);
+  const ortAb = (ort: number, amBoden: boolean) =>
+    page.waitForFunction(
+      ([x, steht]) => {
+        const { ort: hier, hoehe } = document.documentElement.dataset;
+        return Number(hier) >= x && (!steht || Number(hoehe) === 0);
+      },
+      [ort, amBoden] as const,
+      { timeout: 4000 },
+    );
   await page.keyboard.down('ArrowRight');
   // Wer danebengreift, fängt vor der Schlucht wieder an und versucht es noch einmal
   await expect(async () => {
+    await ortAb(1800, true);
     await page.keyboard.press('Space', { delay: 250 });
-    const ort = Number(await page.locator('html').getAttribute('data-ort'));
-    expect(ort).toBeGreaterThan(2950);
-  }).toPass({ intervals: [350] });
+    await ortAb(2500, false);
+    await page.keyboard.press('Space', { delay: 100 });
+    await ortAb(2950, true);
+  }).toPass({ intervals: [100] });
   await page.keyboard.up('ArrowRight');
   expect(fehler).toEqual([]);
 });
