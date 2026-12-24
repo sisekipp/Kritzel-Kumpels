@@ -4,84 +4,78 @@ import type { Auftritt } from './antrieb.ts';
 /** So viele Schritte läuft jeder Kumpel hinter dem vorigen. */
 const ABSTAND = 16;
 const HOECHSTENS = 4;
-/** Welteinheiten je Schritt, mit denen ein wartender Kumpel landet oder wieder aufschließt. */
+/** Welteinheiten je Schritt, mit denen ein wartender Kumpel zu Boden schwebt. */
 const FALLTEMPO = 12;
+/** Schneller als jede Bewegung im Spiel, damit auf der Spur niemand zurückfällt. */
+const AUFHOLTEMPO = 30;
+/** Weiter weg ist die Spur nur, wenn die Figur nach einem Sturz woanders weitermacht. */
+const SPRUNGWEITE = 700;
 
-interface Platz {
-  /** So viele Schritte hinter der Spielfigur. */
-  luecke: number;
-  /** So weit steht der Kumpel unter der Spur, weil er schon gelandet ist. */
-  tiefer: number;
-  gelandet: boolean;
+type Bodensuche = (ort: Auftritt) => number;
+
+function naehere(von: Auftritt, ziel: Auftritt): Auftritt {
+  const [quer, hoch] = [ziel.x - von.x, ziel.y - von.y];
+  const weite = Math.hypot(quer, hoch);
+  if (weite <= AUFHOLTEMPO || weite > SPRUNGWEITE) {
+    return ziel;
+  }
+  const anteil = AUFHOLTEMPO / weite;
+  const [x, y] = [von.x + quer * anteil, von.y + hoch * anteil];
+  return { ...ziel, x, y, amBoden: false, fliegt: false };
 }
 
 /** Zuletzt gefundene Kumpel laufen der Spielfigur auf ihrer eigenen Spur hinterher. */
 export class Parade {
   readonly #spur: Auftritt[] = [];
-  readonly #plaetze: Platz[] = [];
+  #orte: readonly Auftritt[] = [];
   #kumpel: readonly Figurkennung[] = [];
 
   /** Neue stellen sich vorne an; ist die Reihe voll, bleibt hinten jemand zurück. */
   schliesseAn(kennung: Figurkennung): void {
     this.#kumpel = [kennung, ...this.#kumpel].slice(0, HOECHSTENS);
-    if (this.#plaetze.length < this.#kumpel.length) {
-      this.#plaetze.push({ luecke: this.#kumpel.length * ABSTAND, tiefer: 0, gelandet: false });
-    }
+    this.#orte = this.#kumpel.flatMap((_, i) => this.#orte[i] ?? this.#spurpunkt(i) ?? []);
   }
 
-  /** `bodenUnter` nennt die Höhe, auf der eine Figur an diesem Ort landen würde. */
-  schreite(vorne: Auftritt, bodenUnter: (ort: Auftritt) => number): void {
+  /** `bodenUnter` nennt die Höhe, auf der ein Kumpel von diesem Ort aus landen würde. */
+  schreite(vorne: Auftritt, bodenUnter: Bodensuche): void {
     const letzter = this.#spur.at(0);
     // Wer steht, wird nicht eingeholt: Die Reihe hält ihren Abstand
-    if (letzter?.x === vorne.x && letzter.y === vorne.y && vorne.amBoden) {
-      this.#plaetze.forEach((platz) => this.#lande(platz, bodenUnter));
-      return;
+    const steht = letzter?.x === vorne.x && letzter.y === vorne.y && vorne.amBoden;
+    if (!steht) {
+      this.#spur.unshift(vorne);
+      this.#spur.length = Math.min(this.#spur.length, ABSTAND * HOECHSTENS + 1);
     }
-    this.#spur.unshift(vorne);
-    this.#spur.length = Math.min(this.#spur.length, ABSTAND * HOECHSTENS + 1);
-    this.#plaetze.forEach((platz, i) => {
-      platz.luecke = Math.min(platz.luecke + 1, (i + 1) * ABSTAND);
-      platz.tiefer = Math.max(0, platz.tiefer - FALLTEMPO);
-      platz.gelandet = false;
+    this.#orte = this.#kumpel.map((kennung, i) => {
+      const spurpunkt = this.#spurpunkt(i) ?? vorne;
+      const ort = { ...(this.#orte[i] ?? spurpunkt), kennung };
+      return steht ? this.#warte(ort, vorne, bodenUnter) : naehere(ort, spurpunkt);
     });
   }
 
   get reihe(): readonly Auftritt[] {
-    return this.#kumpel.flatMap((kennung, i) => {
-      const { luecke, tiefer, gelandet } = this.#plaetze[i] ?? { luecke: 0, tiefer: 0 };
-      const ort = this.#ortBei(luecke);
-      return ort === undefined
-        ? []
-        : [
-            {
-              ...ort,
-              kennung,
-              y: ort.y - tiefer,
-              amBoden: gelandet || (ort.amBoden && tiefer === 0),
-              einsatz: false,
-            },
-          ];
-    });
+    return this.#orte.map((ort, i) => ({
+      ...ort,
+      kennung: this.#kumpel[i] ?? ort.kennung,
+      einsatz: false,
+    }));
   }
 
-  #ortBei(luecke: number): Auftritt | undefined {
-    return this.#spur[luecke] ?? this.#spur.at(-1);
+  /** Wo der Kumpel an dieser Stelle der Reihe laufen soll. */
+  #spurpunkt(stelle: number): Auftritt | undefined {
+    return this.#spur[(stelle + 1) * ABSTAND] ?? this.#spur.at(-1);
   }
 
-  /** Niemand bleibt in der Luft hängen, während die Spielfigur steht. */
-  #lande(platz: Platz, bodenUnter: (ort: Auftritt) => number): void {
-    const ort = this.#ortBei(platz.luecke);
-    if (ort === undefined || ort.amBoden || ort.schwimmt) {
-      platz.tiefer = Math.max(0, platz.tiefer - FALLTEMPO);
-      return;
+  /** Während die Spielfigur steht, landet jeder dort, wo er gerade ist. */
+  #warte(ort: Auftritt, vorne: Auftritt, bodenUnter: Bodensuche): Auftritt {
+    if (ort.sichtbar && ort.schwimmt) {
+      return ort;
     }
-    const hoehe = ort.y - bodenUnter(ort);
-    if (Number.isFinite(hoehe)) {
-      platz.tiefer = Math.min(hoehe, platz.tiefer + FALLTEMPO);
-      platz.gelandet = platz.tiefer === hoehe;
-    } else {
-      // Über einem Abgrund fliegt der Kumpel weiter, bis etwas unter ihm ist
-      platz.luecke = Math.max(0, Math.min(platz.luecke, this.#spur.length) - 1);
+    const boden = bodenUnter(ort);
+    if (!ort.sichtbar || !Number.isFinite(boden)) {
+      // Über einem Abgrund geht es weiter bis zur Spielfigur
+      return naehere(ort, vorne);
     }
+    const y = Math.max(boden, ort.y - FALLTEMPO);
+    return { ...ort, y, amBoden: y === boden, fliegt: false };
   }
 }

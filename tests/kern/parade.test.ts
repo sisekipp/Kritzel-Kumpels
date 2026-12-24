@@ -21,15 +21,22 @@ function laufe(parade: Parade, schritte: number, von = 0): void {
   }
 }
 
+type Bodensuche = (ort: Auftritt) => number;
+const flach: Bodensuche = () => 0;
+
+function stehe(parade: Parade, schritte: number, bodenUnter = flach): void {
+  for (let i = 0; i < schritte; i += 1) {
+    parade.schreite(beiX(60), bodenUnter);
+  }
+}
+
 /** Läuft 40 Schritte, springt 20 weit und bleibt nach der Landung bei 60 stehen. */
-function springeUndSteh(parade: Parade, stehen: number, bodenUnter = () => 0): void {
+function springeUndSteh(parade: Parade, stehen: number, bodenUnter = flach): void {
   laufe(parade, 40);
   for (let i = 0; i < 20; i += 1) {
     parade.schreite(beiX(40 + i, { y: 50, amBoden: false }), bodenUnter);
   }
-  for (let i = 0; i <= stehen; i += 1) {
-    parade.schreite(beiX(60), bodenUnter);
-  }
+  stehe(parade, stehen + 1, bodenUnter);
 }
 
 describe('Parade', () => {
@@ -79,30 +86,61 @@ describe('Parade', () => {
     parade.schliesseAn('koch');
     springeUndSteh(parade, 2);
     expect(parade.reihe[0]).toMatchObject({ x: 44, y: 26, amBoden: false });
-    for (let i = 0; i < 40; i += 1) {
-      parade.schreite(beiX(60), () => 0);
-    }
+    stehe(parade, 40);
     expect(parade.reihe[0]).toMatchObject({ x: 44, y: 0, amBoden: true });
     expect(parade.reihe[1]).toMatchObject({ x: 28, y: 0, amBoden: true });
   });
 
-  it('schließt danach wieder sanft zur Spur auf', () => {
+  it('bleibt beim Weiterlaufen über dem Boden und findet zur Spur zurück', () => {
     const parade = new Parade();
     parade.schliesseAn('oma');
     springeUndSteh(parade, 40);
-    parade.schreite(beiX(61), () => 0);
-    expect(parade.reihe[0]).toMatchObject({ x: 45, y: 12, amBoden: false });
-    laufe(parade, 40, 62);
-    expect(parade.reihe[0]).toMatchObject({ x: 101 - 16, y: 0, amBoden: true });
+    const hoehen = Array.from({ length: 40 }, (_, i) => {
+      parade.schreite(beiX(61 + i), () => 0);
+      return parade.reihe[0]?.y ?? Number.NaN;
+    });
+    expect(Math.min(...hoehen)).toBe(0);
+    expect(hoehen[0]).toBeCloseTo(30, 0);
+    expect(parade.reihe[0]).toMatchObject({ x: 100 - 16, y: 0, amBoden: true });
   });
 
-  it('fliegt über einem Abgrund weiter bis zum festen Boden', () => {
+  it('fliegt über einem Abgrund weiter bis zur Figur und wartet dann auf seinen Abstand', () => {
     const parade = new Parade();
     parade.schliesseAn('oma');
     springeUndSteh(parade, 40, () => Number.NEGATIVE_INFINITY);
-    expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, amBoden: true });
+    expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, amBoden: true, sichtbar: true });
     laufe(parade, 40, 61);
-    expect(parade.reihe[0]?.x).toBe(100 - 16);
+    expect(parade.reihe[0]).toMatchObject({ x: 100 - 16, amBoden: true });
+  });
+
+  it('verliert beim Landen die Flughaltung', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    for (let i = 0; i < 30; i += 1) {
+      parade.schreite(beiX(i, { y: 40, amBoden: false, fliegt: true }), () => 0);
+    }
+    expect(parade.reihe[0]?.fliegt).toBe(true);
+    stehe(parade, 20);
+    expect(parade.reihe[0]).toMatchObject({ y: 0, amBoden: true, fliegt: false });
+  });
+
+  it('taucht nach einem Sturz wieder bei der Figur auf, auch wenn sie steht', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    for (let i = 0; i < 40; i += 1) {
+      parade.schreite(beiX(5000, { y: 20, amBoden: false, sichtbar: false }), () => 0);
+    }
+    expect(parade.reihe[0]?.sichtbar).toBe(false);
+    stehe(parade, 2);
+    expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
+  });
+
+  it('sucht Boden nur unter sich, auch wenn sich darüber ein Brett bewegt', () => {
+    const parade = new Parade();
+    parade.schliesseAn('oma');
+    springeUndSteh(parade, 20);
+    stehe(parade, 1, ({ y }) => (y >= 30 ? 30 : 0));
+    expect(parade.reihe[0]?.y).toBe(0);
   });
 
   it('lässt Schwimmende im Wasser', () => {
@@ -115,7 +153,7 @@ describe('Parade', () => {
     for (let i = 0; i < 30; i += 1) {
       parade.schreite(beiX(40), () => 0);
     }
-    expect(parade.reihe[0]).toMatchObject({ x: 24, y: 90 });
+    expect(parade.reihe[0]).toMatchObject({ x: 24, y: 90, schwimmt: true });
   });
 
   it('nimmt höchstens vier mit', () => {
