@@ -34,6 +34,8 @@ const AUSWEICHEN = 0.13;
 /** Beim Umdrehen im Lauf stemmt sich die Figur kurz gegen den Schwung. */
 const BREMSLAGE = 0.24;
 const BREMSDAUER_S = 0.24;
+/** So lange zählt der Lauf noch, wenn zwischen zwei Tasten kurz keine gedrückt ist. */
+const LAUFPAUSE_S = 0.15;
 
 function findeFluglage({ amBoden, schwimmt, fliegt }: Lage): number {
   if (fliegt) {
@@ -58,8 +60,9 @@ export class Akrobatik {
   #hang = 0;
   #mass = 1;
   #rolle = 0;
-  /** Richtung, in die die Figur zuletzt gelaufen ist; 0, wenn sie nicht lief. */
+  /** Richtung, in die die Figur zuletzt gelaufen ist, und wie lange das her ist. */
   #lauf = 0;
+  #seitLaufS = 0;
   #bremse = 0;
 
   schlageSalto(): void {
@@ -94,12 +97,18 @@ export class Akrobatik {
 
   /** Gebremst wird nur aus dem Lauf heraus, nicht beim Umdrehen im Stand oder nach einem Neustart. */
   #folgeBremse({ amBoden, blick = 1, laeuft = false }: Lage, vergangenS: number): number {
-    const lauf = amBoden && laeuft ? blick : 0;
-    const dreht = lauf * this.#lauf < 0;
-    this.#lauf = lauf;
     if (!amBoden) {
+      this.#lauf = 0;
       return 0;
     }
-    return dreht ? 1 : Math.max(0, this.#bremse - vergangenS / BREMSDAUER_S);
+    const rest = Math.max(0, this.#bremse - vergangenS / BREMSDAUER_S);
+    if (!laeuft) {
+      this.#seitLaufS += vergangenS;
+      return rest;
+    }
+    const dreht = blick * this.#lauf < 0 && this.#seitLaufS < LAUFPAUSE_S;
+    this.#lauf = blick;
+    this.#seitLaufS = 0;
+    return dreht ? 1 : rest;
   }
 }

@@ -2,22 +2,32 @@
 
 Ein Hüpfspiel im Browser mit selbst gezeichneten Figuren. Was gebaut wird und warum, steht in [`openspec/changes`](openspec/changes).
 
-Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In zehn Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
+Ein Windstoß hat die Figuren von ihrem Kärtchen gepustet. In zwanzig Welten sind 39 davon versteckt, dazu in jedem Level 100 Buntstifte und drei Goldsterne. Drei Fundfiguren können etwas Besonderes: Der Superhund fliegt, der Pups-Mann springt in der Luft ein zweites Mal, und der Müllmann räumt Müllhaufen weg.
 
 Zwischen den Leveln liegt eine Karte: Die Figur läuft darauf von Station zu Station. Ein geschafftes Level öffnet das nächste.
 
-| Level | Welt              | Besonderes                                             |
-| ----- | ----------------- | ------------------------------------------------------ |
-| 1     | Bastelwiese       | Wunderkisten, Trampolin                                |
-| 2     | Am Strand         | Schwimmen, Wasserbälle, fahrende und bröselnde Bretter |
-| 3     | In der Stadt      | Laufbänder, Hydrant mit Aufwind, Kanone, Schalter      |
-| 4     | Schnee und Eis    | glattes Eis, Eisschollen, Gondel, Kanone               |
-| 5     | Die Geisterburg   | Schalter und Tore, freundliche Geister, Aufwind        |
-| 6     | Im Weltraum       | geringe Schwerkraft, Kanone, Strahl nach oben          |
-| 7     | Im Dschungel      | an Lianen über Schluchten schwingen                    |
-| 8     | Naschland         | wackelnde Puddinge, Brausegeysire                      |
-| 9     | Auf dem Jahrmarkt | Riesenrad fahren, an Luftballons fliegen               |
-| 10    | Dinotal           | auf dem Dino reiten, Geysire, Flugsaurier              |
+| Level | Welt                  | Besonderes                                             |
+| ----- | --------------------- | ------------------------------------------------------ |
+| 1     | Bastelwiese           | Wunderkisten, Trampolin                                |
+| 2     | Am Strand             | Schwimmen, Wasserbälle, fahrende und bröselnde Bretter |
+| 3     | In der Stadt          | Laufbänder, Hydrant mit Aufwind, Kanone, Schalter      |
+| 4     | Schnee und Eis        | glattes Eis, Eisschollen, Gondel, Kanone               |
+| 5     | Die Geisterburg       | Schalter und Tore, freundliche Geister, Aufwind        |
+| 6     | Im Weltraum           | geringe Schwerkraft, Kanone, Strahl nach oben          |
+| 7     | Im Dschungel          | an Lianen über Schluchten schwingen                    |
+| 8     | Naschland             | wackelnde Puddinge, Brausegeysire                      |
+| 9     | Auf dem Jahrmarkt     | Riesenrad fahren, an Luftballons fliegen               |
+| 10    | Dinotal               | auf dem Dino reiten, Geysire, Flugsaurier              |
+| 11    | Im Korallenriff       | Unterwasserströmung, in Seifenblasen reisen            |
+| 12    | Das Kristallbergwerk  | mit der Lore über Schluchten springen                  |
+| 13    | Über den Wolken       | federnde und sinkende Wolken, Rückenwind               |
+| 14    | Auf dem Piratenschiff | Wippen, Kanone, Tau zum Schwingen                      |
+| 15    | Die Spielzeugfabrik   | durch Glasrohre sausen, Laufbänder                     |
+| 16    | Im Garten der Riesen  | Riesenpilze, Pusteblumen, sinkende Seerosen            |
+| 17    | Der Boden ist Lava    | sinkende Steine, bröselnde Bretter, Lore               |
+| 18    | Im Zauberwald         | hohle Bäume, Lianen, Leuchtpilze, Pusteblumen          |
+| 19    | Musikland             | Riesenklavier und Trommeln, die klingen                |
+| 20    | Das große Traumfest   | von allem etwas                                        |
 
 In jedem Level macht ein Zauberstern für zwölf Sekunden alles anders: Man schwebt, flitzt oder hüpft von selbst. Tiere sind harmlos, auf ihnen kann man hüpfen. Gefundene Kumpel laufen hinterher. Alle Figuren bewegen Kopf, Arme, Beine und Füße. Bälle, Dosen und Bauklötze lassen sich umrennen. Woher die Ideen stammen, steht in [docs/recherche.md](docs/recherche.md).
 
@@ -111,13 +121,13 @@ Gespielt wird unter <https://kritzel-kumpels.kipping-sebastian.workers.dev/>. Wa
 
 ## Level bearbeiten
 
-Die Karten `karten/level1.json` bis `level6.json` lassen sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
+Die Karten `karten/level1.json` bis `level20.json` lassen sich mit [Tiled](https://www.mapeditor.org/) öffnen. Danach `pnpm durchlauf` ausführen: Es sucht einen Weg nur mit der Startfigur und einen zu allen Funden. Findet es keinen, ist das Level nicht schaffbar.
 
 ### Ein Level ergänzen
 
-1. Karte `karten/level11.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
+1. Karte `karten/level21.json` anlegen; `tests/kern/kartenpruefung.test.ts` sagt, was fehlt.
 2. In `src/spiel/kern/levelverzeichnis.ts` Name und Welt eintragen, in `weltkarte.ts` die Station, `LEVELZAHL` in `src/protokoll/spielstand.ts` erhöhen.
-3. `pnpm durchlauf 11` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
+3. `pnpm durchlauf 21` ausführen, dann Karte und Aufzeichnung in `ansicht/levelwahl.ts` und `ansicht/durchgangsbau.ts` einbinden.
 4. Eine neue Welt braucht außerdem ein Weltbild in `ansicht/papier/welten` mit Farben für die Titelkarte in `menue.css` und Lieder in `kern/musik`.
 
 Umfallendes Spielzeug kommt in die Punktebene `spielzeug`, erlaubt sind `ball`, `dose` und `klotz`. Es wird mit Matter.js berechnet und darf für keinen Weg nötig sein, denn die Spielregeln kennen es nicht.

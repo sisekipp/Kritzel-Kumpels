@@ -95,6 +95,17 @@ describe('Akrobatik', () => {
     expect(danach.at(-1)).toBe(0);
   });
 
+  it.each([
+    [4, 0.24],
+    [20, 0],
+  ])('nach %i Bildern ohne Taste beträgt die Bremslage %f', (bilder, erwartet) => {
+    const akrobatik = new Akrobatik();
+    akrobatik.folge({ ...LAUFEND, laeuft: true, blick: 1 }, BILD_S);
+    folge(akrobatik, { ...LAUFEND, blick: 1 }, bilder);
+    const dreht = akrobatik.folge({ ...LAUFEND, laeuft: true, blick: -1 }, BILD_S);
+    expect(dreht.neigung).toBeCloseTo(erwartet);
+  });
+
   it('bremst nicht im Stand, in der Luft oder nach einem Neustart', () => {
     const akrobatik = new Akrobatik();
     const neigungen = [
