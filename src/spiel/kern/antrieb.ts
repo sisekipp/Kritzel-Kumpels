@@ -50,7 +50,7 @@ function zeigeAuftritt({ koerper, wartet, schwimmt, rutscht }: Spielfigur): Auft
     fliegt: wurf !== 0,
     haengt: griff !== '' && !rutscht,
     rutscht,
-    laeuft: Math.abs(schwung) > LANGSAM,
+    laeuft: sichtbar && Math.abs(schwung) > LANGSAM,
   };
 }
 

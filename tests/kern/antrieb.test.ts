@@ -61,6 +61,7 @@ describe('Eingabeantrieb', () => {
     const ereignisse = Array.from({ length: 30 }, () => antrieb.schreite(lage)).flat();
     expect(ereignisse[0]).toEqual({ art: 'stift', id: 's' });
     expect(antrieb.auftritt.sichtbar).toBe(false);
+    expect(antrieb.auftritt.laeuft).toBe(false);
     expect(antrieb.wechsle('superhund', level.welt)).toBe(false);
   });
 
