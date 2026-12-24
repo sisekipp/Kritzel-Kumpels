@@ -1,10 +1,11 @@
 import type Phaser from 'phaser';
 import type { Auftritt } from '../kern/antrieb.ts';
-import { gehtHindurch, RAMMBOCK } from '../kern/gedraenge.ts';
+import { LOCKER, pruefeGedraenge, RAMMBOCK } from '../kern/gedraenge.ts';
+import type { Gedraenge } from '../kern/gedraenge.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Level } from '../kern/level.ts';
-import type { Kasten, Welt } from '../kern/welt.ts';
+import type { Kasten, Punkt, Welt } from '../kern/welt.ts';
 import { SCHRITT_MS } from '../kern/zeitschritt.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { findeSpielzeug, spielzeugbild } from './spielzeugbilder.ts';
@@ -17,6 +18,28 @@ export const SPIELZEUGPHYSIK = {
 
 type Koerper = MatterJS.BodyType;
 
+interface Teil {
+  readonly bild: Phaser.GameObjects.Image;
+  readonly koerper: Koerper;
+  gedraenge: Gedraenge;
+}
+
+/** Aus dem Ort gerechnet, denn Matter dehnt den Umriss um die Geschwindigkeit aus. */
+const umrissDerFigur = ({ x, y }: Punkt): Kasten => ({
+  links: x - RAMMBOCK.breite / 2,
+  rechts: x + RAMMBOCK.breite / 2,
+  unten: BODENLINIE - y - RAMMBOCK.hoehe / 2,
+  oben: BODENLINIE - y + RAMMBOCK.hoehe / 2,
+});
+
+/** Matter zählt nach unten, das Level nach oben. */
+const umrissVon = ({ bounds: { min, max } }: Koerper): Kasten => ({
+  links: min.x,
+  rechts: max.x,
+  unten: BODENLINIE - max.y,
+  oben: BODENLINIE - min.y,
+});
+
 /** Dünne Bretter brauchen etwas Dicke, sonst fällt Schnelles hindurch. */
 const BRETTDICKE = 26;
 /** Unter dem Boden geht es noch weiter; so rutscht nichts durch die Kante. */
@@ -28,6 +51,13 @@ const FIGURGRUPPE = 2;
 const ALLE_GRUPPEN = 0xffffffff;
 const VERSTECK = { x: -500, y: -500 } as const;
 
+/** Was nicht mehr ausweichen kann, lässt die Figur durch sich hindurch. */
+function lockere(teil: Teil, figur: Kasten, steht: boolean): void {
+  teil.gedraenge = pruefeGedraenge(teil.gedraenge, figur, umrissVon(teil.koerper), steht);
+  const { collisionFilter } = teil.koerper;
+  collisionFilter.mask = teil.gedraenge.hindurch ? ALLE_GRUPPEN - FIGURGRUPPE : ALLE_GRUPPEN;
+}
+
 /**
  * Bälle, Dosen und Bauklötze zum Umrennen. Sie werden mit Matter.js berechnet und sind reine
  * Zierde: Keine Regel des Spiels hängt davon ab, und niemand kann daran hängen bleiben.
@@ -35,7 +65,7 @@ const VERSTECK = { x: -500, y: -500 } as const;
 export class Spielzeug {
   readonly #szene: Phaser.Scene;
   readonly #figur: Koerper | undefined;
-  readonly #teile: readonly { bild: Phaser.GameObjects.Image; koerper: Koerper }[];
+  readonly #teile: readonly Teil[];
 
   /** Müllhaufen und Tore, solange sie im Weg sind. */
   readonly #sperren = new Map<Kasten, Koerper>();
@@ -54,6 +84,7 @@ export class Spielzeug {
       };
       const mitte = BODENLINIE - y - hoehe / 2;
       return {
+        gedraenge: LOCKER,
         bild: szene.add.image(x, mitte, spielzeugbild(art)).setScale(1 / FEINHEIT),
         koerper: rund
           ? matter.add.circle(x, mitte, breite / 2, wesen)
@@ -87,17 +118,15 @@ export class Spielzeug {
     const { body, vector } = this.#szene.matter;
     const ort = sichtbar ? { x, y: BODENLINIE - y - RAMMBOCK.hoehe / 2 } : VERSTECK;
     const { position } = this.#figur;
+    const steht = Math.abs(ort.x - position.x) < 1;
     const springt = Math.hypot(ort.x - position.x, ort.y - position.y) > WEITESTER_SCHRITT;
     body.setPosition(this.#figur, vector.create(ort.x, ort.y), !springt);
     if (springt) {
       // Aus dem Versteck zurück wäre sie sonst ein Geschoss und schleuderte alles davon
       body.setVelocity(this.#figur, vector.create(0, 0));
     }
-    for (const { koerper } of this.#teile) {
-      const maske = koerper.collisionFilter;
-      const frei = gehtHindurch(maske.mask !== ALLE_GRUPPEN, ort, koerper.position);
-      maske.mask = frei ? ALLE_GRUPPEN - FIGURGRUPPE : ALLE_GRUPPEN;
-    }
+    const figur = umrissDerFigur(ort);
+    this.#teile.forEach((teil) => lockere(teil, figur, steht));
     this.#szene.matter.world.step(SCHRITT_MS);
   }
 

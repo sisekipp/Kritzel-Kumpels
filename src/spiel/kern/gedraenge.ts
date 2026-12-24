@@ -1,21 +1,47 @@
-import type { Punkt } from './welt.ts';
+import type { Kasten } from './welt.ts';
 
 /** Fester Quader, der statt der Figur gegen Spielzeug stößt. Mehr als Fuß bis Hüfte braucht es nicht. */
 export const RAMMBOCK = { breite: 60, hoehe: 120 } as const;
-/** Halbe Größe des größten Spielzeugs, auch wenn es schräg liegt. */
-const REICHWEITE = 37;
-/** So tief dringt nichts ein, was noch ausweichen kann. */
-const EINGEDRUECKT = 0.55;
+/** So tief dringt beim Schieben nichts ein, was noch ausweichen kann. */
+const TIEF = 18;
+/** An einer stehenden Figur ist freies Spielzeug nach wenigen Schritten weiter weg als das. */
+const BERUEHRT = 3;
+const GEDULD = 10;
+
+/** Wie sehr ein Spielzeug gerade zwischen der Figur und etwas Festem steckt. */
+export interface Gedraenge {
+  /** Schritte, die es schon an der stehenden Figur klemmt. */
+  readonly geklemmt: number;
+  /** Geht die Figur gerade durch das Spielzeug hindurch? */
+  readonly hindurch: boolean;
+}
+
+export const LOCKER: Gedraenge = { geklemmt: 0, hindurch: false };
+
+/** Wie tief zwei Umrisse ineinanderstecken; höchstens null, wenn sie sich nicht berühren. */
+const messeTiefe = (einer: Kasten, anderer: Kasten) => ({
+  quer: Math.min(einer.rechts, anderer.rechts) - Math.max(einer.links, anderer.links),
+  hoch: Math.min(einer.oben, anderer.oben) - Math.max(einer.unten, anderer.unten),
+});
 
 /**
- * Ob die Figur durch ein Spielzeug hindurchgeht. Kann es zwischen ihr und einem Hindernis nicht
- * mehr ausweichen, gibt sie es frei, bis sich beide nicht mehr berühren.
+ * Kann ein Spielzeug nicht mehr ausweichen, gibt die Figur es frei, bis sich beide nicht mehr
+ * berühren. Sonst drückten zwei unbewegliche Körper darauf, und es zitterte oder schösse davon.
  */
-export function gehtHindurch(bisher: boolean, figur: Punkt, spielzeug: Punkt): boolean {
-  const [quer, hoch] = [Math.abs(spielzeug.x - figur.x), Math.abs(spielzeug.y - figur.y)];
-  const anteil = bisher ? 1 : EINGEDRUECKT;
-  return (
-    quer < (RAMMBOCK.breite / 2 + REICHWEITE) * anteil &&
-    hoch < RAMMBOCK.hoehe / 2 + REICHWEITE * (bisher ? 1 : 0)
-  );
+export function pruefeGedraenge(
+  bisher: Gedraenge,
+  figur: Kasten,
+  spielzeug: Kasten,
+  figurSteht: boolean,
+): Gedraenge {
+  const { quer, hoch } = messeTiefe(figur, spielzeug);
+  if (bisher.hindurch) {
+    return quer > 0 && hoch > 0 ? bisher : LOCKER;
+  }
+  // Worauf die Figur gerade landet, das stößt sie nach unten oder zur Seite weg
+  if (hoch <= (spielzeug.oben - spielzeug.unten) / 2) {
+    return LOCKER;
+  }
+  const geklemmt = figurSteht && quer > BERUEHRT ? bisher.geklemmt + 1 : 0;
+  return { geklemmt, hindurch: geklemmt >= GEDULD || quer > TIEF };
 }
