@@ -103,7 +103,7 @@ describe('Parade in den Pausen', () => {
       parade.schreite(beiX(5000, { y: 20, amBoden: false, sichtbar: false }), () => 0);
     }
     expect(parade.reihe[0]?.sichtbar).toBe(false);
-    stehe(parade, 18);
+    stehe(parade, 2);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
     laufe(parade, 5, 61);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
@@ -115,7 +115,7 @@ describe('Parade in den Pausen', () => {
     for (let i = 0; i < 40; i += 1) {
       parade.schreite(beiX(400, { y: -260, amBoden: false, sichtbar: false }), () => 0);
     }
-    stehe(parade, 18);
+    stehe(parade, 2);
     expect(parade.reihe[0]).toMatchObject({ x: 60, y: 0, sichtbar: true });
   });
 
