@@ -95,8 +95,7 @@ test('sichert nur Spielwerte und holt eine fehlgeschlagene Sicherung nach', asyn
   expect(Object.keys(Object(gesendet[0])).toSorted()).toEqual([
     'figuren',
     'format',
-    'geschafft',
-    'stifte',
+    'level',
     'zeitpunkt',
   ]);
   gestoert = false;

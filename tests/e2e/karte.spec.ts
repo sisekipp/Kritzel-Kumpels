@@ -42,18 +42,19 @@ test('lässt erst nach Level 1 weitergehen', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-station', '1');
 });
 
-test('geht nach Level 1 bis zur Baustelle und nicht weiter', async ({ page }) => {
+test('öffnet nach Level 1 den Strand, aber noch nicht die Stadt', async ({ page }) => {
   await oeffneKarte(page, true);
   const wurzel = page.locator('html');
   await page.keyboard.press('ArrowRight', { delay: 100 });
   await expect(wurzel).toHaveAttribute('data-station', '2');
-  await expect(schild(page)).toContainText('Hier wird noch gebastelt.');
-  await expect(schild(page).getByRole('button')).toBeHidden();
-  await page.keyboard.press('Space', { delay: 100 });
-  await expect(page.locator('.hinweis')).toContainText('gebastelt');
+  await expect(schild(page)).toContainText('Level 2: Am Strand');
   await page.keyboard.press('ArrowRight', { delay: 100 });
+  await expect(page.locator('.hinweis')).toContainText('Erst Level 2 schaffen!');
   await expect(wurzel).toHaveAttribute('data-station', '2');
-  await expect(wurzel).toHaveAttribute('data-szene', 'karte');
+  await page.keyboard.press('Space', { delay: 100 });
+  await expect(page.locator('.titelkarte')).toContainText('Am Strand');
+  await expect(wurzel).toHaveAttribute('data-level', 'laeuft');
+  await expect(page.locator('.titelkarte')).toBeHidden();
 });
 
 test('führt mit dem Finger zu einer Station und beim zweiten Tipp hinein', async ({ page }) => {

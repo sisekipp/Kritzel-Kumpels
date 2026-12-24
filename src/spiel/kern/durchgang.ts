@@ -1,6 +1,7 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { Eingabeantrieb } from './antrieb.ts';
 import type { Antrieb } from './antrieb.ts';
+import { weltImAugenblick } from './bauteile/bewegtes.ts';
 import type { Eingabe } from './eingabe.ts';
 import { STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from './level.ts';
@@ -24,6 +25,7 @@ export class Durchgang {
   readonly #antriebe: readonly Antrieb[];
   #zustand: Levelzustand;
   #welt: Welt;
+  #uhr = 0;
 
   constructor(
     level: Level,
@@ -41,13 +43,27 @@ export class Durchgang {
     return this.#zustand;
   }
 
+  /** Zeitschritte seit Levelbeginn. Alles, was sich von selbst bewegt, hängt allein davon ab. */
+  get uhr(): number {
+    return this.#uhr;
+  }
+
+  /** Die Welt, wie die Spielfigur sie gerade vorfindet. */
   get welt(): Welt {
-    return this.#welt;
+    const { broesel, zauber } = this.spieler.figur;
+    const augenblick = { uhr: this.#uhr, broesel, zaubert: zauber > 0 };
+    return weltImAugenblick(this.#welt, this.level.teile, augenblick);
   }
 
   /** Bewegt alle Figuren einen Schritt weiter und meldet nur, was wirklich neu ist. */
   schreite(): Ereignis[] {
-    const lage = { level: this.level, zustand: this.#zustand, welt: this.#welt };
+    this.#uhr += 1;
+    const lage = {
+      level: this.level,
+      zustand: this.#zustand,
+      welt: this.#welt,
+      uhr: this.#uhr,
+    };
     return this.#antriebe
       .flatMap((antrieb) => antrieb.schreite(lage))
       .filter((ereignis) => this.melde(ereignis));
@@ -57,7 +73,7 @@ export class Durchgang {
   melde(ereignis: Ereignis): boolean {
     const vorher = this.#zustand;
     this.#zustand = wendeAn(vorher, ereignis);
-    if (ereignis.art === 'geraeumt') {
+    if (ereignis.art === 'geraeumt' || ereignis.art === 'geschaltet') {
       this.#welt = begehbareWelt(this.level, this.#zustand);
     }
     return this.#zustand !== vorher;

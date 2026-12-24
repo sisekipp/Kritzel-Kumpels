@@ -1,7 +1,10 @@
+import type { Levelstand } from '../../protokoll/spielstand.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
+import { zaehleStifte } from '../kern/level.ts';
 import { Figurenbild } from './figurenbild.ts';
 import { baue, baueFenster, baueKnopf } from './seitenteile.ts';
+import { Sternreihe } from './sternreihe.ts';
 
 const NOCHMAL = 'nochmal';
 
@@ -15,6 +18,7 @@ interface Auswahl {
 export class Abschluss {
   readonly fenster = baueFenster('abschluss', 'Geschafft!');
   readonly #figuren = baue('div', 'heimkehrer');
+  readonly #sterne = new Sternreihe();
   readonly #zahlen = baue('p', 'zahlen');
 
   constructor({ album, zurKarte, nochmal }: Auswahl) {
@@ -28,6 +32,7 @@ export class Abschluss {
       }
     });
     this.fenster.append(
+      this.#sterne.element,
       this.#figuren,
       this.#zahlen,
       baue(
@@ -40,8 +45,10 @@ export class Abschluss {
     );
   }
 
-  oeffne({ level, zustand }: Durchgang, bestmarke: number): void {
+  /** Sterne zählen über alle Durchgänge, sie gehen beim Wiederkommen nicht verloren. */
+  oeffne({ level, zustand }: Durchgang, bisher: Levelstand): void {
     const versteckt = level.verstecke.map(({ kennung }) => kennung);
+    this.#sterne.zeige(bisher.sterne);
     this.#figuren.replaceChildren(
       ...[STARTFIGUR, ...versteckt].map((kennung) => {
         const istDa = kennung === STARTFIGUR || zustand.funde.has(kennung);
@@ -51,7 +58,7 @@ export class Abschluss {
     const gefunden = versteckt.filter((kennung) => zustand.funde.has(kennung)).length;
     this.#zahlen.textContent =
       `${gefunden} von ${versteckt.length} Figuren · ` +
-      `${zustand.stifte.size} von ${level.stifte.length} Buntstiften · Bestmarke ${bestmarke}`;
+      `${zustand.stifte.size} von ${zaehleStifte(level)} Buntstiften · Bestmarke ${bisher.stifte}`;
     this.fenster.returnValue = '';
     this.fenster.showModal();
   }

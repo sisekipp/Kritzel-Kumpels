@@ -1,23 +1,12 @@
 {
   "compressionlevel": -1,
   "height": 32,
-  "width": 466,
-  "tileheight": 32,
-  "tilewidth": 32,
   "infinite": false,
-  "orientation": "orthogonal",
-  "renderorder": "right-down",
-  "tiledversion": "1.11.2",
-  "version": "1.10",
-  "type": "map",
-  "tilesets": [],
-  "nextobjectid": 169,
   "layers": [
     {
+      "draworder": "topdown",
       "id": 1,
       "name": "boden",
-      "type": "objectgroup",
-      "draworder": "topdown",
       "objects": [
         {
           "id": 1,
@@ -76,15 +65,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
+      "draworder": "topdown",
       "id": 2,
       "name": "kisten",
-      "type": "objectgroup",
-      "draworder": "topdown",
       "objects": [
         {
           "id": 11,
@@ -220,15 +209,86 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 3,
-      "name": "bretter",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 3,
+      "name": "wunderkisten",
+      "objects": [
+        {
+          "id": 169,
+          "name": "",
+          "type": "",
+          "x": 850,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 170,
+          "name": "",
+          "type": "",
+          "x": 9675,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "stern",
+              "type": "string",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "id": 171,
+          "name": "",
+          "type": "",
+          "x": 13735,
+          "y": 472,
+          "width": 110,
+          "height": 110,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "stifte",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 4,
+      "name": "bretter",
       "objects": [
         {
           "id": 13,
@@ -364,15 +424,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 4,
-      "name": "huegel",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 5,
+      "name": "huegel",
       "objects": [
         {
           "id": 21,
@@ -619,15 +679,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 5,
-      "name": "muell",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 6,
+      "name": "muell",
       "objects": [
         {
           "id": 87,
@@ -642,15 +702,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 6,
-      "name": "gefahren",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 7,
+      "name": "gefahren",
       "objects": [
         {
           "id": 36,
@@ -698,15 +758,260 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 7,
-      "name": "stifte",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 8,
+      "name": "trampoline",
+      "objects": [
+        {
+          "id": 172,
+          "name": "",
+          "type": "",
+          "x": 6300,
+          "y": 860,
+          "width": 140,
+          "height": 12,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 9,
+      "name": "tiere",
+      "objects": [
+        {
+          "id": 174,
+          "name": "marienkaefer",
+          "type": "",
+          "x": 2880,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 200
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 240
+            }
+          ]
+        },
+        {
+          "id": 175,
+          "name": "schmetterling",
+          "type": "",
+          "x": 12050,
+          "y": 532,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 500
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 420
+            }
+          ]
+        },
+        {
+          "id": 176,
+          "name": "schnecke",
+          "type": "",
+          "x": 5880,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 340
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 600
+            }
+          ]
+        },
+        {
+          "id": 177,
+          "name": "marienkaefer",
+          "type": "",
+          "x": 11180,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "wegX",
+              "type": "int",
+              "value": 170
+            },
+            {
+              "name": "wegY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "dauer",
+              "type": "int",
+              "value": 240
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 10,
+      "name": "zauberbretter",
+      "objects": [
+        {
+          "id": 179,
+          "name": "",
+          "type": "",
+          "x": 8620,
+          "y": 452,
+          "width": 180,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 180,
+          "name": "",
+          "type": "",
+          "x": 8940,
+          "y": 312,
+          "width": 200,
+          "height": 24,
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 11,
+      "name": "zaubersterne",
+      "objects": [
+        {
+          "id": 178,
+          "name": "",
+          "type": "",
+          "x": 8395,
+          "y": 542,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 12,
+      "name": "sterne",
+      "objects": [
+        {
+          "id": 173,
+          "name": "1",
+          "type": "",
+          "x": 6370,
+          "y": 232,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 181,
+          "name": "3",
+          "type": "",
+          "x": 9240,
+          "y": 132,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 13,
+      "name": "stifte",
       "objects": [
         {
           "id": 7,
@@ -721,34 +1026,10 @@
           "point": true
         },
         {
-          "id": 8,
-          "name": "",
-          "type": "",
-          "x": 890,
-          "y": 782,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 9,
           "name": "",
           "type": "",
           "x": 960,
-          "y": 782,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 10,
-          "name": "",
-          "type": "",
-          "x": 1030,
           "y": 782,
           "width": 0,
           "height": 0,
@@ -1225,34 +1506,10 @@
           "point": true
         },
         {
-          "id": 78,
-          "name": "",
-          "type": "",
-          "x": 6000,
-          "y": 792,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 79,
           "name": "",
           "type": "",
           "x": 6080,
-          "y": 792,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 80,
-          "name": "",
-          "type": "",
-          "x": 6160,
           "y": 792,
           "width": 0,
           "height": 0,
@@ -1369,18 +1626,6 @@
           "point": true
         },
         {
-          "id": 95,
-          "name": "",
-          "type": "",
-          "x": 6960,
-          "y": 482,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 96,
           "name": "",
           "type": "",
@@ -1393,34 +1638,10 @@
           "point": true
         },
         {
-          "id": 97,
-          "name": "",
-          "type": "",
-          "x": 7180,
-          "y": 482,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 98,
           "name": "",
           "type": "",
           "x": 7290,
-          "y": 482,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 99,
-          "name": "",
-          "type": "",
-          "x": 7400,
           "y": 482,
           "width": 0,
           "height": 0,
@@ -1873,18 +2094,6 @@
           "point": true
         },
         {
-          "id": 166,
-          "name": "",
-          "type": "",
-          "x": 13760,
-          "y": 782,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 167,
           "name": "",
           "type": "",
@@ -1895,30 +2104,18 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 168,
-          "name": "",
-          "type": "",
-          "x": 13880,
-          "y": 782,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 8,
-      "name": "figuren",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 14,
+      "name": "figuren",
       "objects": [
         {
           "id": 18,
@@ -2018,15 +2215,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 9,
-      "name": "ruecksetzpunkte",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 15,
+      "name": "ruecksetzpunkte",
       "objects": [
         {
           "id": 35,
@@ -2078,15 +2275,63 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 10,
-      "name": "deko",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 16,
+      "name": "hinweise",
+      "objects": [
+        {
+          "id": 182,
+          "name": "Stups die Kiste von unten!",
+          "type": "",
+          "x": 740,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 183,
+          "name": "Hüpf aufs Trampolin!",
+          "type": "",
+          "x": 6210,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 184,
+          "name": "Der Zauberstern macht leicht!",
+          "type": "",
+          "x": 8250,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 17,
+      "name": "deko",
       "objects": [
         {
           "id": 27,
@@ -2294,15 +2539,15 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     },
     {
-      "id": 11,
-      "name": "orte",
-      "type": "objectgroup",
       "draworder": "topdown",
+      "id": 18,
+      "name": "orte",
       "objects": [
         {
           "id": 6,
@@ -2330,10 +2575,28 @@
         }
       ],
       "opacity": 1,
+      "type": "objectgroup",
       "visible": true,
       "x": 0,
       "y": 0
     }
   ],
-  "nextlayerid": 12
+  "nextlayerid": 19,
+  "nextobjectid": 185,
+  "orientation": "orthogonal",
+  "properties": [
+    {
+      "name": "zauber",
+      "type": "string",
+      "value": "mond"
+    }
+  ],
+  "renderorder": "right-down",
+  "tiledversion": "1.11.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 466
 }

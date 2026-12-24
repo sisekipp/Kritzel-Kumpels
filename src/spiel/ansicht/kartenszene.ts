@@ -3,7 +3,7 @@ import type { Eingabe } from '../kern/eingabe.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
 import { Kartengang } from '../kern/kartengang.ts';
 import type { Kartenereignis } from '../kern/kartengang.ts';
-import type { Level } from '../kern/level.ts';
+import { findeLevel } from '../kern/levelverzeichnis.ts';
 import { mische } from '../kern/mischen.ts';
 import { findeStation, KARTENBREITE, STATIONEN, zaehleOffene } from '../kern/weltkarte.ts';
 import { Zeitschritt } from '../kern/zeitschritt.ts';
@@ -13,6 +13,7 @@ import { Buehne } from './buehne.ts';
 import type { Klangquelle } from './geraeusch.ts';
 import { Kartenaufbau } from './kartenaufbau.ts';
 import { KARTENWEG } from './kartenbilder.ts';
+import type { Levelwahl } from './levelwahl.ts';
 import { erklaereSperre, Kartenschild } from './kartenschild.ts';
 import { Papierfigur } from './papierfigur.ts';
 import type { Qualitaet } from './qualitaetssteuerung.ts';
@@ -39,7 +40,7 @@ interface Kartenumgebung {
   readonly steuerung: Steuerung;
   readonly tasten: { naechste(): Eingabe };
   readonly fortschritt: Fortschritt;
-  readonly level: Level;
+  readonly wahl: Levelwahl;
 }
 
 interface Aufbau {
@@ -64,7 +65,7 @@ export class Kartenszene extends Phaser.Scene {
   constructor(umgebung: Kartenumgebung) {
     super('karte');
     this.#umgebung = umgebung;
-    this.#schild = new Kartenschild(umgebung.level, () => this.#geheZu(this.#aufbau?.gang.station));
+    this.#schild = new Kartenschild(() => this.#geheZu(this.#aufbau?.gang.station));
   }
 
   create(): void {
@@ -175,17 +176,14 @@ export class Kartenszene extends Phaser.Scene {
   }
 
   #betrete(station: number): void {
-    switch (STATIONEN[station]?.art) {
-      case 'level':
-        this.#umgebung.klang.spiele('wechsel');
-        this.scene.start('level');
-        break;
-      case 'zuhause':
-        this.#umgebung.beobachter.oeffneAlbum();
-        break;
-      default:
-        this.#weiseAb(station);
+    const eintrag = findeLevel(STATIONEN[station]?.nummer ?? 0);
+    if (eintrag === undefined) {
+      this.#umgebung.beobachter.oeffneAlbum();
+      return;
     }
+    this.#umgebung.wahl.waehle(eintrag);
+    this.#umgebung.klang.spiele('wechsel');
+    this.scene.start('levelladen');
   }
 
   #weiseAb(station: number): void {

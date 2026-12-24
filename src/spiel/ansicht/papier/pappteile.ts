@@ -6,7 +6,7 @@ import type { Stift } from './zeichenblatt.ts';
 /** Freier Rand um jedes Bauteil, damit der Schatten nicht abgeschnitten wird. */
 export const RAND = 14;
 
-interface Groesse {
+export interface Groesse {
   readonly breite: number;
   readonly hoehe: number;
 }
@@ -33,8 +33,8 @@ export function maleKarton(stift: Stift, { breite, hoehe }: Groesse): void {
   }
 }
 
-/** Brett aus zwei Lagen Pappe mit grasgrünem Belag, auf dem man gut stehen kann. */
-export function maleBrett(stift: Stift, { breite, hoehe }: Groesse): void {
+/** Brett aus zwei Lagen Pappe mit farbigem Belag, auf dem man gut stehen kann. */
+export function maleBrett(stift: Stift, { breite, hoehe }: Groesse, farbe: string): void {
   const zufall = erzeugeZufall(breite);
   const holz = { x: RAND, y: RAND + 8, breite, hoehe: hoehe - 8 };
   legePappe(stift, {
@@ -54,7 +54,7 @@ export function maleBrett(stift: Stift, { breite, hoehe }: Groesse): void {
   }
   belag.closePath();
   wirfSchatten(stift, belag, 3);
-  stift.fillStyle = '#74c152';
+  stift.fillStyle = farbe;
   stift.fill(belag);
   stift.fillStyle = 'rgb(255 255 255 / 40%)';
   stift.fillRect(RAND - 2, RAND + 1, breite + 4, 3);
@@ -84,11 +84,18 @@ export function maleWattewolke(stift: Stift, { breite, hoehe }: Groesse): void {
   }
 }
 
-/** Papphügel mit Wiese. `kamm` sind die Höhen über dem Boden in gleichmäßigen Abständen. */
+interface Huegelart {
+  /** Höhen über dem Boden in gleichmäßigen Abständen. */
+  readonly kamm: readonly { readonly x: number; readonly y: number }[];
+  readonly farbe: string;
+  readonly weg: string;
+}
+
+/** Papphügel mit einem Weg darüber. */
 export function maleHuegel(
   stift: Stift,
   { breite, hoehe }: Groesse,
-  kamm: readonly { readonly x: number; readonly y: number }[],
+  { kamm, farbe, weg }: Huegelart,
 ): void {
   const pfad = new Path2D();
   pfad.moveTo(RAND, RAND + hoehe);
@@ -98,10 +105,10 @@ export function maleHuegel(
   pfad.lineTo(RAND + breite, RAND + hoehe);
   pfad.closePath();
   const rahmen = { x: RAND, y: RAND, breite, hoehe };
-  legePappe(stift, { pfad, rahmen, farbe: '#78c255', dicke: 6, zufall: erzeugeZufall(breite) });
+  legePappe(stift, { pfad, rahmen, farbe, dicke: 6, zufall: erzeugeZufall(breite) });
   stift.save();
   stift.clip(pfad);
-  stift.strokeStyle = 'rgb(233 201 143 / 95%)';
+  stift.strokeStyle = weg;
   stift.lineWidth = 22;
   stift.beginPath();
   for (const { x, y } of kamm) {

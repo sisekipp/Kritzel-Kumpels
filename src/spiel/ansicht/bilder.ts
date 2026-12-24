@@ -1,36 +1,16 @@
 import type Phaser from 'phaser';
-import { WELTHOEHE } from '../kern/leinwand.ts';
-import { maleBoden } from './papier/boden.ts';
-import { maleHimmel, maleWolken } from './papier/himmel.ts';
 import { KACHELBREITE } from './papier/kachel.ts';
 import { stapleBecher, stelleKiste, stelleStiftzaun } from './papier/kleinkram.ts';
-import { maleDorf, maleFerneHuegel } from './papier/landschaft.ts';
-import { maleBodenschatten, maleBueschel, maleLicht } from './papier/vordergrund.ts';
+import { maleBodenschatten, maleLicht } from './papier/vordergrund.ts';
+import type { Ebene, Weltbild } from './papier/welten/weltbild.ts';
+import { WIESE } from './papier/welten/wiese.ts';
 import { bemale } from './papier/zeichenblatt.ts';
 import type { Blattmasse, Stift } from './papier/zeichenblatt.ts';
 
 export const SCHNIPSEL = 'schnipsel';
 export const BODENSCHATTEN = 'bodenschatten';
 export const LICHT = 'licht';
-
-export interface Ebene {
-  readonly name: string;
-  readonly oben: number;
-  readonly hoehe: number;
-  /** Anteil der Kamerabewegung: 0 steht still, 1 läuft mit der Spielebene. */
-  readonly tempo: number;
-  /** Nur die Spielebene ist scharf, alles davor und dahinter verschwimmt wie bei einem Modellfoto. */
-  readonly unschaerfe?: number;
-  readonly male: (stift: Stift, hoehe: number) => void;
-}
-
-export const HINTERGRUND: readonly Ebene[] = [
-  { name: 'himmel', oben: 0, hoehe: WELTHOEHE, tempo: 0, unschaerfe: 2.5, male: maleHimmel },
-  { name: 'wolken', oben: 0, hoehe: 330, tempo: 0.12, unschaerfe: 1.6, male: maleWolken },
-  { name: 'ferne', oben: 430, hoehe: 380, tempo: 0.25, unschaerfe: 4, male: maleFerneHuegel },
-  { name: 'dorf', oben: 410, hoehe: 410, tempo: 0.5, unschaerfe: 1.1, male: maleDorf },
-  { name: 'boden', oben: 778, hoehe: 246, tempo: 1, male: maleBoden },
-];
+export const HINTERGRUND: readonly Ebene[] = WIESE.ebenen;
 
 export const BUESCHEL = {
   namen: ['bueschel1', 'bueschel2'],
@@ -47,34 +27,71 @@ export const REQUISITEN: Record<Requisit, Blattmasse> = {
   kiste: { breite: 190, hoehe: 130 },
 };
 
-/** Alle festen Bilder als einzelne Schritte, damit dazwischen der Ladebalken weiterrücken kann. */
-export function malauftraege(texturen: Phaser.Textures.TextureManager): (() => void)[] {
-  const auftrag = (name: string, masse: Blattmasse, male: (stift: Stift) => void) => () => {
-    bemale(texturen, name, masse, male);
-  };
-  const { zaun, becher, kiste } = REQUISITEN;
-  const [licht, schatten] = [
-    { breite: 256, hoehe: 192 },
-    { breite: 120, hoehe: 30 },
-  ];
+/** Ein Bild, das noch gemalt werden muss. */
+export interface Bild {
+  readonly name: string;
+  readonly masse: Blattmasse;
+  readonly male: (stift: Stift) => void;
+}
+
+export const maleBild = (
+  texturen: Phaser.Textures.TextureManager,
+  { name, masse, male }: Bild,
+): void => void bemale(texturen, name, masse, male);
+
+/** Landschaft einer Welt samt den Büscheln vor der Kamera. */
+export function landschaftsbilder({ ebenen, bueschel }: Weltbild): Bild[] {
   return [
-    ...HINTERGRUND.map(({ name, hoehe, unschaerfe = 0, male }) =>
-      auftrag(name, { breite: KACHELBREITE, hoehe, unschaerfe }, (stift) => male(stift, hoehe)),
-    ),
-    ...BUESCHEL.namen.map((name, nummer) =>
-      auftrag(name, BUESCHEL, (stift) => maleBueschel(stift, BUESCHEL, nummer)),
-    ),
-    auftrag(LICHT, licht, (stift) => maleLicht(stift, licht)),
-    auftrag(BODENSCHATTEN, schatten, (stift) => maleBodenschatten(stift, schatten)),
-    auftrag(SCHNIPSEL, { breite: 14, hoehe: 14 }, (stift) => {
-      stift.fillStyle = '#ffffff';
-      stift.fillRect(1, 1, 12, 12);
-    }),
-    auftrag('zaun', zaun, (stift) => stelleStiftzaun(stift, zaun)),
-    auftrag('becher', becher, (stift) => stapleBecher(stift, becher.hoehe)),
-    auftrag('kiste', kiste, (stift) => {
-      const { breite, hoehe } = kiste;
-      stelleKiste(stift, { x: 4, y: 4, breite: breite - 20, hoehe: hoehe - 14 });
-    }),
+    ...ebenen.map(({ name, hoehe, unschaerfe = 0, male }) => ({
+      name,
+      masse: { breite: KACHELBREITE, hoehe, unschaerfe },
+      male: (stift: Stift) => male(stift, hoehe),
+    })),
+    ...BUESCHEL.namen.map((name, nummer) => ({
+      name,
+      masse: BUESCHEL,
+      male: (stift: Stift) => bueschel(stift, BUESCHEL, nummer),
+    })),
   ];
+}
+
+/** Licht, Schatten und Schnipsel braucht jede Szene. */
+export function grundbilder(): Bild[] {
+  const licht = { breite: 256, hoehe: 192 };
+  const schatten = { breite: 120, hoehe: 30 };
+  return [
+    { name: LICHT, masse: licht, male: (stift) => maleLicht(stift, licht) },
+    { name: BODENSCHATTEN, masse: schatten, male: (stift) => maleBodenschatten(stift, schatten) },
+    {
+      name: SCHNIPSEL,
+      masse: { breite: 14, hoehe: 14 },
+      male: (stift) => {
+        stift.fillStyle = '#ffffff';
+        stift.fillRect(1, 1, 12, 12);
+      },
+    },
+  ];
+}
+
+function requisitenbilder(): Bild[] {
+  const { zaun, becher, kiste } = REQUISITEN;
+  return [
+    { name: 'zaun', masse: zaun, male: (stift) => stelleStiftzaun(stift, zaun) },
+    { name: 'becher', masse: becher, male: (stift) => stapleBecher(stift, becher.hoehe) },
+    {
+      name: 'kiste',
+      masse: kiste,
+      male: (stift) => {
+        const { breite, hoehe } = kiste;
+        stelleKiste(stift, { x: 4, y: 4, breite: breite - 20, hoehe: hoehe - 14 });
+      },
+    },
+  ];
+}
+
+/** Alle festen Bilder der Belastungsszene als einzelne Schritte. */
+export function malauftraege(texturen: Phaser.Textures.TextureManager): (() => void)[] {
+  return [...landschaftsbilder(WIESE), ...grundbilder(), ...requisitenbilder()].map(
+    (bild) => () => maleBild(texturen, bild),
+  );
 }

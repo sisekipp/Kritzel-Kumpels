@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { Akrobatik } from '../kern/akrobatik.ts';
 import type { Antrieb, Auftritt } from '../kern/antrieb.ts';
 import { figurdaten } from '../kern/figurendaten.ts';
 import { BODENLINIE } from '../kern/karte.ts';
@@ -15,17 +16,33 @@ export interface Schrittpaar {
   readonly jetzt: Auftritt;
 }
 
+interface Stellung {
+  readonly mass?: number;
+  /** Ebene, in der die Figur steht; ohne Angabe ganz vorne. */
+  readonly lage?: Phaser.GameObjects.Layer;
+}
+
 /** Zeigt eine Figur im Level. Woher ihre Bewegung kommt, weiß nur der Antrieb. */
 export class Mitwirkender {
-  readonly #antrieb: Antrieb;
+  readonly akrobatik = new Akrobatik();
+  readonly #antrieb: Pick<Antrieb, 'auftritt'>;
   readonly #papier: Papierfigur;
+  readonly #mass: number;
   #vorher: Auftritt;
   #verborgen = false;
 
-  constructor(szene: Phaser.Scene, antrieb: Antrieb) {
+  constructor(
+    szene: Phaser.Scene,
+    antrieb: Pick<Antrieb, 'auftritt'>,
+    { mass = 1, lage }: Stellung = {},
+  ) {
+    this.#mass = mass;
     this.#antrieb = antrieb;
     this.#vorher = antrieb.auftritt;
     this.#papier = new Papierfigur(szene, this.#vorher.kennung);
+    if (lage !== undefined) {
+      this.#papier.stelleIn(lage);
+    }
   }
 
   /** Vor jedem Zeitschritt aufrufen, damit dazwischen gemischt werden kann. */
@@ -49,7 +66,9 @@ export class Mitwirkender {
     const flaeche = standhoehe(welt, umriss(gezeigt, figurdaten(gezeigt.kennung)));
     this.#papier.setzeFigur(gezeigt.kennung);
     this.#papier.setzeSichtbar(gezeigt.sichtbar && !this.#verborgen);
-    this.#papier.zeige(gezeigt, { boden: BODENLINIE, flaeche }, vergangenS);
+    const kunststueck = this.akrobatik.folge(gezeigt, vergangenS);
+    const platz = { boden: BODENLINIE, flaeche, mass: this.#mass, kunststueck };
+    this.#papier.zeige(gezeigt, platz, vergangenS);
     return gezeigt;
   }
 }

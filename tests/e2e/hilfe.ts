@@ -21,8 +21,8 @@ export async function oeffneSpiel(seite: Page, zusatz = ''): Promise<string[]> {
 }
 
 /** Beginnt ohne Geschichte an einem Ort im Level, mit sparsamer Grafik für Rechner ohne Grafikkarte. */
-export async function oeffneLevel(seite: Page, ort = 640): Promise<string[]> {
-  const fehler = await oeffneSpiel(seite, `?stufe=4&ort=${ort}`);
+export async function oeffneLevel(seite: Page, ort = 640, level = 1): Promise<string[]> {
+  const fehler = await oeffneSpiel(seite, `?stufe=4&level=${level}&ort=${ort}`);
   await expect(seite.locator('html')).toHaveAttribute('data-szene', 'level');
   return fehler;
 }
@@ -66,6 +66,23 @@ export async function legeSpielstandAb(
   geschafft = false,
 ): Promise<void> {
   const stand = { format: 1, figuren, stifte: 12, geschafft, zeitpunkt: 1_700_000_000_000 };
+  await seite.addInitScript((text) => {
+    localStorage.setItem('kritzel-kumpels/spielstand', text);
+  }, JSON.stringify(stand));
+}
+
+export interface Levelfortschritt {
+  readonly stifte: number;
+  readonly sterne: number;
+  readonly geschafft: boolean;
+}
+
+/** Legt einen Stand mit eigenem Fortschritt für jedes Level ab. */
+export async function legeLevelstandAb(
+  seite: Page,
+  level: readonly Levelfortschritt[],
+): Promise<void> {
+  const stand = { format: 2, figuren: ['koenig'], level, zeitpunkt: 1_700_000_000_000 };
   await seite.addInitScript((text) => {
     localStorage.setItem('kritzel-kumpels/spielstand', text);
   }, JSON.stringify(stand));

@@ -11,7 +11,10 @@ interface Ton {
 
 type Klangteil = Omit<Ton, 'beginn'> & { readonly nach?: number };
 
+type Rauschteil = Omit<Rauschen, 'beginn'>;
+
 interface Rauschen {
+  readonly beginn: number;
   readonly von: number;
   readonly bis: number;
   readonly dauer: number;
@@ -34,7 +37,8 @@ export function erzeugeTon(ziel: AudioNode, ton: Ton): void {
 }
 
 /** Gefiltertes Rauschen für Papier, Wind und Pups. */
-function rausche(ziel: AudioNode, { von, bis, dauer, laut }: Rauschen): void {
+export function rausche(ziel: AudioNode, rauschen: Rauschen): void {
+  const { von, bis, beginn, dauer, laut } = rauschen;
   const { context } = ziel;
   const laenge = Math.ceil(context.sampleRate * dauer);
   const puffer = new AudioBuffer({ length: laenge, sampleRate: context.sampleRate });
@@ -42,15 +46,16 @@ function rausche(ziel: AudioNode, { von, bis, dauer, laut }: Rauschen): void {
   for (let i = 0; i < laenge; i += 1) {
     werte[i] = Math.random() * 2 - 1;
   }
-  const jetzt = context.currentTime;
   const quelle = new AudioBufferSourceNode(context, { buffer: puffer });
   const filter = new BiquadFilterNode(context, { type: 'bandpass', frequency: von, Q: 0.9 });
-  filter.frequency.exponentialRampToValueAtTime(bis, jetzt + dauer);
+  filter.frequency.setValueAtTime(von, beginn);
+  filter.frequency.exponentialRampToValueAtTime(bis, beginn + dauer);
   const huelle = new GainNode(context, { gain: 0 });
-  huelle.gain.linearRampToValueAtTime(laut, jetzt + dauer * 0.25);
-  huelle.gain.linearRampToValueAtTime(0, jetzt + dauer);
+  huelle.gain.setValueAtTime(0, beginn);
+  huelle.gain.linearRampToValueAtTime(laut, beginn + dauer * 0.25);
+  huelle.gain.linearRampToValueAtTime(0, beginn + dauer);
   quelle.connect(filter).connect(huelle).connect(ziel);
-  quelle.start();
+  quelle.start(beginn);
 }
 
 const leiter = (form: OscillatorType, laut: number, ...toene: number[]): Klangteil[] =>
@@ -72,12 +77,25 @@ const TOENE: Readonly<Record<Geraeusch, readonly Klangteil[]>> = {
   faehnchen: leiter('triangle', 0.12, 659, 988, 1319),
   ziel: leiter('triangle', 0.16, 523, 659, 784, 1047, 784, 1047, 1319, 1568),
   wind: [],
+  feder: [{ form: 'triangle', von: 180, bis: 900, dauer: 0.28, laut: 0.16 }],
+  kanone: [{ form: 'sine', von: 190, bis: 45, dauer: 0.4, laut: 0.3 }],
+  stups: leiter('square', 0.05, 392, 784),
+  schalter: leiter('triangle', 0.13, 392, 523, 659),
+  stern: leiter('sine', 0.13, 784, 988, 1175, 1568, 1976),
+  zauber: leiter('triangle', 0.12, 523, 659, 831, 1047, 1319, 1661, 2093),
+  quietsch: [
+    { form: 'sine', von: 700, bis: 1250, dauer: 0.12, laut: 0.1 },
+    { form: 'sine', von: 1200, bis: 800, dauer: 0.12, laut: 0.08, nach: 0.1 },
+  ],
+  platsch: [{ form: 'sine', von: 420, bis: 160, dauer: 0.18, laut: 0.08 }],
 };
 
-const GERAUSCHT: Partial<Record<Geraeusch, Rauschen>> = {
+const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
   landung: { von: 1800, bis: 700, dauer: 0.1, laut: 0.12 },
   pups: { von: 420, bis: 160, dauer: 0.3, laut: 0.2 },
   aufraeumen: { von: 900, bis: 2600, dauer: 0.35, laut: 0.2 },
+  kanone: { von: 700, bis: 120, dauer: 0.4, laut: 0.4 },
+  platsch: { von: 900, bis: 2400, dauer: 0.3, laut: 0.22 },
   wind: { von: 300, bis: 1300, dauer: 2.6, laut: 0.35 },
 };
 
@@ -87,6 +105,6 @@ export function erzeugeGeraeusch(geraet: AudioContext, geraeusch: Geraeusch): vo
   }
   const rauschen = GERAUSCHT[geraeusch];
   if (rauschen !== undefined) {
-    rausche(geraet.destination, rauschen);
+    rausche(geraet.destination, { ...rauschen, beginn: geraet.currentTime });
   }
 }

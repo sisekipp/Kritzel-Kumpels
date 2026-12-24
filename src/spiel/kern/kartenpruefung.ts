@@ -1,40 +1,56 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
+import { zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
-import { istFrei, standhoehe, umriss } from './welt.ts';
+import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const FIGUREN_JE_LEVEL = 8;
+const WENIGSTE_FIGUREN = 6;
+const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
+const STERNE = '123';
 
 function traegt(level: Level, ort: Punkt): boolean {
   return standhoehe(level.welt, umriss(ort, figurdaten(STARTFIGUR))) > -Infinity;
 }
 
-function pruefeAnzahlen({ stifte, verstecke, ruecksetzpunkte }: Level): string[] {
-  const kennungen = verstecke.map(({ kennung }) => kennung);
-  const alleFaehigkeiten = ALLE_FIGUREN.filter(({ faehigkeit }) => faehigkeit !== undefined);
-  const regeln: [erfuellt: boolean, fehler: string][] = [
+type Regel = readonly [erfuellt: boolean, fehler: string];
+
+const maengel = (regeln: readonly Regel[]) =>
+  regeln.filter(([erfuellt]) => !erfuellt).map(([, fehler]) => fehler);
+
+function pruefeAnzahlen(level: Level): string[] {
+  const kennungen = level.verstecke.map(({ kennung }) => kennung);
+  const [stifte, punkte] = [zaehleStifte(level), level.ruecksetzpunkte.length];
+  return maengel([
+    [stifte === STIFTE_JE_LEVEL, `Es sind ${stifte} statt ${STIFTE_JE_LEVEL} Buntstifte`],
     [
-      stifte.length === STIFTE_JE_LEVEL,
-      `Es sind ${stifte.length} statt ${STIFTE_JE_LEVEL} Buntstifte`,
-    ],
-    [
-      kennungen.length === FIGUREN_JE_LEVEL,
-      `Es sind ${kennungen.length} statt ${FIGUREN_JE_LEVEL} Figuren`,
+      kennungen.length >= WENIGSTE_FIGUREN && kennungen.length <= MEISTE_FIGUREN,
+      `Es sind ${kennungen.length} Figuren statt ${WENIGSTE_FIGUREN} bis ${MEISTE_FIGUREN}`,
     ],
     [new Set(kennungen).size === kennungen.length, 'Eine Figur ist doppelt versteckt'],
     [!kennungen.includes(STARTFIGUR), 'Die Startfigur darf nicht versteckt sein'],
-    [
-      alleFaehigkeiten.every(({ kennung }) => kennungen.includes(kennung)),
-      'Es fehlt eine Figur mit Fähigkeit',
-    ],
-    [
-      ruecksetzpunkte.length >= MIN_RUECKSETZPUNKTE,
-      `Es sind nur ${ruecksetzpunkte.length} Rücksetzpunkte`,
-    ],
-  ];
-  return regeln.filter(([erfuellt]) => !erfuellt).map(([, fehler]) => fehler);
+    [punkte >= MIN_RUECKSETZPUNKTE, `Es sind nur ${punkte} Rücksetzpunkte`],
+  ]);
+}
+
+function pruefeBauteile({ teile }: Level): string[] {
+  const { sterne, wunderkisten, tore, schalter, fahrbretter, zaubersterne } = teile;
+  const kennungen = [...sterne.map(({ id }) => id), ...wunderkisten.map(({ stern }) => stern)];
+  const gefunden = kennungen.filter((id) => id !== undefined).sort();
+  return maengel([
+    [gefunden.join('') === STERNE, `Goldsterne: „${gefunden.join('')}“ statt „${STERNE}“`],
+    [zaubersterne.length > 0, 'Es fehlt ein Zauberstern'],
+    ...tore.map(({ gruppe }): Regel => [
+      schalter.some((eintrag) => eintrag.gruppe === gruppe),
+      `Zum Tor „${gruppe}“ fehlt der Schalter`,
+    ]),
+    ...fahrbretter.map(({ id, weg, dauer }): Regel => [
+      // Größtes Tempo in der Mitte des Wegs; schneller verlöre das Brett seinen Fahrgast
+      (Math.abs(weg.y) * Math.PI) / dauer < STUFE,
+      `Das Brett ${id} fährt zu schnell`,
+    ]),
+  ]);
 }
 
 function pruefeOrte(level: Level): string[] {
@@ -59,5 +75,24 @@ function pruefeOrte(level: Level): string[] {
 
 /** Alle Mängel einer Karte als Sätze. Eine leere Liste heißt: Das Level darf ins Spiel. */
 export function pruefeKarte(level: Level): string[] {
-  return [...pruefeAnzahlen(level), ...pruefeOrte(level)];
+  return [...pruefeAnzahlen(level), ...pruefeBauteile(level), ...pruefeOrte(level)];
+}
+
+/** Prüft alle Level zusammen: Jede Figur hat genau ein Versteck, die mit Fähigkeit im ersten. */
+export function pruefeReihe(level: readonly Level[]): string[] {
+  const verstecke = level.map((eines) => eines.verstecke.map(({ kennung }) => kennung));
+  return maengel(
+    ALLE_FIGUREN.filter(({ kennung }) => kennung !== STARTFIGUR).flatMap(
+      ({ kennung, name, faehigkeit }): Regel[] => [
+        [
+          verstecke.flat().filter((versteckt) => versteckt === kennung).length === 1,
+          `${name} braucht genau ein Versteck`,
+        ],
+        [
+          faehigkeit === undefined || verstecke[0]?.includes(kennung) === true,
+          `${name} gehört in Level 1`,
+        ],
+      ],
+    ),
+  );
 }

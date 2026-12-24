@@ -11,15 +11,19 @@ interface Huegel {
   readonly hoehe: number;
   readonly farbe: string;
   readonly saat: number;
+  readonly kante?: string;
 }
 
-function stelleHuegel(stift: Stift, { welle, hoehe, farbe, saat }: Huegel): void {
+export function stelleHuegel(
+  stift: Stift,
+  { welle, hoehe, farbe, saat, kante = '#e6cfa6' }: Huegel,
+): void {
   legePappe(stift, {
     pfad: huegelpfad(welle, hoehe),
     rahmen: { x: -80, y: 0, breite: KACHELBREITE + 160, hoehe },
     farbe,
     dicke: 9,
-    kante: '#e6cfa6',
+    kante,
     zufall: erzeugeZufall(saat),
   });
 }
@@ -38,21 +42,21 @@ const DORF = { mitte: 330, hub: 34, wellen: 2, versatz: 2.2 };
 export function maleDorf(stift: Stift, hoehe: number): void {
   const auf = (x: number) => kammhoehe(x, DORF) + 22;
   ueberDieNaht(stift, (versetzt) => {
-    stelleTanne(versetzt, 60, auf(60), 230);
+    stelleTanne(versetzt, { x: 60, y: auf(60), hoehe: 230 });
     stelleHaus(
       versetzt,
       { x: 180, y: auf(260) - 210, breite: 170, hoehe: 210 },
       { wand: '#f7e3c0', seite: '#d9b98a', dach: '#e2595b', band: '#58b7c9' },
     );
     stelleBaum(versetzt, { x: 440, y: auf(440), hoehe: 270, saat: 51 }, LAUBGRUEN);
-    stelleTanne(versetzt, 610, auf(610), 200);
+    stelleTanne(versetzt, { x: 610, y: auf(610), hoehe: 200 });
     stelleHaus(
       versetzt,
       { x: 760, y: auf(840) - 240, breite: 160, hoehe: 240 },
       { wand: '#cfe6f2', seite: '#93b9d1', dach: '#4d79c0', band: '#f4b63f' },
     );
     stelleBaum(versetzt, { x: 1010, y: auf(1010), hoehe: 250, saat: 52 }, HERBST);
-    stelleTanne(versetzt, 1170, auf(1170), 260);
+    stelleTanne(versetzt, { x: 1170, y: auf(1170), hoehe: 260 });
     stelleBaum(versetzt, { x: 1275, y: auf(1275), hoehe: 200, saat: 53 }, LAUBGRUEN);
   });
   stelleHuegel(stift, { welle: DORF, hoehe, farbe: '#8fcf5f', saat: 22 });

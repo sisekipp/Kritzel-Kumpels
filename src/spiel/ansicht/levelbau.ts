@@ -3,24 +3,27 @@ import { BODENLINIE } from '../kern/karte.ts';
 import type { Level } from '../kern/level.ts';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Kasten } from '../kern/welt.ts';
-import { BODENSCHATTEN, HINTERGRUND, REQUISITEN } from './bilder.ts';
+import { BODENSCHATTEN } from './bilder.ts';
 import {
   ABGRUND,
-  BAUM,
   brettbild,
+  dekobild,
+  groesseVon,
   huegelbild,
   istWolke,
-  kartonbild,
   KAERTCHENBILD,
+  klotzbild,
   REISSZWECKEN,
   SCHNITTKANTE,
 } from './levelbilder.ts';
 import { RAND } from './papier/pappteile.ts';
+import type { Ebene, Weltbild } from './papier/welten/weltbild.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 
-const BODENBILD = HINTERGRUND.find(({ name }) => name === 'boden');
+const BODEN = 'boden';
 /** Alles außer dem Boden, der im Level Lücken hat und deshalb aus einzelnen Stücken besteht. */
-export const FERNE = HINTERGRUND.filter((ebene) => ebene !== BODENBILD);
+export const findeFerne = ({ ebenen }: Weltbild): Ebene[] =>
+  ebenen.filter(({ name }) => name !== BODEN);
 /** So weit steht die Kulisse hinter der Linie, auf der die Figur läuft. */
 const HINTEN = 56;
 const WOLKENRAND = 14;
@@ -38,11 +41,8 @@ export function stelle(
     .setScale(1 / FEINHEIT);
 }
 
-function legeBoden(szene: Phaser.Scene, { links, rechts }: Kasten): void {
-  if (BODENBILD === undefined) {
-    return;
-  }
-  const { name, oben, hoehe } = BODENBILD;
+function legeBoden(szene: Phaser.Scene, { links, rechts }: Kasten, ebene: Ebene): void {
+  const { name, oben, hoehe } = ebene;
   szene.add
     .tileSprite(links, oben + 1, rechts - links, hoehe - 1, name)
     .setOrigin(0)
@@ -73,14 +73,24 @@ function legeAbgruende(szene: Phaser.Scene, boden: readonly Kasten[]): void {
   });
 }
 
-function stelleDeko(szene: Phaser.Scene, { bild, x, y }: Level['deko'][number]): void {
+function stelleDeko(
+  szene: Phaser.Scene,
+  { bild, x, y }: Level['deko'][number],
+  { deko }: Weltbild,
+): void {
   const fuss = BODENLINIE - y - HINTEN;
-  const breite = bild === 'zaun' || bild === 'becher' ? REQUISITEN[bild].breite : 210;
-  szene.add.image(x + 10, fuss, BODENSCHATTEN).setDisplaySize(breite * 1.15, 46);
-  szene.add
-    .image(x, fuss + 6, bild === 'baum' ? BAUM : bild)
+  const { masse: { breite } = { breite: 0 }, wiegt = 0 } = deko[bild] ?? {};
+  szene.add.image(x + 10, fuss, BODENSCHATTEN).setDisplaySize(breite * 0.9, 42);
+  const teil = szene.add
+    .image(x, fuss + 6, dekobild(bild))
     .setOrigin(0.5, 1)
-    .setScale(1 / FEINHEIT);
+    .setScale(1 / FEINHEIT)
+    .setRotation(-wiegt);
+  if (wiegt > 0) {
+    const dauer = 1500 + (x % 700);
+    const wind = { rotation: wiegt, duration: dauer, yoyo: true, repeat: -1 };
+    szene.tweens.add({ targets: teil, ...wind, ease: 'Sine.easeInOut' });
+  }
 }
 
 function legeLinien(szene: Phaser.Scene, { welt }: Level): void {
@@ -98,18 +108,18 @@ function legeLinien(szene: Phaser.Scene, { welt }: Level): void {
 }
 
 /** Baut alles auf, was sich im Level nie ändert, von hinten nach vorne. */
-export function baueLevelAuf(szene: Phaser.Scene, level: Level): void {
+export function baueLevelAuf(szene: Phaser.Scene, level: Level, weltbild: Weltbild): void {
   legeAbgruende(szene, level.boden);
-  level.boden.forEach((stueck) => legeBoden(szene, stueck));
-  level.deko.forEach((teil) => stelleDeko(szene, teil));
+  weltbild.ebenen
+    .filter(({ name }) => name === BODEN)
+    .forEach((ebene) => level.boden.forEach((stueck) => legeBoden(szene, stueck, ebene)));
+  level.deko.forEach((teil) => stelleDeko(szene, teil, weltbild));
   szene.add
     .image(level.ziel.x, BODENLINIE + 4 - HINTEN / 2, KAERTCHENBILD)
     .setOrigin(0.5, 1)
     .setScale(1 / FEINHEIT);
   legeLinien(szene, level);
-  for (const { links, rechts, unten, oben } of level.kisten) {
-    stelle(szene, kartonbild(rechts - links, oben - unten), { links, oben });
-  }
+  level.kisten.forEach((kiste) => stelle(szene, klotzbild(groesseVon(kiste)), kiste));
   for (const { links, rechts, oben } of level.gefahren) {
     stelle(szene, `${REISSZWECKEN}-${rechts - links}`, { links, oben });
   }

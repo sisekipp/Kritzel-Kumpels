@@ -6,14 +6,14 @@ Bisher führt die Geschichte direkt in Level 1, und danach beginnt es nur von vo
 
 ## What Changes
 
-- Eine Weltkarte im Bastelstil: eine Insel mit einem Weg vom Kärtchen über fünf Levelstationen.
+- Eine Weltkarte im Bastelstil: eine Insel mit einem Weg vom Kärtchen über die Levelstationen.
 - Die Startfigur läuft mit Tasten oder durch Antippen von Station zu Station und betritt sie.
 - Ein geschafftes Level öffnet den Weg zur nächsten Station.
 - Ein Schild zeigt zu jedem Level gefundene Figuren und die Bestmarke der Buntstifte.
 - Das Kärtchen ist das Zuhause: Gefundene Figuren kleben darauf, und es öffnet das Album.
 - Nach der Geschichte, beim Öffnen des Spiels, nach dem Ziel und aus der Pause geht es zur Karte.
 
-Nicht Teil dieser Änderung: die Level 2 bis 5. Ihre Stationen sind Baustellen, die sich nicht betreten lassen.
+Die Level 2 bis 6 kamen mit [`sechs-welten`](../sechs-welten/proposal.md) dazu; bis dahin waren ihre Stationen Baustellen.
 
 ## Capabilities
 
@@ -28,5 +28,5 @@ Keine. In `huepfspiel-erstes-level` führen Geschichte und Levelabschluss jetzt 
 ## Impact
 
 - **Code:** Regeln in `src/spiel/kern` (`weltkarte`, `kartenweg`, `kartengang`), neue Szene und Bilder in `src/spiel/ansicht`.
-- **Spielstand:** Format unverändert. Er kennt nur den Abschluss von Level 1; mit Level 2 braucht er einen Stand je Level.
-- **Leistung:** Zwei weitere Texturen mit 2040 × 1536 Bildpunkten, zusammen rund 25 MB. Auf dem iPad noch nicht gemessen.
+- **Spielstand:** Format in dieser Änderung gleich geblieben; den Stand je Level brachte `sechs-welten`.
+- **Leistung:** Texturen mit 2040 × 1536 Bildpunkten, erst zwei (rund 25 MB), mit sechs Leveln drei (rund 38 MB). Auf dem iPad noch nicht gemessen.

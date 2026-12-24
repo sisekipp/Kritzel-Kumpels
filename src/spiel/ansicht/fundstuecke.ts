@@ -4,7 +4,7 @@ import { BODENLINIE } from '../kern/karte.ts';
 import type { Level, Levelzustand } from '../kern/level.ts';
 import type { Punkt } from '../kern/welt.ts';
 import { stelle } from './levelbau.ts';
-import { FAEHNCHEN, MUELLHAUFEN, stiftbild } from './levelbilder.ts';
+import { FAEHNCHEN, groesseVon, muellbild, stiftbild } from './levelbilder.ts';
 import { RAND } from './papier/pappteile.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { Papierfigur } from './papierfigur.ts';
@@ -29,7 +29,7 @@ export class Fundstuecke {
       this.#faehnchen.set(id, bild.setOrigin(0, 1).setScale(1 / FEINHEIT));
     }
     for (const { id, flaeche } of level.muell) {
-      this.#muell.set(id, stelle(szene, MUELLHAUFEN, flaeche));
+      this.#muell.set(id, stelle(szene, muellbild(groesseVon(flaeche)), flaeche));
     }
     level.stifte.forEach(({ id, ...ort }, nummer) => {
       const bild = szene.add.image(ort.x, BODENLINIE - ort.y, stiftbild(nummer));

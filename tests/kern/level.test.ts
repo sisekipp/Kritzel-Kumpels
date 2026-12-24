@@ -18,6 +18,10 @@ describe('Levelzustand', () => {
       stifte: new Set(),
       funde: new Set(),
       geraeumt: new Set(),
+      sterne: new Set(),
+      gestossen: new Set(),
+      geschaltet: new Set(),
+      gehuepft: new Set(),
       geschafft: false,
     });
     expect(beginneLevel(['alien']).funde).toEqual(new Set(['alien']));
@@ -27,6 +31,10 @@ describe('Levelzustand', () => {
     [{ art: 'stift', id: '5' }, { stifte: new Set(['5']) }],
     [{ art: 'fund', id: 'oma' }, { funde: new Set(['oma']) }],
     [{ art: 'geraeumt', id: '7' }, { geraeumt: new Set(['7']) }],
+    [{ art: 'stern', id: '2' }, { sterne: new Set(['2']) }],
+    [{ art: 'gestossen', id: '8' }, { gestossen: new Set(['8']) }],
+    [{ art: 'geschaltet', id: 'rot' }, { geschaltet: new Set(['rot']) }],
+    [{ art: 'gehuepft', id: '9' }, { gehuepft: new Set(['9']) }],
     [{ art: 'ziel' }, { geschafft: true }],
   ])('nimmt %j auf und lässt alles andere stehen', (neues, erwartet) => {
     expect(wendeAn(beginneLevel(), neues)).toEqual({ ...beginneLevel(), ...erwartet });

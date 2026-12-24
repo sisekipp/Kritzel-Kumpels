@@ -12,16 +12,21 @@ import { spielbareFiguren, wechsle } from '../../src/spiel/kern/wechsel.ts';
 export interface Partie {
   readonly figur: Spielfigur;
   readonly zustand: Levelzustand;
+  /** Zeitschritte seit Beginn; davon hängt ab, wo die fahrenden Teile sind. */
+  readonly uhr: number;
 }
 
-export function neuePartie(level: Level): Partie {
-  return { figur: setzeEin(stelleAuf(STARTFIGUR, level.start)), zustand: beginneLevel() };
+export function neuePartie(level: Level, bekannte: readonly Figurkennung[] = []): Partie {
+  const figur = setzeEin(stelleAuf(STARTFIGUR, level.start));
+  return { figur, zustand: beginneLevel(bekannte), uhr: 0 };
 }
 
-export function spiele(level: Level, { figur, zustand }: Partie, eingabe: Eingabe): Partie {
+export function spiele(level: Level, partie: Partie, eingabe: Eingabe): Partie {
+  const { figur, zustand } = partie;
+  const uhr = partie.uhr + 1;
   const welt = begehbareWelt(level, zustand);
-  const folge = spieleSchritt(figur, eingabe, { level, zustand, welt });
-  return { figur: folge.figur, zustand: folge.ereignisse.reduce(wendeAn, zustand) };
+  const folge = spieleSchritt(figur, eingabe, { level, zustand, welt, uhr });
+  return { figur: folge.figur, zustand: folge.ereignisse.reduce(wendeAn, zustand), uhr };
 }
 
 /** Wechselt nur zu Figuren, die in diesem Durchgang schon gefunden wurden. */
@@ -31,5 +36,5 @@ export function tausche(level: Level, partie: Partie, zu: Figurkennung): Partie 
   if (koerper === undefined || !spielbareFiguren(zustand.funde).includes(zu)) {
     throw new Error(`Wechsel zu ${zu} ist bei x = ${figur.koerper.x} nicht möglich`);
   }
-  return { figur: { ...figur, koerper }, zustand };
+  return { ...partie, figur: { ...figur, koerper } };
 }

@@ -1,15 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-/** Aus design.md; die dichtesten Stellen des Levels: Start, Schacht, Geheimgang, Wolke, Ziel. */
+/** Aus design.md; die dichtesten Stellen jedes Levels, dazu Wasser, Kanonen, Tore und Zauber. */
 const HOECHSTENS = 40;
+const STELLEN = [
+  [1, [1500, 4300, 7300, 10_900, 13_500]],
+  [2, [1500, 6300, 9700]],
+  [3, [4200, 5800, 9000]],
+  [4, [3500, 9200, 11_000]],
+  [5, [4600, 7300, 9900]],
+  [6, [4100, 6200, 9500]],
+] as const;
 
-for (const ort of [1500, 4300, 7300, 10_900, 13_500]) {
-  test(`braucht bei ${ort} höchstens ${HOECHSTENS} Zeichenaufrufe`, async ({ page }) => {
-    await page.goto(`/?messung=1&level=1&dauer=1&ort=${ort}`);
-    const tafel = page.locator('.messtafel[data-ergebnis]');
-    await expect(tafel).toBeVisible({ timeout: 25_000 });
-    const aufrufe = Number(await tafel.getAttribute('data-zeichenaufrufe'));
-    expect(aufrufe).toBeGreaterThan(0);
-    expect(aufrufe).toBeLessThanOrEqual(HOECHSTENS);
-  });
+for (const [level, orte] of STELLEN) {
+  for (const ort of orte) {
+    test(`braucht in Level ${level} bei ${ort} höchstens ${HOECHSTENS} Zeichenaufrufe`, async ({
+      page,
+    }) => {
+      await page.goto(`/?messung=1&level=${level}&dauer=1&ort=${ort}`);
+      const tafel = page.locator('.messtafel[data-ergebnis]');
+      await expect(tafel).toBeVisible({ timeout: 25_000 });
+      const aufrufe = Number(await tafel.getAttribute('data-zeichenaufrufe'));
+      expect(aufrufe).toBeGreaterThan(0);
+      expect(aufrufe).toBeLessThanOrEqual(HOECHSTENS);
+    });
+  }
 }

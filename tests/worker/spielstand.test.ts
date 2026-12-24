@@ -3,8 +3,10 @@ import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vite-plus/test';
 import { berechtigung } from '../../src/protokoll/spielcode.ts';
 import {
+  FORMATKOPF,
   LEERER_SPIELSTAND,
   MAX_SPIELSTAND_BYTES,
+  nurLevel,
   SPIELSTANDPFAD,
 } from '../../src/protokoll/spielstand.ts';
 import type { Spielstand } from '../../src/protokoll/spielstand.ts';
@@ -18,11 +20,20 @@ const eigenes = () => {
 
 type Gast = ReturnType<typeof eigenes>;
 
-function rufe({ code, ip }: Gast, method: string, body?: BodyInit): Promise<Response> {
+function rufe(
+  { code, ip }: Gast,
+  method: string,
+  body?: BodyInit,
+  format: string = FORMATKOPF.wert,
+): Promise<Response> {
   return exports.default.fetch(
     new Request(`https://spiel.test${SPIELSTANDPFAD}`, {
       method,
-      headers: { Authorization: berechtigung(code), 'CF-Connecting-IP': ip },
+      headers: {
+        Authorization: berechtigung(code),
+        'CF-Connecting-IP': ip,
+        [FORMATKOPF.name]: format,
+      },
       ...(body === undefined ? {} : { body }),
     }),
   );
@@ -36,11 +47,15 @@ const halter = ({ code }: Gast) => exports.Spielstandhalter.getByName(code);
 describe('Spielstand über HTTP', () => {
   it('sichert und lädt mit 200', async () => {
     const gast = eigenes();
-    expect((await sichere(gast, { figuren: ['alien'], stifte: 7 })).status).toBe(200);
+    expect(
+      (await sichere(gast, { ...nurLevel(1, { stifte: 7 }), figuren: ['alien'] })).status,
+    ).toBe(200);
     const antwort = await rufe(gast, 'GET');
     expect(antwort.status).toBe(200);
     expect(antwort.headers.get('Cache-Control')).toBe('no-store');
-    expect(await antwort.json()).toEqual(stand({ figuren: ['alien'], stifte: 7 }));
+    expect(await antwort.json()).toEqual(
+      stand({ ...nurLevel(1, { stifte: 7 }), figuren: ['alien'] }),
+    );
   });
 
   it('meldet einen unbekannten Code mit 404 und legt dabei nichts an', async () => {
@@ -56,12 +71,38 @@ describe('Spielstand über HTTP', () => {
   it('führt zwei Geräte ohne Verlust zusammen', async () => {
     const gast = eigenes();
     await Promise.all([
-      sichere(gast, { figuren: ['superhund'], stifte: 40 }),
-      sichere(gast, { figuren: ['pupsmann'], stifte: 12, geschafft: true }),
+      sichere(gast, { ...nurLevel(1, { stifte: 40 }), figuren: ['superhund'] }),
+      sichere(gast, { ...nurLevel(1, { stifte: 12, geschafft: true }), figuren: ['pupsmann'] }),
     ]);
     expect(await (await rufe(gast, 'GET')).json()).toEqual(
-      stand({ figuren: ['pupsmann', 'superhund'], stifte: 40, geschafft: true }),
+      stand({
+        ...nurLevel(1, { stifte: 40, geschafft: true }),
+        figuren: ['pupsmann', 'superhund'],
+      }),
     );
+  });
+
+  it('nimmt Stände älterer Fassungen an und ergänzt sie', async () => {
+    const gast = eigenes();
+    await sichere(gast, nurLevel(2, { sterne: 1 }));
+    const alt = { format: 1, figuren: ['oma'], stifte: 9, geschafft: true, zeitpunkt: 0 };
+    const antwort = await rufe(gast, 'PUT', JSON.stringify(alt));
+    expect(antwort.status).toBe(200);
+    expect(await antwort.json()).toEqual({
+      ...LEERER_SPIELSTAND,
+      figuren: ['oma'],
+      level: LEERER_SPIELSTAND.level.map((leer, i) => ({
+        ...leer,
+        ...[{ stifte: 9, geschafft: true }, { sterne: 1 }][i],
+      })),
+    });
+  });
+
+  it('antwortet Seiten, die das neue Format noch nicht kennen, im alten', async () => {
+    const gast = eigenes();
+    await sichere(gast, { ...nurLevel(1, { stifte: 9, sterne: 3 }), figuren: ['oma'] });
+    const alt = { format: 1, figuren: ['oma'], stifte: 9, geschafft: false, zeitpunkt: 0 };
+    expect(await (await rufe(gast, 'GET', undefined, '')).json()).toEqual(alt);
   });
 
   it('trennt verschiedene Codes', async () => {

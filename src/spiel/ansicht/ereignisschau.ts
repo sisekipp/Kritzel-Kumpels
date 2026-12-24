@@ -1,103 +1,104 @@
 import type { Durchgang, Wechselergebnis } from '../kern/durchgang.ts';
 import type { Ereignis } from '../kern/level.ts';
+import type { Punkt } from '../kern/welt.ts';
+import type { Bauteilschau } from './bauteile/bauteilschau.ts';
 import type { Effekte } from './effekte.ts';
 import type { Fundstuecke } from './fundstuecke.ts';
 import type { Klangquelle } from './geraeusch.ts';
-import type { Levelbeobachter } from './levelszene.ts';
-import type { Schrittpaar } from './mitwirkender.ts';
+import type { Kumpelreihe } from './kumpelreihe.ts';
+import type { Levelmelder } from './levelmeldung.ts';
+import type { Mitwirkender } from './mitwirkender.ts';
 
 interface Schauplatz {
   readonly durchgang: Durchgang;
   readonly fundstuecke: Fundstuecke;
+  readonly bauteile: Bauteilschau;
+  readonly kumpel: Kumpelreihe;
+  readonly spieler: Mitwirkender;
   readonly effekte: Effekte;
   readonly klang: Klangquelle;
-  readonly beobachter: Levelbeobachter;
+  readonly melder: Levelmelder;
 }
+
+/** So nah kommt die Figur einem Schild, bevor sein Rat erscheint. */
+const LESEWEITE = 150;
 
 /** Macht aus Spielereignissen Bilder und Klänge. */
 export class Ereignisschau {
   readonly #platz: Schauplatz;
   #faehnchen: ReadonlySet<string>;
+  #gelesen: string | undefined;
 
   constructor(platz: Schauplatz) {
     this.#platz = platz;
     this.#faehnchen = platz.durchgang.spieler.figur.erreichte;
   }
 
-  zeige(ereignisse: readonly Ereignis[], schritt: Schrittpaar): void {
+  zeige(ereignisse: readonly Ereignis[]): void {
     ereignisse.forEach((ereignis) => this.#zeigeEreignis(ereignis));
-    this.#zeigeBewegung(schritt);
     this.#hisseFaehnchen();
+    this.#liesSchilder();
   }
 
   zeigeWechsel(ergebnis: Wechselergebnis): void {
-    const { durchgang, effekte, klang, beobachter } = this.#platz;
+    const { durchgang, effekte, klang, melder } = this.#platz;
     if (ergebnis === 'gewechselt') {
       klang.spiele('wechsel');
       effekte.staube(durchgang.spieler.auftritt);
-      beobachter.figur(durchgang);
+      melder.figur(durchgang);
     } else if (ergebnis === 'zu-eng') {
       klang.spiele('zu-eng');
-      beobachter.zuEng();
+      melder.zuEng();
     }
   }
 
   #zeigeEreignis(ereignis: Ereignis): void {
-    const { durchgang, fundstuecke, effekte, klang, beobachter } = this.#platz;
+    const { durchgang, fundstuecke, bauteile, klang, melder } = this.#platz;
     switch (ereignis.art) {
-      case 'stift': {
-        const ort = fundstuecke.nimmStift(ereignis.id);
+      case 'stift':
         klang.spiele('stift');
-        beobachter.stift(durchgang.zustand.stifte.size);
-        if (ort !== undefined) {
-          effekte.juble(ort, 4);
-        }
+        melder.stift(durchgang.zustand.stifte.size);
+        this.#juble(fundstuecke.nimmStift(ereignis.id), 4);
         break;
-      }
-      case 'fund': {
-        const ort = fundstuecke.nimmFigur(ereignis.id);
-        klang.spiele('fund');
-        beobachter.fund(ereignis.id);
-        beobachter.figur(durchgang);
-        if (ort !== undefined) {
-          effekte.juble({ x: ort.x, y: ort.y + 120 }, 30);
-        }
+      case 'fund':
+        this.#feiereFund(ereignis);
         break;
-      }
+      case 'stern':
+        klang.spiele('stern');
+        melder.stern(durchgang.zustand.sterne);
+        this.#platz.spieler.akrobatik.juble();
+        this.#juble(bauteile.nimmStern(ereignis.id), 26);
+        break;
+      case 'gestossen':
+        this.#juble(bauteile.leereKiste(ereignis.id), 12);
+        break;
+      case 'geschaltet':
+        klang.spiele('schalter');
+        bauteile.schalte(ereignis.id);
+        break;
       case 'geraeumt':
         klang.spiele('aufraeumen');
         fundstuecke.raeume(ereignis.id);
         break;
       default:
-        klang.spiele('ziel');
-        beobachter.geschafft();
+      // Hüpfer auf Tiere zeigt die Bewegungsschau bei jedem Mal aufs Neue, das Ziel die Szene
     }
   }
 
-  #zeigeBewegung({ vorher, jetzt }: Schrittpaar): void {
-    const { effekte, klang } = this.#platz;
-    if (vorher.sichtbar !== jetzt.sichtbar) {
-      if (!jetzt.sichtbar) {
-        klang.spiele('sturz');
-      }
-      return;
-    }
-    if (vorher.amBoden !== jetzt.amBoden) {
-      this.#zeigeAbsprung(vorher.y < jetzt.y, jetzt);
-    }
-    if (jetzt.kennung === 'pupsmann' && jetzt.einsatz && !vorher.einsatz) {
-      klang.spiele('pups');
-      effekte.pupse(jetzt);
-    }
+  #feiereFund({ id }: Extract<Ereignis, { art: 'fund' }>): void {
+    const { durchgang, fundstuecke, kumpel, spieler, klang, melder } = this.#platz;
+    const ort = fundstuecke.nimmFigur(id);
+    klang.spiele('fund');
+    melder.fund(id);
+    melder.figur(durchgang);
+    spieler.akrobatik.juble();
+    kumpel.schliesseAn(id);
+    this.#juble(ort && { x: ort.x, y: ort.y + 120 }, 30);
   }
 
-  #zeigeAbsprung(steigt: boolean, jetzt: Schrittpaar['jetzt']): void {
-    const { effekte, klang } = this.#platz;
-    if (jetzt.amBoden) {
-      klang.spiele('landung');
-      effekte.staube(jetzt);
-    } else if (steigt) {
-      klang.spiele('sprung');
+  #juble(ort: Punkt | undefined, anzahl: number): void {
+    if (ort !== undefined) {
+      this.#platz.effekte.juble(ort, anzahl);
     }
   }
 
@@ -114,5 +115,18 @@ export class Ereignisschau {
       }
     }
     this.#faehnchen = erreichte;
+  }
+
+  /** Der Rat erscheint einmal je Vorbeilaufen, nicht in jedem Bild neu. */
+  #liesSchilder(): void {
+    const { durchgang, melder } = this.#platz;
+    const { x, y } = durchgang.spieler.auftritt;
+    const schild = durchgang.level.teile.hinweise.find(
+      (ort) => Math.abs(ort.x - x) < LESEWEITE && Math.abs(ort.y - y) < 2 * LESEWEITE,
+    );
+    if (schild !== undefined && schild.id !== this.#gelesen) {
+      melder.rat(schild.text);
+    }
+    this.#gelesen = schild?.id;
   }
 }

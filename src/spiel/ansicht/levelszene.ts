@@ -1,37 +1,40 @@
 import Phaser from 'phaser';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
+import { ZAUBERDAUER } from '../kern/spielfigur.ts';
 import { SCHRITT_MS, Zeitschritt } from '../kern/zeitschritt.ts';
 import type { Anhalter } from './anhalter.ts';
+import { Bauteilschau } from './bauteile/bauteilschau.ts';
+import { Bewegungsschau } from './bewegungsschau.ts';
 import { Buehne } from './buehne.ts';
 import { Effekte } from './effekte.ts';
 import { Ereignisschau } from './ereignisschau.ts';
 import { Fundstuecke } from './fundstuecke.ts';
 import type { Klangquelle } from './geraeusch.ts';
 import { stelleAufsKaertchen } from './heimkehr.ts';
-import { baueLevelAuf, FERNE } from './levelbau.ts';
+import { Kumpelreihe } from './kumpelreihe.ts';
+import { baueLevelAuf, findeFerne } from './levelbau.ts';
+import type { Levelmelder } from './levelmeldung.ts';
+import type { Levelwahl } from './levelwahl.ts';
 import { Mitwirkender } from './mitwirkender.ts';
+import { WELTBILDER } from './papier/welten/index.ts';
 import type { Qualitaet } from './qualitaetssteuerung.ts';
 import { meldeBereit, meldeLevelort } from './testspuren.ts';
 
 const LAENGSTES_BILD_S = 0.1;
-/** Im Level regnet es weniger Schnipsel als in der Belastungsszene, damit alles gut zu sehen ist. */
-const SCHNIPSELDICHTE = 0.35;
 
-/** Was außerhalb der Szene auf das Spiel reagiert: Anzeigen, Speichern und Menüs. */
+/** Was außerhalb der Szene auf Anfang und Ende eines Durchgangs reagiert. */
 export interface Levelbeobachter {
   beginnt(durchgang: Durchgang): void;
-  stift(anzahl: number): void;
-  fund(kennung: Figurkennung): void;
-  figur(durchgang: Durchgang): void;
-  zuEng(): void;
   geschafft(): void;
   angekommen(durchgang: Durchgang): void;
 }
 
-export interface Levelumgebung {
+interface Levelumgebung {
+  readonly wahl: Levelwahl;
   readonly neuerDurchgang: () => Durchgang;
   readonly beobachter: Levelbeobachter;
+  readonly melder: Levelmelder;
   readonly klang: Klangquelle;
   readonly anhalter: Anhalter;
   readonly qualitaet: Qualitaet;
@@ -41,8 +44,11 @@ interface Aufbau {
   readonly durchgang: Durchgang;
   readonly buehne: Buehne;
   readonly fundstuecke: Fundstuecke;
+  readonly bauteile: Bauteilschau;
+  readonly kumpel: Kumpelreihe;
   readonly spieler: Mitwirkender;
-  readonly schau: Ereignisschau;
+  readonly ereignisse: Ereignisschau;
+  readonly bewegungen: Bewegungsschau;
 }
 
 /** Zeichnet einen Durchgang und treibt ihn im festen Takt voran. Alle Regeln stehen im Spielkern. */
@@ -57,19 +63,12 @@ export class Levelszene extends Phaser.Scene {
   }
 
   create(): void {
-    const { neuerDurchgang, beobachter, klang, anhalter, qualitaet } = this.#umgebung;
+    const { neuerDurchgang, beobachter, anhalter } = this.#umgebung;
     const durchgang = neuerDurchgang();
-    const { level, zustand } = durchgang;
-    const buehne = new Buehne(this, level.welt.breite, FERNE);
-    baueLevelAuf(this, level);
-    const fundstuecke = new Fundstuecke(this, level, zustand);
-    const effekte = new Effekte(this);
-    const spieler = new Mitwirkender(this, durchgang.spieler);
-    buehne.stelleVorneAuf(qualitaet.stufe, SCHNIPSELDICHTE);
-    const schau = new Ereignisschau({ durchgang, fundstuecke, effekte, klang, beobachter });
-    this.#aufbau = { durchgang, buehne, fundstuecke, spieler, schau };
+    this.#aufbau = this.#baueAuf(durchgang);
     // Danach gibt es die Bilder nicht mehr, Funde anderer Geräte kommen aber weiter an
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.#umgebung.melder.zauber(0);
       this.#aufbau = undefined;
     });
     beobachter.beginnt(durchgang);
@@ -81,21 +80,25 @@ export class Levelszene extends Phaser.Scene {
     if (this.#aufbau === undefined) {
       return;
     }
-    const { durchgang, buehne, fundstuecke, spieler, schau } = this.#aufbau;
+    const aufbau = this.#aufbau;
+    const { durchgang, buehne, fundstuecke, bauteile, kumpel, spieler } = aufbau;
     this.#umgebung.qualitaet.pruefe(deltaMs, (stufe) => buehne.setzeStufe(stufe));
     for (let i = this.#zeit.vergangen(deltaMs); i > 0; i -= 1) {
-      spieler.merke();
-      const ereignisse = durchgang.zustand.geschafft ? [] : durchgang.schreite();
-      schau.zeige(ereignisse, spieler.schritt);
-      if (ereignisse.some(({ art }) => art === 'ziel')) {
-        spieler.verbirg();
-        this.#kehreHeim(durchgang);
-      }
+      this.#schreite(aufbau);
     }
+    const { anteil } = this.#zeit;
     const vergangenS = Math.min(deltaMs / 1000, LAENGSTES_BILD_S);
-    const gezeigt = spieler.zeige(durchgang.welt, this.#zeit.anteil, vergangenS);
+    const gezeigt = spieler.zeige(durchgang.welt, anteil, vergangenS);
+    kumpel.zeige(durchgang.welt, anteil, vergangenS);
     buehne.folge(gezeigt.x);
     fundstuecke.zeige(this.cameras.main.worldView, zeitMs / 1000, vergangenS);
+    const { broesel, zauber: rest } = durchgang.spieler.figur;
+    // Am Ziel ist der Zauber vorbei, auch wenn er noch nicht abgelaufen war
+    const zauber = durchgang.zustand.geschafft ? 0 : rest;
+    // Wie die Figuren hinkt alles Bewegliche höchstens einen Schritt hinterher
+    const uhr = Math.max(0, durchgang.uhr - 1 + anteil);
+    bauteile.zeige({ uhr, sekunden: zeitMs / 1000, broesel, zaubert: zauber > 0 });
+    this.#umgebung.melder.zauber(zauber / ZAUBERDAUER);
     meldeLevelort(gezeigt);
   }
 
@@ -108,21 +111,60 @@ export class Levelszene extends Phaser.Scene {
       }
     }
     if (durchgang !== undefined) {
-      this.#umgebung.beobachter.figur(durchgang);
+      this.#umgebung.melder.figur(durchgang);
     }
   }
 
   wechsle(): void {
-    const { durchgang, schau } = this.#aufbau ?? {};
+    const { durchgang, ereignisse } = this.#aufbau ?? {};
     if (durchgang !== undefined && !durchgang.zustand.geschafft) {
-      schau?.zeigeWechsel(durchgang.wechsle());
+      ereignisse?.zeigeWechsel(durchgang.wechsle());
+    }
+  }
+
+  /** Was zuerst entsteht, liegt hinten. */
+  #baueAuf(durchgang: Durchgang): Aufbau {
+    const { wahl, klang, qualitaet, melder } = this.#umgebung;
+    const { level, zustand } = durchgang;
+    const weltbild = WELTBILDER[wahl.eintrag.welt];
+    const buehne = new Buehne(this, level.welt.breite, findeFerne(weltbild));
+    baueLevelAuf(this, level, weltbild);
+    const bauteile = new Bauteilschau(this, level, zustand, weltbild.aufwind);
+    const fundstuecke = new Fundstuecke(this, level, zustand);
+    const effekte = new Effekte(this);
+    const kumpel = new Kumpelreihe(this, durchgang.spieler.auftritt);
+    const spieler = new Mitwirkender(this, durchgang.spieler);
+    bauteile.stelleVorneAuf();
+    buehne.stelleVorneAuf(qualitaet.stufe, weltbild.wetter);
+    const teile = { durchgang, fundstuecke, bauteile, kumpel, spieler };
+    const mittel = { bauteile, spieler, effekte, klang };
+    const ereignisse = new Ereignisschau({ ...teile, effekte, klang, melder });
+    return { ...teile, buehne, ereignisse, bewegungen: new Bewegungsschau(mittel) };
+  }
+
+  #schreite({ durchgang, spieler, kumpel, ereignisse, bewegungen }: Aufbau): void {
+    spieler.merke();
+    if (durchgang.zustand.geschafft) {
+      return;
+    }
+    const neue = durchgang.schreite();
+    kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
+    bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
+    ereignisse.zeige(neue);
+    if (durchgang.zustand.geschafft) {
+      spieler.verbirg();
+      kumpel.verbirg();
+      this.#kehreHeim(durchgang);
     }
   }
 
   #kehreHeim(durchgang: Durchgang): void {
+    const { klang, beobachter } = this.#umgebung;
+    klang.spiele('ziel');
+    beobachter.geschafft();
     const dauerMs = stelleAufsKaertchen(this, durchgang);
     this.time.delayedCall(dauerMs + 40 * SCHRITT_MS, () => {
-      this.#umgebung.beobachter.angekommen(durchgang);
+      beobachter.angekommen(durchgang);
     });
   }
 }

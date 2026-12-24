@@ -1,4 +1,5 @@
 import { istFigurkennung } from '../../protokoll/figuren.ts';
+import { leseBauteile } from './bauteile/lesen.ts';
 import type { Level } from './level.ts';
 import { Kartenfehler, leseTiledkarte } from './tiled.ts';
 import type { Tiledkarte, Tiledobjekt } from './tiled.ts';
@@ -40,15 +41,17 @@ function einziger(objekte: readonly Tiledobjekt[], name: string): Punkt {
   return punkt(objekt);
 }
 
-function baueLevel({ breite, ebenen }: Tiledkarte): Level {
+function baueLevel(karte: Tiledkarte): Level {
+  const { breite, ebenen } = karte;
   const ebene = (name: string) => ebenen.get(name) ?? [];
   const boden = ebene('boden').map(kasten);
   const kisten = ebene('kisten').map(kasten);
+  const teile = leseBauteile(karte, BODENLINIE);
   return {
     welt: {
       breite,
       decke: BODENLINIE,
-      kaesten: [...boden, ...kisten],
+      kaesten: [...boden, ...kisten, ...teile.wunderkisten.map(({ flaeche }) => flaeche)],
       linien: [
         ...ebene('huegel').map(({ x, y, linie }) =>
           linie.map((ecke) => punkt({ x: x + ecke.x, y: y + ecke.y })),
@@ -64,6 +67,7 @@ function baueLevel({ breite, ebenen }: Tiledkarte): Level {
     verstecke: ebene('figuren').map(leseVersteck),
     ruecksetzpunkte: ebene('ruecksetzpunkte').map(fundort),
     deko: ebene('deko').map(leseDeko),
+    teile,
     start: einziger(ebene('orte'), 'start'),
     ziel: einziger(ebene('orte'), 'ziel'),
   };

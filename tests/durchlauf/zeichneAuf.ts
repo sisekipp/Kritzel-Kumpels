@@ -1,66 +1,21 @@
 import { writeFileSync } from 'node:fs';
-import type { Figurkennung } from '../../src/protokoll/figuren.ts';
 import type { Aufzeichnung } from '../../src/spiel/kern/aufzeichnung.ts';
-import { STARTFIGUR } from '../../src/spiel/kern/figurendaten.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
-import { ueberschneiden } from '../../src/spiel/kern/welt.ts';
-import type { Kasten } from '../../src/spiel/kern/welt.ts';
-import { level1 } from './level1.ts';
+import { allesFinden, KOENNER, nurDurch } from './etappen.ts';
+import type { Etappe } from './etappen.ts';
+import { liesLevel, NUMMERN } from './karten.ts';
 import { neuePartie, tausche } from './partie.ts';
 import type { Partie } from './partie.ts';
 import { sucheWeg } from './suche.ts';
-import type { Ziel } from './suche.ts';
 
-interface Etappe extends Ziel {
-  readonly mit: Figurkennung;
-}
-
-/** Die drei Stellen, an denen nur eine Fähigkeit weiterhilft. */
-const STELLEN: readonly (Kasten & { readonly mit: Figurkennung })[] = [
-  { mit: 'pupsmann', links: 4150, rechts: 4640, unten: 300, oben: 720 },
-  { mit: 'muellmann', links: 6860, rechts: 7700, unten: 0, oben: 230 },
-  { mit: 'superhund', links: 10_650, rechts: 11_300, unten: 300, oben: 872 },
-];
-
-function zustaendig(x: number, y: number): Figurkennung {
-  const punkt = { links: x, rechts: x + 1, unten: y, oben: y + 1 };
-  return STELLEN.find((stelle) => ueberschneiden(stelle, punkt))?.mit ?? STARTFIGUR;
-}
-
-function etappen({ stifte, verstecke, ziel }: Level): Etappe[] {
-  const orte: Etappe[] = [
-    ...stifte.map(({ id, x, y }) => ({
-      x,
-      y: Math.max(0, y - 100),
-      mit: zustaendig(x, y),
-      erreicht: ({ zustand }: Partie) => zustand.stifte.has(id),
-    })),
-    ...verstecke.map(({ kennung, x, y }) => ({
-      x,
-      y,
-      mit: zustaendig(x, y),
-      erreicht: ({ zustand }: Partie) => zustand.funde.has(kennung),
-    })),
-  ];
-  const nachOrt = orte.sort(
-    (a, b) => Math.floor(a.x / 250) - Math.floor(b.x / 250) || a.y - b.y || a.x - b.x,
-  );
-  // Auf dem Tunneldach und im Tunnel liegen Stifte übereinander: erst unten fertig werden
-  const imTunnel = nachOrt.filter(({ mit }) => mit === 'muellmann');
-  const vorher = nachOrt.filter(({ x, mit }) => x < 6860 && mit !== 'muellmann');
-  const nachher = nachOrt.filter(({ x, mit }) => x >= 6860 && mit !== 'muellmann');
-  return [
-    ...vorher,
-    ...imTunnel,
-    ...nachher,
-    { ...ziel, mit: STARTFIGUR, erreicht: ({ zustand }) => zustand.geschafft },
-  ];
-}
-
-function zeichneAuf(level: Level, plan: readonly Etappe[]): Aufzeichnung {
+function zeichneAuf(level: Level, plan: readonly Etappe[], beginn: Partie): Aufzeichnung {
   const aufzeichnung: Aufzeichnung[number][] = [];
-  let partie = neuePartie(level);
+  let partie = beginn;
   for (const etappe of plan) {
+    // Beim Umweg über einen Schalter oder Zauber ist manches schon nebenbei erreicht
+    if (etappe.erreicht(partie) && partie.figur.koerper.amBoden) {
+      continue;
+    }
     if (partie.figur.koerper.kennung !== etappe.mit && !etappe.erreicht(partie)) {
       partie = tausche(level, partie, etappe.mit);
       aufzeichnung.push(etappe.mit);
@@ -75,12 +30,17 @@ function zeichneAuf(level: Level, plan: readonly Etappe[]): Aufzeichnung {
   return aufzeichnung;
 }
 
-const level = level1();
-const alle = etappen(level);
-for (const [name, plan] of [
-  ['nur-startfigur', alle.slice(-1)],
-  ['alles-gefunden', alle],
-] as const) {
-  const ziel = new URL(`../../karten/durchlauf/${name}.json`, import.meta.url);
-  writeFileSync(ziel, `${JSON.stringify(zeichneAuf(level, plan))}\n`);
+/** Ohne Angabe alle Level, sonst nur die genannten: `pnpm durchlauf 3 4`. */
+const gewaehlt = process.argv.slice(2).map(Number);
+for (const nummer of gewaehlt.length > 0 ? gewaehlt : NUMMERN) {
+  const level = liesLevel(nummer);
+  const bekannte = nummer === 1 ? [] : KOENNER;
+  for (const [name, plan] of [
+    ['nur-startfigur', nurDurch(level)],
+    ['alles-gefunden', allesFinden(nummer, level)],
+  ] as const) {
+    const ziel = new URL(`../../karten/durchlauf/level${nummer}-${name}.json`, import.meta.url);
+    const aufzeichnung = zeichneAuf(level, plan, neuePartie(level, bekannte));
+    writeFileSync(ziel, `${JSON.stringify(aufzeichnung)}\n`);
+  }
 }

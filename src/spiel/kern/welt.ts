@@ -34,6 +34,10 @@ export function umriss({ x, y }: Punkt, { breite, hoehe }: Masse): Kasten {
   return { links: x - breite / 2, rechts: x + breite / 2, unten: y, oben: y + hoehe };
 }
 
+export function umkreis({ x, y }: Punkt, radius: number): Kasten {
+  return { links: x - radius, rechts: x + radius, unten: y - radius, oben: y + radius };
+}
+
 export function ueberschneiden(a: Kasten, b: Kasten): boolean {
   return a.links < b.rechts && a.rechts > b.links && a.unten < b.oben && a.oben > b.unten;
 }

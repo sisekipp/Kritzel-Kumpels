@@ -4,8 +4,8 @@ import type { Stufe } from '../kern/leinwand.ts';
 import { SCHNIPSEL_JE_STUFE } from '../kern/qualitaet.ts';
 import type { Punkt } from '../kern/welt.ts';
 import { LICHT } from './bilder.ts';
-import type { Ebene } from './bilder.ts';
-import { lasseSchnipselRegnen } from './schnipselregen.ts';
+import type { Ebene } from './papier/welten/weltbild.ts';
+import { KONFETTI, lasseSchnipselRegnen } from './schnipselregen.ts';
 import { Tiefenebenen } from './tiefenebenen.ts';
 import { Vordergrund } from './vordergrund.ts';
 
@@ -30,12 +30,12 @@ export class Buehne {
     this.passeAn();
   }
 
-  /** Erst nach allen Figuren aufrufen, damit Halme und Licht davor liegen. `dichte` teilt die Schnipsel. */
-  stelleVorneAuf(stufe: Stufe, dichte = 1): void {
+  /** Erst nach allen Figuren aufrufen, damit Halme und Licht davor liegen. */
+  stelleVorneAuf(stufe: Stufe, wetter = KONFETTI): void {
     this.#schnipsel = lasseSchnipselRegnen(this.#szene, {
       breite: this.#weltbreite,
       hoehe: WELTHOEHE,
-      dichte,
+      wetter,
     });
     this.#vorne = new Vordergrund(this.#szene, stufe);
     this.#licht = this.#szene.add.image(0, 0, LICHT).setOrigin(0).setScrollFactor(0);

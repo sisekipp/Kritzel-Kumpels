@@ -10,7 +10,15 @@ export type Geraeusch =
   | 'zu-eng'
   | 'faehnchen'
   | 'ziel'
-  | 'wind';
+  | 'wind'
+  | 'feder'
+  | 'kanone'
+  | 'stups'
+  | 'schalter'
+  | 'stern'
+  | 'zauber'
+  | 'quietsch'
+  | 'platsch';
 
 /** Der Teil des Klangs, den Szenen brauchen. */
 export interface Klangquelle {

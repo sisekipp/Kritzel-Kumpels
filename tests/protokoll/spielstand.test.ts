@@ -4,17 +4,26 @@ import { FIGURENKENNUNGEN, istFigurkennung } from '../../src/protokoll/figuren.t
 import {
   istGleichWeit,
   LEERER_SPIELSTAND,
+  LEERES_LEVEL,
+  levelstand,
   leseSpielstand,
+  LEVELZAHL,
   MAX_SPIELSTAND_BYTES,
+  nurLevel,
   vereinige,
+  zaehleSterne,
 } from '../../src/protokoll/spielstand.ts';
-import type { Spielstand } from '../../src/protokoll/spielstand.ts';
+import type { Levelstand, Spielstand } from '../../src/protokoll/spielstand.ts';
 
-const stand: fc.Arbitrary<Spielstand> = fc.record({
-  format: fc.constant(1 as const),
-  figuren: fc.subarray([...FIGURENKENNUNGEN]),
+const level: fc.Arbitrary<Levelstand> = fc.record({
   stifte: fc.integer({ min: 0, max: 100 }),
+  sterne: fc.integer({ min: 0, max: 7 }),
   geschafft: fc.boolean(),
+});
+const stand: fc.Arbitrary<Spielstand> = fc.record({
+  format: fc.constant(2 as const),
+  figuren: fc.subarray([...FIGURENKENNUNGEN]),
+  level: fc.array(level, { minLength: LEVELZAHL, maxLength: LEVELZAHL }),
   zeitpunkt: fc.integer({ min: 0, max: Date.UTC(2100, 0) }),
 });
 const lies = (wert: unknown) => leseSpielstand(JSON.stringify(wert));
@@ -49,16 +58,27 @@ describe('leseSpielstand', () => {
     ['unbekannte Figur', { figuren: ['mario'] }],
     ['doppelte Figur', { figuren: ['alien', 'alien'] }],
     ['Figuren als Text', { figuren: 'alien' }],
+    ['Level als Text', { level: 'alle' }],
+    ['ein Level zu viel', { level: Array.from({ length: LEVELZAHL + 1 }, () => LEERES_LEVEL) }],
+    ['anderes Format', { format: 3 }],
+    ['ferne Zukunft', { zeitpunkt: Date.UTC(2100, 0) + 1 }],
+    ['zusätzliches Feld', { name: 'geheim' }],
+    ['Feld aus dem alten Format', { stifte: 3 }],
+  ])('lehnt ab: %s', (_, abweichung) => {
+    expect(lies({ ...LEERER_SPIELSTAND, ...abweichung })).toBeUndefined();
+  });
+
+  it.each([
     ['zu viele Stifte', { stifte: 101 }],
     ['negative Stifte', { stifte: -1 }],
     ['halbe Stifte', { stifte: 1.5 }],
     ['Stifte als Text', { stifte: '5' }],
+    ['ein vierter Stern', { sterne: 8 }],
     ['Abschluss als Zahl', { geschafft: 1 }],
-    ['anderes Format', { format: 2 }],
-    ['ferne Zukunft', { zeitpunkt: Date.UTC(2100, 0) + 1 }],
     ['zusätzliches Feld', { name: 'geheim' }],
-  ])('lehnt ab: %s', (_, abweichung) => {
-    expect(lies({ ...LEERER_SPIELSTAND, ...abweichung })).toBeUndefined();
+  ])('lehnt im Level ab: %s', (_, abweichung) => {
+    const kaputt = { ...LEERES_LEVEL, ...abweichung };
+    expect(lies({ ...LEERER_SPIELSTAND, level: [LEERES_LEVEL, kaputt] })).toBeUndefined();
   });
 
   it.each([null, 5, 'text', [], {}])('lehnt %j ab', (wert) => {
@@ -66,7 +86,20 @@ describe('leseSpielstand', () => {
   });
 
   it('nimmt genau 100 Stifte an', () => {
-    expect(lies({ ...LEERER_SPIELSTAND, stifte: 100 })?.stifte).toBe(100);
+    const voll = { ...LEERES_LEVEL, stifte: 100 };
+    expect(lies({ ...LEERER_SPIELSTAND, level: [voll] })).toEqual(nurLevel(1, { stifte: 100 }));
+  });
+
+  it('übernimmt Stände aus der Zeit, als es nur Level 1 gab', () => {
+    const alt = { format: 1, figuren: ['alien'], stifte: 42, geschafft: true, zeitpunkt: 7 };
+    expect(lies(alt)).toEqual({
+      ...nurLevel(1, { stifte: 42, geschafft: true }),
+      figuren: ['alien'],
+      zeitpunkt: 7,
+    });
+    expect(lies({ ...alt, stifte: 101 })).toBeUndefined();
+    expect(lies({ ...alt, level: [] })).toBeUndefined();
+    expect(lies({ ...alt, format: 0 })).toBeUndefined();
   });
 });
 
@@ -76,8 +109,12 @@ describe('vereinige', () => {
       fc.property(stand, stand, (a, b) => {
         const beide = vereinige(a, b);
         expect(new Set(beide.figuren)).toEqual(new Set([...a.figuren, ...b.figuren]));
-        expect(beide.stifte).toBe(Math.max(a.stifte, b.stifte));
-        expect(beide.geschafft).toBe(a.geschafft || b.geschafft);
+        beide.level.forEach((eintrag, i) => {
+          const [x, y] = [levelstand(a, i + 1), levelstand(b, i + 1)];
+          expect(eintrag.stifte).toBe(Math.max(x.stifte, y.stifte));
+          expect(eintrag.sterne).toBe(x.sterne | y.sterne);
+          expect(eintrag.geschafft).toBe(x.geschafft || y.geschafft);
+        });
         expect(beide.zeitpunkt).toBe(Math.max(a.zeitpunkt, b.zeitpunkt));
         expect(vereinige(b, a)).toEqual(beide);
         expect(vereinige(beide, a)).toEqual(beide);
@@ -95,12 +132,32 @@ describe('istGleichWeit', () => {
   });
 
   it.each([
-    { stifte: 1 },
-    { geschafft: true },
+    { level: nurLevel(1, { stifte: 1 }).level },
+    { level: nurLevel(3, { sterne: 2 }).level },
+    { level: nurLevel(6, { geschafft: true }).level },
     { figuren: ['alien'] },
     { figuren: ['alien', 'oma', 'koch'] },
     { figuren: ['alien', 'koch'] },
   ] satisfies Partial<Spielstand>[])('bemerkt %j', (abweichung) => {
     expect(istGleichWeit(alien, { ...alien, ...abweichung })).toBe(false);
+  });
+});
+
+describe('Levelstände', () => {
+  it('zählen ab 1 und sind für unbekannte Level leer', () => {
+    const neu = nurLevel(2, { sterne: 5 });
+    expect(levelstand(neu, 2)).toEqual({ stifte: 0, sterne: 5, geschafft: false });
+    expect(levelstand(neu, 1)).toEqual(LEERES_LEVEL);
+    expect(levelstand(neu, 99)).toEqual(LEERES_LEVEL);
+  });
+
+  it.each([
+    [0, 0],
+    [1, 1],
+    [4, 1],
+    [5, 2],
+    [7, 3],
+  ])('zählt in den Bits %i genau %i Sterne', (bits, anzahl) => {
+    expect(zaehleSterne(bits)).toBe(anzahl);
   });
 });

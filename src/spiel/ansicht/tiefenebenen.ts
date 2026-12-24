@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import type { Ebene } from './bilder.ts';
+import type { Ebene } from './papier/welten/weltbild.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 
 /** Die oberste Zeile bleibt weg, sonst scheint dort beim Glätten der untere Bildrand durch. */

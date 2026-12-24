@@ -1,9 +1,9 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
 import type { Eingabe } from './eingabe.ts';
-import type { Ereignis, Level, Levelzustand } from './level.ts';
+import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
-import type { Spielfigur } from './spielfigur.ts';
+import type { Spielfigur, Umfeld } from './spielfigur.ts';
 import { stelleAuf } from './koerper.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
@@ -14,23 +14,21 @@ export interface Auftritt extends Figurzustand {
   readonly amBoden: boolean;
   readonly einsatz: boolean;
   readonly sichtbar: boolean;
-}
-
-export interface Lage {
-  readonly level: Level;
-  readonly zustand: Levelzustand;
-  readonly welt: Welt;
+  readonly schwimmt: boolean;
+  /** Unterwegs aus der Kanone. */
+  readonly fliegt: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
 export interface Antrieb {
   readonly auftritt: Auftritt;
-  schreite(lage: Lage): readonly Ereignis[];
+  schreite(lage: Umfeld): readonly Ereignis[];
 }
 
-function zeigeAuftritt({ koerper, wartet }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz } = koerper;
-  return { x, y, blick, kennung, amBoden, einsatz, sichtbar: wartet === 0 };
+function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
+  const { x, y, blick, kennung, amBoden, einsatz, wurf } = koerper;
+  const sichtbar = wartet === 0;
+  return { x, y, blick, kennung, amBoden, einsatz, sichtbar, schwimmt, fliegt: wurf !== 0 };
 }
 
 /** Eine Figur, die Eingaben folgt. */
@@ -51,7 +49,7 @@ export class Eingabeantrieb implements Antrieb {
     return zeigeAuftritt(this.#figur);
   }
 
-  schreite(lage: Lage): readonly Ereignis[] {
+  schreite(lage: Umfeld): readonly Ereignis[] {
     // Zuerst die Eingabe: Ein Selbstlauf wechselt dabei womöglich die Figur
     const eingabe = this.#eingaben.naechste();
     const { figur, ereignisse } = spieleSchritt(this.#figur, eingabe, lage);

@@ -1,0 +1,81 @@
+import type { Vorfall } from '../kern/bauteile/wirkung.ts';
+import type { Bauteilschau } from './bauteile/bauteilschau.ts';
+import type { Effekte } from './effekte.ts';
+import type { Geraeusch, Klangquelle } from './geraeusch.ts';
+import type { Mitwirkender, Schrittpaar } from './mitwirkender.ts';
+
+interface Mittel {
+  readonly spieler: Mitwirkender;
+  readonly bauteile: Bauteilschau;
+  readonly effekte: Effekte;
+  readonly klang: Klangquelle;
+}
+
+const VORFALLKLANG: Readonly<Record<Vorfall['art'], Geraeusch>> = {
+  gefedert: 'feder',
+  geschossen: 'kanone',
+  gehuepft: 'quietsch',
+  angestossen: 'stups',
+  verzaubert: 'zauber',
+};
+
+/** Begleitet die Bewegungen der Spielfigur mit Staub, Spritzern, Kunststücken und Geräuschen. */
+export class Bewegungsschau {
+  readonly #mittel: Mittel;
+
+  constructor(mittel: Mittel) {
+    this.#mittel = mittel;
+  }
+
+  zeige({ vorher, jetzt }: Schrittpaar, vorfaelle: readonly Vorfall[]): void {
+    const { klang, effekte } = this.#mittel;
+    vorfaelle.forEach((vorfall) => this.#zeigeVorfall(vorfall, jetzt));
+    if (vorher.sichtbar !== jetzt.sichtbar) {
+      if (!jetzt.sichtbar) {
+        klang.spiele('sturz');
+      }
+      return;
+    }
+    if (vorher.schwimmt !== jetzt.schwimmt) {
+      klang.spiele('platsch');
+      effekte.spritze(jetzt);
+    }
+    if (vorher.amBoden !== jetzt.amBoden && vorfaelle.length === 0) {
+      this.#zeigeAbsprung(vorher.y < jetzt.y, jetzt);
+    }
+    if (jetzt.einsatz && !vorher.einsatz) {
+      this.#zeigeEinsatz(jetzt);
+    }
+  }
+
+  #zeigeEinsatz(jetzt: Schrittpaar['jetzt']): void {
+    const { klang, effekte, spieler } = this.#mittel;
+    if (jetzt.kennung === 'pupsmann') {
+      klang.spiele('pups');
+      effekte.pupse(jetzt);
+      spieler.akrobatik.schlageSalto();
+    }
+  }
+
+  #zeigeVorfall(vorfall: Vorfall, ort: Schrittpaar['jetzt']): void {
+    const { klang, effekte, spieler, bauteile } = this.#mittel;
+    klang.spiele(VORFALLKLANG[vorfall.art]);
+    bauteile.zeigeVorfall(vorfall);
+    if (vorfall.art === 'verzaubert') {
+      effekte.juble({ x: ort.x, y: ort.y + 100 }, 24);
+    } else if (vorfall.art !== 'angestossen') {
+      effekte.staube(ort);
+      spieler.akrobatik.schlageSalto();
+    }
+  }
+
+  #zeigeAbsprung(steigt: boolean, jetzt: Schrittpaar['jetzt']): void {
+    const { effekte, klang } = this.#mittel;
+    if (jetzt.amBoden) {
+      klang.spiele('landung');
+      effekte.staube(jetzt);
+    } else if (steigt) {
+      klang.spiele('sprung');
+    }
+  }
+}

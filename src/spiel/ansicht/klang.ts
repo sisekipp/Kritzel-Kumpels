@@ -1,20 +1,23 @@
 import type { Tonwahl } from '../kern/ablage.ts';
-import { BASS, laengeS, legeZeitenFest, MELODIE } from '../kern/melodie.ts';
+import type { Spielort } from '../kern/musik/lieder.ts';
+import { Playlist } from '../kern/musik/playlist.ts';
 import type { Geraeusch, Klangquelle } from './geraeusch.ts';
-import { erzeugeGeraeusch, erzeugeTon } from './klangerzeuger.ts';
+import { erzeugeGeraeusch } from './klangerzeuger.ts';
+import { Musikant } from './musikant.ts';
 
-const VORAUS_S = 0.4;
 const TAKTGEBER_MS = 150;
-const MUSIK = { laut: 0.05, bass: 0.07 } as const;
+
+interface Anlage {
+  readonly geraet: AudioContext;
+  readonly musik: GainNode;
+  readonly musikant: Musikant;
+}
 
 /** Musik und Geräusche, vollständig im Browser erzeugt. Beides lässt sich getrennt abschalten. */
 export class Klang implements Klangquelle {
-  readonly #melodie = legeZeitenFest(MELODIE);
-  readonly #bass = legeZeitenFest(BASS);
+  readonly #playlist = new Playlist();
   #wahl: Tonwahl;
-  #geraet: AudioContext | undefined;
-  #musik: GainNode | undefined;
-  #naechsteRunde = 0;
+  #anlage: Anlage | undefined;
   #haelt = false;
 
   constructor(wahl: Tonwahl) {
@@ -34,59 +37,69 @@ export class Klang implements Klangquelle {
     this.#passeMusikAn();
   }
 
+  /** Titel des Liedes, das gerade läuft oder als Nächstes beginnt. */
+  get liedtitel(): string {
+    return this.#playlist.aktuelles.titel;
+  }
+
+  /** Jeder Ort hat seine eigenen Lieder. */
+  geheNach(ort: Spielort): void {
+    if (this.#playlist.geheNach(ort)) {
+      this.#anlage?.musikant.brichAb();
+    }
+  }
+
+  /** Ergebnis ist der Titel des nächsten Liedes. */
+  ueberspringeLied(): string {
+    this.#playlist.ueberspringe();
+    this.#anlage?.musikant.brichAb();
+    return this.liedtitel;
+  }
+
+  setzeZauber(an: boolean): void {
+    this.#anlage?.musikant.setzeZauber(an);
+  }
+
   /** In der Pause schweigt alles. */
   halte(haelt: boolean): void {
     this.#haelt = haelt;
     if (haelt) {
-      void this.#geraet?.suspend();
+      void this.#anlage?.geraet.suspend();
     } else {
-      void this.#geraet?.resume();
+      void this.#anlage?.geraet.resume();
     }
   }
 
   spiele(geraeusch: Geraeusch): void {
-    if (this.#wahl.geraeusche && this.#geraet?.state === 'running') {
-      erzeugeGeraeusch(this.#geraet, geraeusch);
+    if (this.#wahl.geraeusche && this.#anlage?.geraet.state === 'running') {
+      erzeugeGeraeusch(this.#anlage.geraet, geraeusch);
     }
   }
 
   #wecke(): void {
-    if (this.#geraet === undefined) {
-      this.#geraet = new AudioContext();
-      this.#musik = this.#geraet.createGain();
-      this.#musik.connect(this.#geraet.destination);
-      this.#passeMusikAn();
-      setInterval(() => this.#planeMusik(), TAKTGEBER_MS);
+    this.#anlage ??= this.#baueAnlage();
+    const { geraet } = this.#anlage;
+    if (!this.#haelt && geraet.state !== 'running') {
+      void geraet.resume();
     }
-    if (!this.#haelt && this.#geraet.state !== 'running') {
-      void this.#geraet.resume();
-    }
+  }
+
+  #baueAnlage(): Anlage {
+    const geraet = new AudioContext();
+    const musik = new GainNode(geraet, { gain: Number(this.#wahl.musik) });
+    musik.connect(geraet.destination);
+    const musikant = new Musikant(musik, this.#playlist);
+    setInterval(() => {
+      if (geraet.state === 'running') {
+        musikant.spieleWeiter();
+      }
+    }, TAKTGEBER_MS);
+    return { geraet, musik, musikant };
   }
 
   #passeMusikAn(): void {
-    if (this.#musik !== undefined) {
-      this.#musik.gain.value = this.#wahl.musik ? 1 : 0;
-    }
-  }
-
-  /** Legt die nächste Wiederholung bereit, kurz bevor die laufende endet. */
-  #planeMusik(): void {
-    const [geraet, ziel] = [this.#geraet, this.#musik];
-    if (geraet?.state !== 'running' || ziel === undefined) {
-      return;
-    }
-    if (geraet.currentTime + VORAUS_S < this.#naechsteRunde) {
-      return;
-    }
-    const start = Math.max(this.#naechsteRunde, geraet.currentTime + 0.05);
-    this.#naechsteRunde = start + laengeS(MELODIE);
-    for (const { frequenz, beginnS, dauerS } of this.#melodie) {
-      const ton = { form: 'triangle', von: frequenz, laut: MUSIK.laut } as const;
-      erzeugeTon(ziel, { ...ton, beginn: start + beginnS, dauer: dauerS * 0.9 });
-    }
-    for (const { frequenz, beginnS, dauerS } of this.#bass) {
-      const ton = { form: 'sine', von: frequenz, laut: MUSIK.bass } as const;
-      erzeugeTon(ziel, { ...ton, beginn: start + beginnS, dauer: dauerS * 0.5 });
+    if (this.#anlage !== undefined) {
+      this.#anlage.musik.gain.value = Number(this.#wahl.musik);
     }
   }
 }

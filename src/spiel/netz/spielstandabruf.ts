@@ -1,5 +1,5 @@
 import { berechtigung } from '../../protokoll/spielcode.ts';
-import { pruefeSpielstand, SPIELSTANDPFAD } from '../../protokoll/spielstand.ts';
+import { FORMATKOPF, pruefeSpielstand, SPIELSTANDPFAD } from '../../protokoll/spielstand.ts';
 import type { Spielstand } from '../../protokoll/spielstand.ts';
 
 const GEDULD_MS = 8000;
@@ -13,7 +13,7 @@ export type Antwort =
 function rufe(code: string, method: string, body?: string): Promise<Response> {
   return fetch(SPIELSTANDPFAD, {
     method,
-    headers: { Authorization: berechtigung(code) },
+    headers: { Authorization: berechtigung(code), [FORMATKOPF.name]: FORMATKOPF.wert },
     signal: AbortSignal.timeout(GEDULD_MS),
     // Schickt die letzte Sicherung auch dann noch ab, wenn die Seite gerade geschlossen wird
     keepalive: true,

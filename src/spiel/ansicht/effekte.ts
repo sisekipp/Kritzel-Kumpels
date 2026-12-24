@@ -7,11 +7,26 @@ import { SCHNIPSELFARBEN } from './schnipselregen.ts';
 
 type Wolke = Phaser.GameObjects.Particles.ParticleEmitter;
 
+const baueTropfen = (szene: Phaser.Scene): Wolke => {
+  return szene.add.particles(0, 0, BAUSCH, {
+    emitting: false,
+    maxAliveParticles: 20,
+    lifespan: 600,
+    speedX: { min: -190, max: 190 },
+    speedY: { min: -420, max: -160 },
+    gravityY: 1100,
+    scale: { start: 0.24, end: 0.1 },
+    alpha: { start: 0.95, end: 0.2 },
+    tint: 0xc8_f2_ff,
+  });
+};
+
 /** Kurze Wölkchen und Konfetti an einer Stelle im Level. */
 export class Effekte {
   readonly #staub: Wolke;
   readonly #pups: Wolke;
   readonly #konfetti: Wolke;
+  readonly #tropfen: Wolke;
 
   constructor(szene: Phaser.Scene) {
     this.#staub = szene.add.particles(0, 0, BAUSCH, {
@@ -44,6 +59,11 @@ export class Effekte {
       scale: { start: 1.1, end: 0.3 },
       tint: SCHNIPSELFARBEN,
     });
+    this.#tropfen = baueTropfen(szene);
+  }
+
+  spritze({ x, y }: Punkt): void {
+    this.#tropfen.emitParticleAt(x, BODENLINIE - y - 90, 12);
   }
 
   staube({ x, y }: Punkt): void {
