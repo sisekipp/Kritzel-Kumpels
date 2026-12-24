@@ -65,8 +65,8 @@ describe('Einsammeln', () => {
 });
 
 describe('Müll im Level', () => {
-  const muell = [{ id: 'm', flaeche: { links: 600, rechts: 700, unten: 0, oben: 400 } }];
-  const level = { ...LEVEL, muell };
+  const flaeche = { links: 600, rechts: 700, unten: 0, oben: 400 };
+  const level: Level = { ...LEVEL, hindernisse: [{ id: 'm', art: 'muell', flaeche }] };
   const raeumen = [...rechts(20), { einsatz: true }, { einsatz: true }, ...rechts(60)];
 
   it('versperrt den Weg, bis der Müllmann ihn räumt', () => {
@@ -74,6 +74,23 @@ describe('Müll im Level', () => {
     const { figur, ereignisse } = spiele(level, raeumen, setzeEin(steht('muellmann')));
     expect(figur.koerper.x).toBeGreaterThan(700);
     expect(ereignisse).toEqual([{ art: 'geraeumt', id: 'm' }]);
+  });
+});
+
+describe('Dornen', () => {
+  const gefahren = [{ links: 600, rechts: 1100, unten: 0, oben: 30 }];
+  const stuerzt = (kennung: 'original1' | 'ritter', y = 0) => {
+    const verlauf = spiele({ ...LEVEL, gefahren }, rechts(60), setzeEin(steht(kennung, 500, y)));
+    return verlauf.figur.koerper.x < 600 || verlauf.figur.wartet > 0;
+  };
+
+  it('machen nur dem Ritter nichts aus', () => {
+    expect(stuerzt('original1')).toBe(true);
+    expect(stuerzt('ritter')).toBe(false);
+  });
+
+  it('in einen Abgrund stürzt auch der Ritter', () => {
+    expect(stuerzt('ritter', -900)).toBe(true);
   });
 });
 

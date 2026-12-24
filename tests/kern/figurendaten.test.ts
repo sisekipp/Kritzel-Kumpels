@@ -40,12 +40,17 @@ describe('Figurendaten', () => {
     }
   });
 
-  it('geben genau drei Figuren eine Fähigkeit und der Startfigur keine', () => {
+  it('geben genau acht Figuren eine Fähigkeit und der Startfigur keine', () => {
     const begabte = ALLE_FIGUREN.filter(({ faehigkeit }) => faehigkeit !== undefined);
     expect(begabte.map(({ kennung, faehigkeit }) => [kennung, faehigkeit])).toEqual([
       ['pupsmann', 'doppelsprung'],
       ['superhund', 'fliegen'],
+      ['dackel', 'kriechen'],
+      ['ritter', 'ruestung'],
+      ['rockstar', 'wecken'],
+      ['feuerwehrmann', 'loeschen'],
       ['muellmann', 'aufraeumen'],
+      ['bauarbeiter', 'bauen'],
     ]);
     expect(figurdaten(STARTFIGUR)).toEqual({
       kennung: 'original1',

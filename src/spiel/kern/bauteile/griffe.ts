@@ -17,15 +17,26 @@ const LANGSAMSTER_WURF = 460;
 const SCHNELLSTER_WURF = 780;
 const SCHRITTE_JE_SEKUNDE = 60;
 /** Hub, mit dem ein Rohr seinen Gast ausspuckt und eine Blase ihn beim Platzen freigibt. */
-const AUSWURF = { rohr: 1000, blase: 520, pusteblume: 420 } as const;
+const AUSWURF = {
+  rohr: 1000,
+  portal: 760,
+  blase: 520,
+  pusteblume: 420,
+  seilbahn: 420,
+} as const;
 /** So nah kommt die Körpermitte der Öffnung, bevor das Rohr ansaugt. */
 const SOG = { quer: 34, hoch: 60 } as const;
 const SCHWEBEN = 34;
+const SCHWEBT: ReadonlySet<Griff['art']> = new Set(['blase', 'pusteblume']);
+
+/** Rohre und Portale saugen ihren Gast ein; unterwegs ist er nicht zu fassen. */
+export const istSchleuse = ({ art }: Pick<Griff, 'art'>): boolean =>
+  art === 'rohr' || art === 'portal';
 
 /** Fährt sanft an und kommt sanft an; in der Luft schwebt der Weg dabei auf und ab. */
 function ortDerReise({ art, ort, weg, dauer }: Reise, reisezeit: number): Punkt {
   const anteil = (1 - Math.cos(Math.min(1, reisezeit / dauer) * Math.PI)) / 2;
-  const welle = art === 'rohr' ? 0 : Math.sin(anteil * 4 * Math.PI) * SCHWEBEN;
+  const welle = !SCHWEBT.has(art) ? 0 : Math.sin(anteil * 4 * Math.PI) * SCHWEBEN;
   return { x: ort.x + weg.x * anteil, y: ort.y + weg.y * anteil + welle };
 }
 
@@ -42,12 +53,12 @@ export function ortDesGriffs(griff: Griff, uhr: number, reisezeit = 0): Punkt {
   return { x: ort.x + Math.sin(winkel) * laenge, y: ort.y - Math.cos(winkel) * laenge };
 }
 
-/** In ein Rohr gerät auch, wer davor nur steht oder läuft. */
-function saugtAn({ art, ort }: Griff, { links, rechts, unten }: Kasten): boolean {
+/** In Rohr oder Portal gerät auch, wer davor nur steht oder läuft. */
+function saugtAn(griff: Griff, { links, rechts, unten }: Kasten): boolean {
   return (
-    art === 'rohr' &&
-    Math.abs((links + rechts) / 2 - ort.x) < SOG.quer &&
-    Math.abs(unten - ort.y) < SOG.hoch
+    istSchleuse(griff) &&
+    Math.abs((links + rechts) / 2 - griff.ort.x) < SOG.quer &&
+    Math.abs(unten - griff.ort.y) < SOG.hoch
   );
 }
 
@@ -65,7 +76,7 @@ export function greifeZu(
   const oberkoerper = { ...flaeche, unten: (flaeche.unten + flaeche.oben) / 2 };
   return griffe.find(
     (griff) =>
-      griff.art !== 'rohr' &&
+      !istSchleuse(griff) &&
       ueberschneiden(oberkoerper, umkreis(ortDesGriffs(griff, uhr), GRIFFRADIUS)),
   );
 }
@@ -79,9 +90,9 @@ function findeWurf(schwung: number, laufen: Eingabe['laufen']): number {
 }
 
 /** Wo die Füße sind, während die Figur mitreist: im Rohr am Boden, sonst baumeln sie unter den Händen. */
-export const fussort = ({ art }: Griff, { x, y }: Punkt, hoehe: number): Punkt => ({
+export const fussort = (griff: Griff, { x, y }: Punkt, hoehe: number): Punkt => ({
   x,
-  y: art === 'rohr' ? y : y - hoehe * HANDHOEHE,
+  y: istSchleuse(griff) ? y : y - hoehe * HANDHOEHE,
 });
 
 /** Reisen enden von selbst, an Lianen und Ballons hängt man, solange man will. */
@@ -137,7 +148,7 @@ export function haenge(
   if (istReise(griff) && haengend.griffzeit >= griff.dauer) {
     return lasseLos(haengend, AUSWURF[griff.art], 0);
   }
-  if (!springt || griff.art === 'rohr') {
+  if (!springt || istSchleuse(griff)) {
     return haengend;
   }
   const { uhr } = punkt;

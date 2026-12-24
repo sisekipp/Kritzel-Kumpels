@@ -34,7 +34,7 @@ export class Umwelt {
     this.#gewaesser = teile.gewaesser;
     this.#baender = teile.belaege.flatMap((belag) => {
       const bahn = this.#legeBelag(belag);
-      return belag.art === 'eis' ? [] : [bahn];
+      return belag.art === 'eis' || belag.art === 'honig' ? [] : [bahn];
     });
     this.#stroemungen = new Stroemungsschau(szene, teile.stroemungen, windfarbe);
     this.#striche = teile.aufwinde.flatMap((saeule) => this.#stelleSaeule(saeule, windfarbe));

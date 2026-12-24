@@ -36,7 +36,7 @@ for (const nummer of gewaehlt.length > 0 ? gewaehlt : NUMMERN) {
   const level = liesLevel(nummer);
   const bekannte = nummer === 1 ? [] : KOENNER;
   for (const [name, plan] of [
-    ['nur-startfigur', nurDurch(level)],
+    [level.team.length > 0 ? 'mit-team' : 'nur-startfigur', nurDurch(level)],
     ['alles-gefunden', allesFinden(nummer, level)],
   ] as const) {
     const ziel = new URL(`../../karten/durchlauf/level${nummer}-${name}.json`, import.meta.url);

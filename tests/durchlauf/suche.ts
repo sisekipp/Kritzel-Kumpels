@@ -39,7 +39,7 @@ interface Taktgeber {
   readonly dauer: number;
 }
 
-function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[] {
+function findeTaktgeber({ fahrbretter, griffe, geysire, taktbretter }: Bauteile): Taktgeber[] {
   return [
     ...fahrbretter.map(({ ort, weg, breite, kreis, dauer }) => {
       const radius = kreis?.radius ?? 0;
@@ -54,6 +54,7 @@ function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[]
       const weite = griff.art === 'liane' ? griff.laenge : Math.abs(griff.weg.x);
       return [{ von: griff.ort.x - weite, bis: griff.ort.x + weite, dauer: griff.dauer }];
     }),
+    ...taktbretter.map(({ links, rechts, dauer }) => ({ von: links, bis: rechts, dauer })),
     ...geysire.map(({ flaeche, dauer }) => ({ von: flaeche.links, bis: flaeche.rechts, dauer })),
   ];
 }

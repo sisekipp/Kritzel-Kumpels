@@ -123,7 +123,7 @@ export function levelbilder(level: Level, weltbild: Weltbild): Bild[] {
       masse: mitRand(groesse),
       male: (stift: Stift) => weltbild.klotz(stift, groesse),
     })),
-    ...level.muell
+    ...level.hindernisse
       .map(({ flaeche }) => groesseVon(flaeche))
       .map((groesse) => ({
         name: muellbild(groesse),

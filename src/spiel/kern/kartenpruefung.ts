@@ -1,15 +1,18 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
-import { fussort, istReise, ortDesGriffs } from './bauteile/griffe.ts';
+import { fussort, istReise, istSchleuse, ortDesGriffs } from './bauteile/griffe.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
 import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const WENIGSTE_FIGUREN = 1;
+/** Ein Level mit eigenem Team darf ohne Versteck auskommen. */
+const WENIGSTE_FIGUREN = { allein: 1, team: 0 } as const;
 const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
 const STERNE = '123';
+/** Mit ihnen lernt man das Wechseln, und spätere Level rechnen mit ihnen. */
+const ERSTE_HELFER: ReadonlySet<string> = new Set(['pupsmann', 'superhund', 'muellmann']);
 /** So groß ist das breiteste Spielzeug. */
 const SPIELZEUGMASS = { breite: 52, hoehe: 40 } as const;
 
@@ -28,12 +31,13 @@ const maengel = (regeln: readonly Regel[]) =>
 
 function pruefeAnzahlen(level: Level): string[] {
   const kennungen = level.verstecke.map(({ kennung }) => kennung);
+  const wenigste = WENIGSTE_FIGUREN[level.team.length > 0 ? 'team' : 'allein'];
   const [stifte, punkte] = [zaehleStifte(level), level.ruecksetzpunkte.length];
   return maengel([
     [stifte === STIFTE_JE_LEVEL, `Es sind ${stifte} statt ${STIFTE_JE_LEVEL} Buntstifte`],
     [
-      kennungen.length >= WENIGSTE_FIGUREN && kennungen.length <= MEISTE_FIGUREN,
-      `Es sind ${kennungen.length} Figuren statt ${WENIGSTE_FIGUREN} bis ${MEISTE_FIGUREN}`,
+      kennungen.length >= wenigste && kennungen.length <= MEISTE_FIGUREN,
+      `Es sind ${kennungen.length} Figuren statt ${wenigste} bis ${MEISTE_FIGUREN}`,
     ],
     [new Set(kennungen).size === kennungen.length, 'Eine Figur ist doppelt versteckt'],
     [!kennungen.includes(STARTFIGUR), 'Die Startfigur darf nicht versteckt sein'],
@@ -87,7 +91,7 @@ function pruefeReisen(level: Level): string[] {
     .filter(istReise)
     .filter((reise) => {
       // Im Rohr steigt niemand aus, dort zählt nur das Ende
-      const erste = reise.art === 'rohr' ? PROBEN : 0;
+      const erste = istSchleuse(reise) ? PROBEN : 0;
       const orte = Array.from({ length: PROBEN + 1 - erste }, (_, i) =>
         ortDesGriffs(reise, 0, ((erste + i) / PROBEN) * reise.dauer),
       );
@@ -122,6 +126,21 @@ function pruefeSpielzeug(level: Level): string[] {
     .map(({ bild, x }) => `Spielzeug „${bild}“ bei x = ${x} steckt in einem Hindernis`);
 }
 
+/** Wer gebraucht wird, muss dabei sein, und wer dabei ist, wird auch gebraucht. */
+function pruefeTeam({ team, kumpelstellen }: Level): string[] {
+  const gebraucht = new Set(kumpelstellen.map(({ kennung }) => kennung));
+  return maengel([
+    ...[...gebraucht].map((kennung): Regel => [
+      team.includes(kennung),
+      `${figurdaten(kennung).name} fehlt im Team`,
+    ]),
+    ...team.map((kennung): Regel => [
+      gebraucht.has(kennung),
+      `${figurdaten(kennung).name} hat im Team nichts zu tun`,
+    ]),
+  ]);
+}
+
 /** Alle Mängel einer Karte als Sätze. Eine leere Liste heißt: Das Level darf ins Spiel. */
 export function pruefeKarte(level: Level): string[] {
   return [
@@ -131,21 +150,22 @@ export function pruefeKarte(level: Level): string[] {
     ...pruefeReisen(level),
     ...pruefeGleise(level),
     ...pruefeSpielzeug(level),
+    ...pruefeTeam(level),
   ];
 }
 
-/** Prüft alle Level zusammen: Jede Figur hat genau ein Versteck, die mit Fähigkeit im ersten. */
+/** Prüft alle Level zusammen: Jede Figur hat genau ein Versteck, die ersten drei Helfer in Level 1. */
 export function pruefeReihe(level: readonly Level[]): string[] {
   const verstecke = level.map((eines) => eines.verstecke.map(({ kennung }) => kennung));
   return maengel(
     ALLE_FIGUREN.filter(({ kennung }) => kennung !== STARTFIGUR).flatMap(
-      ({ kennung, name, faehigkeit }): Regel[] => [
+      ({ kennung, name }): Regel[] => [
         [
           verstecke.flat().filter((versteckt) => versteckt === kennung).length === 1,
           `${name} braucht genau ein Versteck`,
         ],
         [
-          faehigkeit === undefined || verstecke[0]?.includes(kennung) === true,
+          !ERSTE_HELFER.has(kennung) || verstecke[0]?.includes(kennung) === true,
           `${name} gehört in Level 1`,
         ],
       ],

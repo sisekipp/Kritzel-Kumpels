@@ -28,7 +28,7 @@ export class Fundstuecke {
       const bild = szene.add.image(ort.x - RAND, BODENLINIE - ort.y + RAND, FAEHNCHEN.aus);
       this.#faehnchen.set(id, bild.setOrigin(0, 1).setScale(1 / FEINHEIT));
     }
-    for (const { id, flaeche } of level.muell) {
+    for (const { id, flaeche } of level.hindernisse) {
       this.#muell.set(id, stelle(szene, muellbild(groesseVon(flaeche)), flaeche));
     }
     level.stifte.forEach(({ id, ...ort }, nummer) => {

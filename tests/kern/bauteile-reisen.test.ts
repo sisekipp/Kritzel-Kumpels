@@ -27,6 +27,12 @@ describe('Reise', () => {
     expect(ortDesGriffs(ROHR, 0, Infinity)).toEqual({ x: 1600, y: 300 });
   });
 
+  it('hält Rohr, Portal und Seilbahn auf gerader Bahn', () => {
+    for (const art of ['rohr', 'portal', 'seilbahn'] as const) {
+      expect(ortDesGriffs({ ...BLASE, art }, 25, 0).y).toBe(300);
+    }
+  });
+
   it('schwebt in der Luft auf und ab', () => {
     const viertel = (Math.acos(1 - 2 * 0.125) / Math.PI) * 100;
     expect(ortDesGriffs(BLASE, 0, viertel).y).toBeCloseTo(300 + 0.125 * 300 + 34);
@@ -48,6 +54,19 @@ describe('Rohr', () => {
     expect(saugt(700, 59)).toBe('r');
     expect(saugt(700, 60)).toBeUndefined();
     expect(saugt(700, 0, 1)).toBeUndefined();
+  });
+
+  it('saugt auch als Portal an, an der Seilbahn muss man sich festhalten', () => {
+    const koerper = steht('original1', 700);
+    const faehrtMit = (art: Reise['art']) =>
+      greifeZu(
+        { ...KEINE_BAUTEILE, griffe: [{ ...ROHR, art }] },
+        koerper,
+        umriss(koerper, figur),
+        0,
+      );
+    expect(faehrtMit('portal')?.id).toBe('r');
+    expect(faehrtMit('seilbahn')).toBeUndefined();
   });
 
   it('lässt sich nicht wie eine Liane an den Händen greifen', () => {

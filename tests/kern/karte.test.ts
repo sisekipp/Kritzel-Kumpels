@@ -68,7 +68,11 @@ describe('leseKarte', () => {
       },
       boden: [boden],
       kisten: [kiste],
-      muell: [{ id: '7', flaeche: { links: 500, rechts: 550, unten: 0, oben: 100 } }],
+      hindernisse: [
+        { id: '7', art: 'muell', flaeche: { links: 500, rechts: 550, unten: 0, oben: 100 } },
+      ],
+      team: [],
+      kumpelstellen: [],
       gefahren: [{ links: 600, rechts: 650, unten: 0, oben: 30 }],
       stifte: [{ id: '9', x: 700, y: 100 }],
       verstecke: [{ kennung: 'alien', x: 750, y: 0 }],

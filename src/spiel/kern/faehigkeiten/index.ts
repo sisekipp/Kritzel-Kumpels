@@ -11,9 +11,9 @@ export function tempoDurchFaehigkeit(koerper: Koerper, eingabe: Eingabe): Koerpe
       return fliege(koerper, eingabe);
     case 'doppelsprung':
       return springeDoppelt(koerper, eingabe);
-    case 'aufraeumen':
-      return { ...koerper, einsatz: eingabe.einsatz };
-    default:
+    case undefined:
       return koerper;
+    default:
+      return { ...koerper, einsatz: eingabe.einsatz };
   }
 }

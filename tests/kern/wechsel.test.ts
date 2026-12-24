@@ -14,12 +14,21 @@ describe('Auswahl', () => {
     ]);
   });
 
+  it('nimmt mit eigenem Team genau dieses, auch wenn nichts oder anderes gefunden ist', () => {
+    const team = ['ritter', 'superhund'] as const;
+    expect(spielbareFiguren(new Set(['muellmann']), team)).toEqual([
+      'original1',
+      'superhund',
+      'ritter',
+    ]);
+  });
+
   it('geht reihum und beginnt danach von vorn', () => {
-    const funde = new Set(['superhund', 'pupsmann'] as const);
-    expect(naechsteFigur('original1', funde)).toBe('pupsmann');
-    expect(naechsteFigur('pupsmann', funde)).toBe('superhund');
-    expect(naechsteFigur('superhund', funde)).toBe('original1');
-    expect(naechsteFigur('original1', new Set())).toBe('original1');
+    const auswahl = spielbareFiguren(new Set(['superhund', 'pupsmann']));
+    expect(naechsteFigur('original1', auswahl)).toBe('pupsmann');
+    expect(naechsteFigur('pupsmann', auswahl)).toBe('superhund');
+    expect(naechsteFigur('superhund', auswahl)).toBe('original1');
+    expect(naechsteFigur('original1', ['original1'])).toBe('original1');
   });
 });
 

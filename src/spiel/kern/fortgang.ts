@@ -1,6 +1,6 @@
 import { fahrtUnter, weltImAugenblick } from './bauteile/bewegtes.ts';
 import type { Broesel } from './bauteile/bewegtes.ts';
-import { greifeZu, haenge } from './bauteile/griffe.ts';
+import { greifeZu, haenge, istSchleuse } from './bauteile/griffe.ts';
 import { reite, reittempo } from './bauteile/reittiere.ts';
 import type { Ritte } from './bauteile/reittiere.ts';
 import { schlageAn } from './bauteile/klangtasten.ts';
@@ -76,7 +76,7 @@ function bleibeHaengen(
     vorfaelle: nachher.griff === '' && !eingabe.springt ? [{ art: 'abgesetzt', id: griff.id }] : [],
     ereignisse: [],
     schwimmt: false,
-    rutscht: griff.art === 'rohr' && nachher.griff !== '',
+    rutscht: istSchleuse(griff) && nachher.griff !== '',
     ritte: reite(level.teile, ritte, figur),
     lagen: gibNach(level.teile, lagen, undefined),
     fuesse: undefined,

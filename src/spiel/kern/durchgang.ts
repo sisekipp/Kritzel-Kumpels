@@ -3,10 +3,12 @@ import { Eingabeantrieb } from './antrieb.ts';
 import type { Antrieb } from './antrieb.ts';
 import { weltImAugenblick } from './bauteile/bewegtes.ts';
 import type { Eingabe } from './eingabe.ts';
-import { STARTFIGUR } from './figurendaten.ts';
+import { figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, wendeAn } from './level.ts';
 import type { Ereignis, Level, Levelzustand } from './level.ts';
-import { naechsteFigur } from './wechsel.ts';
+import { findeGebrauchten } from './team.ts';
+import { naechsteFigur, spielbareFiguren } from './wechsel.ts';
+import { umriss } from './welt.ts';
 import type { Punkt, Welt } from './welt.ts';
 
 export type Wechselergebnis = 'gewechselt' | 'zu-eng' | 'keine-andere';
@@ -86,7 +88,20 @@ export class Durchgang {
     return this.spieler.wechsle(zu, this.#welt) ? 'gewechselt' : 'zu-eng';
   }
 
+  /** Alle Figuren, die in diesem Level gerade zur Verfügung stehen. */
+  get auswahl(): readonly Figurkennung[] {
+    return spielbareFiguren(this.#zustand.funde, this.level.team);
+  }
+
+  /** Eine andere Figur, ohne die es an dieser Stelle nicht weitergeht. */
+  get gebraucht(): Figurkennung | undefined {
+    const { kennung, ...ort } = this.spieler.auftritt;
+    const wer = findeGebrauchten(this.level, this.#zustand, umriss(ort, figurdaten(kennung)));
+    return wer !== undefined && wer !== kennung && this.auswahl.includes(wer) ? wer : undefined;
+  }
+
+  /** Wer als Nächstes an der Reihe ist; wird jemand gebraucht, kommt der zuerst. */
   get naechste(): Figurkennung {
-    return naechsteFigur(this.spieler.auftritt.kennung, this.#zustand.funde);
+    return this.gebraucht ?? naechsteFigur(this.spieler.auftritt.kennung, this.auswahl);
   }
 }
