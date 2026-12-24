@@ -92,6 +92,19 @@ describe('pruefeKarte', () => {
       'Der Buntstift 5 steckt in einem Hindernis',
       { stifte: [{ id: '5', x: 1220, y: 50 }, ...gut.stifte.slice(1)] },
     ],
+    [
+      'Spielzeug „dose“ bei x = 470 steckt in einem Hindernis',
+      {
+        spielzeug: [
+          { bild: 'dose', x: 470, y: 0 },
+          { bild: 'ball', x: 420, y: 0 },
+        ],
+        ...teile({
+          tore: [{ gruppe: 'rot', flaeche: { links: 480, rechts: 500, unten: 0, oben: 90 } }],
+          schalter: [{ gruppe: 'rot', x: 1, y: 0 }],
+        }),
+      },
+    ],
   ])('bemängelt: %s', (mangel, aenderung) => {
     expect(pruefeKarte({ ...gut, ...aenderung })).toEqual([mangel]);
   });

@@ -81,6 +81,12 @@ describe('haenge', () => {
     expect(lass(41, 0).wurf).toBe(0);
   });
 
+  it('schaut dorthin, wohin der Schwung sie trägt', () => {
+    expect(lass(0, 0).blick).toBe(1);
+    expect(lass(80, 0).blick).toBe(-1);
+    expect(lass(41, 0).blick).toBe(1);
+  });
+
   it('fliegt gedrückt immer ein gutes Stück in die gewünschte Richtung', () => {
     expect(lass(41, 1).wurf).toBe(460);
     expect(lass(0, -1).wurf).toBe(-460);

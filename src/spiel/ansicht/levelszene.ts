@@ -148,7 +148,7 @@ export class Levelszene extends Phaser.Scene {
     const bauteile = new Bauteilschau(this, level, zustand, weltbild);
     const fundstuecke = new Fundstuecke(this, level, zustand);
     const effekte = new Effekte(this);
-    const spielzeug = new Spielzeug(this, level);
+    const spielzeug = new Spielzeug(this, level, durchgang.welt);
     const kumpel = new Kumpelreihe(this, durchgang.spieler.auftritt);
     const spieler = new Mitwirkender(this, durchgang.spieler);
     bauteile.stelleVorneAuf();
@@ -165,7 +165,7 @@ export class Levelszene extends Phaser.Scene {
       return;
     }
     const neue = durchgang.schreite();
-    spielzeug.schreite(durchgang.spieler.auftritt);
+    spielzeug.schreite(durchgang.spieler.auftritt, durchgang.welt);
     kumpel.schreite(durchgang.spieler.auftritt, durchgang.welt);
     bewegungen.zeige(spieler.schritt, durchgang.spieler.figur.vorfaelle);
     ereignisse.zeige(neue);

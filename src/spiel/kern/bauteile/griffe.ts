@@ -78,6 +78,8 @@ export function haenge(
   const wurf = findeWurf(schwung, laufen);
   return {
     ...haengend,
+    // Ohne Taste bestimmt der Schwung, wohin es geht
+    blick: wurf === 0 ? haengend.blick : wurf > 0 ? 1 : -1,
     griff: '',
     steigen: ABSPRUNG,
     luftschritte: GRIFFPAUSE / 3,

@@ -3,7 +3,7 @@ import type { Auftritt } from '../kern/antrieb.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Level } from '../kern/level.ts';
-import type { Kasten } from '../kern/welt.ts';
+import type { Kasten, Welt } from '../kern/welt.ts';
 import { SCHRITT_MS } from '../kern/zeitschritt.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { findeSpielzeug, spielzeugbild } from './spielzeugbilder.ts';
@@ -35,7 +35,10 @@ export class Spielzeug {
   readonly #figur: Koerper | undefined;
   readonly #teile: readonly { bild: Phaser.GameObjects.Image; koerper: Koerper }[];
 
-  constructor(szene: Phaser.Scene, level: Level) {
+  /** Müllhaufen und Tore, solange sie im Weg sind. */
+  readonly #sperren = new Map<Kasten, Koerper>();
+
+  constructor(szene: Phaser.Scene, level: Level, welt: Welt) {
     this.#szene = szene;
     const { matter } = szene;
     this.#teile = level.spielzeug.map(({ bild: art, x, y }) => {
@@ -51,16 +54,21 @@ export class Spielzeug {
     });
     if (this.#teile.length > 0) {
       this.#baueUmgebung(level);
+      const immerDa = new Set(level.welt.kaesten);
+      for (const sperre of welt.kaesten.filter((kasten) => !immerDa.has(kasten))) {
+        this.#sperren.set(sperre, this.#stelleAuf(sperre));
+      }
       const fest = { isStatic: true, friction: 0.1, restitution: 0.4 };
       this.#figur = matter.add.rectangle(VERSTECK.x, VERSTECK.y, FIGUR.breite, FIGUR.hoehe, fest);
     }
   }
 
   /** Einmal je Zeitschritt: Die Figur schiebt alles beiseite, wird selbst aber nie gebremst. */
-  schreite({ x, y, sichtbar }: Auftritt): void {
+  schreite({ x, y, sichtbar }: Auftritt, { kaesten }: Welt): void {
     if (this.#figur === undefined) {
       return;
     }
+    this.#raeumeSperren(kaesten);
     const { body, vector } = this.#szene.matter;
     const ort = sichtbar ? { x, y: BODENLINIE - y - FIGUR.hoehe / 2 } : VERSTECK;
     const { position } = this.#figur;
@@ -83,6 +91,16 @@ export class Spielzeug {
     }
   }
 
+  /** Ein offenes Tor und ein weggeräumter Haufen halten auch kein Spielzeug mehr auf. */
+  #raeumeSperren(kaesten: readonly Kasten[]): void {
+    for (const [sperre, koerper] of this.#sperren) {
+      if (!kaesten.includes(sperre)) {
+        this.#szene.matter.world.remove(koerper);
+        this.#sperren.delete(sperre);
+      }
+    }
+  }
+
   #baueUmgebung({ boden, kisten, welt, teile }: Level): void {
     boden.forEach((stueck) => this.#stelleAuf({ ...stueck, unten: stueck.oben - BODENTIEFE }));
     [...kisten, ...teile.wunderkisten.map(({ flaeche }) => flaeche)].forEach((kiste) =>
@@ -97,10 +115,10 @@ export class Spielzeug {
     }
   }
 
-  #stelleAuf({ links, rechts, unten, oben }: Kasten): void {
+  #stelleAuf({ links, rechts, unten, oben }: Kasten): Koerper {
     const [breite, hoehe] = [rechts - links, oben - unten];
     const fest = { isStatic: true, friction: 0.5 };
-    this.#szene.matter.add.rectangle(
+    return this.#szene.matter.add.rectangle(
       links + breite / 2,
       BODENLINIE - oben + hoehe / 2,
       breite,
