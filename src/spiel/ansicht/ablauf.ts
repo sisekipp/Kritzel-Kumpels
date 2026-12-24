@@ -1,4 +1,5 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
+import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Ablage } from '../kern/ablage.ts';
 import type { Durchgang } from '../kern/durchgang.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
@@ -123,7 +124,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
 
   stift(anzahl: number): void {
     this.#anzeige.zeigeStifte(anzahl);
-    this.#teile.fortschritt.merkeStifte(anzahl);
+    this.#teile.fortschritt.merke(1, { stifte: anzahl });
   }
 
   fund(kennung: Figurkennung): void {
@@ -142,7 +143,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
   geschafft(): void {
     this.#laeuft = false;
     document.documentElement.dataset['level'] = 'geschafft';
-    this.#teile.fortschritt.schliesseLevelAb();
+    this.#teile.fortschritt.merke(1, { geschafft: true });
   }
 
   angekommen(durchgang: Durchgang): void {
@@ -150,7 +151,7 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
       this.#szenen.beginneNeu();
       return;
     }
-    this.#abschluss.oeffne(durchgang, this.#teile.fortschritt.stand.stifte);
+    this.#abschluss.oeffne(durchgang, levelstand(this.#teile.fortschritt.stand, 1).stifte);
     this.#passeAn();
   }
 

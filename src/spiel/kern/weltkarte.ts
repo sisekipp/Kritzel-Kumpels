@@ -1,3 +1,4 @@
+import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Spielstand } from '../../protokoll/spielstand.ts';
 import type { Punkt } from './welt.ts';
 
@@ -22,9 +23,8 @@ export const STATIONEN: readonly Station[] = [
   { art: 'baustelle', nummer: 5, x: 2400, y: 690, ueber: [{ x: 2190, y: 540 }] },
 ];
 
-/** Der Spielstand kennt bisher nur den Abschluss von Level 1. */
-export function istGeschafft({ art, nummer }: Station, { geschafft }: Spielstand): boolean {
-  return art === 'zuhause' || (nummer === 1 && geschafft);
+export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boolean {
+  return art === 'zuhause' || levelstand(stand, nummer).geschafft;
 }
 
 /** So viele Stationen sind von vorne an erreichbar: alle geschafften und die nächste danach. */

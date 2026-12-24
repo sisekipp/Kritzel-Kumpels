@@ -1,4 +1,5 @@
 import { FIGURENKENNUNGEN } from '../../protokoll/figuren.ts';
+import { levelstand } from '../../protokoll/spielstand.ts';
 import type { Spielstand } from '../../protokoll/spielstand.ts';
 import { STARTFIGUR } from '../kern/figurendaten.ts';
 import type { Level } from '../kern/level.ts';
@@ -49,10 +50,11 @@ export class Kartenschild {
     this.#titel.textContent = art === 'zuhause' ? 'Unser Kärtchen' : `Level ${nummer}`;
     this.#knopf.hidden = art === 'baustelle';
     this.#knopf.textContent = art === 'zuhause' ? 'Album' : 'Los!';
-    this.#inhalt.replaceChildren(...this.#beschreibe(art, stand));
+    this.#inhalt.replaceChildren(...this.#beschreibe(station, stand));
   }
 
-  #beschreibe(art: Station['art'], { figuren, stifte }: Spielstand): Node[] {
+  #beschreibe({ art, nummer }: Station, stand: Spielstand): Node[] {
+    const { figuren } = stand;
     if (art === 'baustelle') {
       return [baue('p', '', BAUSTELLE)];
     }
@@ -63,7 +65,7 @@ export class Kartenschild {
     const bilder = this.#level.verstecke.map(
       ({ kennung }) => new Figurenbild(0.85).zeige(kennung, figuren.includes(kennung)).element,
     );
-    const zahl = `${stifte} / ${this.#level.stifte.length}`;
+    const zahl = `${levelstand(stand, nummer).stifte} / ${this.#level.stifte.length}`;
     return [baue('div', 'kartenfunde', ...bilder), baue('p', '', baueZeichen(STIFTZEICHEN), zahl)];
   }
 }

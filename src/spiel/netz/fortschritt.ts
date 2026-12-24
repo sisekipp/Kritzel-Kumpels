@@ -1,7 +1,12 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { erzeugeSpielcode } from '../../protokoll/spielcode.ts';
-import { istGleichWeit, LEERER_SPIELSTAND, vereinige } from '../../protokoll/spielstand.ts';
-import type { Spielstand } from '../../protokoll/spielstand.ts';
+import {
+  istGleichWeit,
+  LEERER_SPIELSTAND,
+  nurLevel,
+  vereinige,
+} from '../../protokoll/spielstand.ts';
+import type { Levelstand, Spielstand } from '../../protokoll/spielstand.ts';
 import type { Ablage } from '../kern/ablage.ts';
 import { Sicherungsplan } from '../kern/sicherungsplan.ts';
 import { ladeStand, loescheStand, sichereStand } from './spielstandabruf.ts';
@@ -64,15 +69,12 @@ export class Fortschritt {
   }
 
   finde(kennung: Figurkennung): void {
-    this.#ergaenze({ figuren: [kennung] });
+    this.#ergaenze({ ...LEERER_SPIELSTAND, figuren: [kennung] });
   }
 
-  merkeStifte(stifte: number): void {
-    this.#ergaenze({ stifte });
-  }
-
-  schliesseLevelAb(): void {
-    this.#ergaenze({ geschafft: true });
+  /** Merkt sich, was in diesem Level dazugekommen ist; die Bestmarke sinkt dabei nie. */
+  merke(nummer: number, neues: Partial<Levelstand>): void {
+    this.#ergaenze(nurLevel(nummer, neues));
   }
 
   /** Sichert auch einen noch leeren Stand, damit der angezeigte Code auf einem anderen Gerät gilt. */
@@ -122,8 +124,8 @@ export class Fortschritt {
     this.#ablage.gesperrt = false;
   }
 
-  #ergaenze(neues: Partial<Spielstand>): void {
-    const stand = vereinige(this.#stand, { ...LEERER_SPIELSTAND, ...neues });
+  #ergaenze(neues: Spielstand): void {
+    const stand = vereinige(this.#stand, neues);
     if (!istGleichWeit(stand, this.#stand)) {
       this.#setze({ ...stand, zeitpunkt: Date.now() });
       this.#plan.aendere(Date.now());

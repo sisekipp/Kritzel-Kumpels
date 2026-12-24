@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { LEERER_SPIELSTAND } from '../../src/protokoll/spielstand.ts';
+import { nurLevel } from '../../src/protokoll/spielstand.ts';
 import type { Spielstand } from '../../src/protokoll/spielstand.ts';
 import { Ablage, Merkzettel } from '../../src/spiel/kern/ablage.ts';
 
-const stand: Spielstand = { ...LEERER_SPIELSTAND, figuren: ['superhund'], stifte: 7 };
+const stand: Spielstand = { ...nurLevel(1, { stifte: 7 }), figuren: ['superhund'] };
 
 function verweigere(): never {
   throw new Error('kein Zugriff');
