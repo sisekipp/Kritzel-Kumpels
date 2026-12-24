@@ -105,6 +105,13 @@ describe('Spielstand über HTTP', () => {
     expect(await (await rufe(gast, 'GET', undefined, '')).json()).toEqual(alt);
   });
 
+  it('schickt Seiten aus der Zeit mit sechs Leveln nur diese sechs', async () => {
+    const gast = eigenes();
+    await sichere(gast, nurLevel(7, { stifte: 9 }));
+    const antwort: unknown = await (await rufe(gast, 'GET', undefined, '2')).json();
+    expect(antwort).toEqual({ ...LEERER_SPIELSTAND, level: LEERER_SPIELSTAND.level.slice(0, 6) });
+  });
+
   it('trennt verschiedene Codes', async () => {
     const [a, b] = [eigenes(), eigenes()];
     await sichere(a, { figuren: ['oma'] });

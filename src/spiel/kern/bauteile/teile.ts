@@ -1,13 +1,62 @@
 import type { Hoehenlinie, Kasten, Punkt } from '../welt.ts';
 
-/** Fährt gleichmäßig zwischen zwei Orten hin und her und nimmt mit, wer darauf steht. */
-export interface Fahrbrett {
-  readonly id: string;
-  /** Anfang der Oberkante; `weg` führt von hier zum Umkehrpunkt. */
+/** Gleichmäßiger Weg zwischen zwei Orten; `weg` führt vom Ort zum Umkehrpunkt. */
+export interface Fahrt {
   readonly ort: Punkt;
-  readonly breite: number;
   readonly weg: Punkt;
-  /** Zeitschritte für einmal hin und zurück. */
+  /** Zeitschritte für einmal hin und zurück oder einmal herum. */
+  readonly dauer: number;
+}
+
+/** Nimmt mit, wer darauf steht. Der Ort ist das linke Ende der Oberkante. */
+export interface Fahrbrett extends Fahrt {
+  readonly id: string;
+  readonly breite: number;
+  /** Fährt im Kreis um den Ort statt hin und her; `versatz` ist ein Anteil der Runde. */
+  readonly kreis?: { readonly radius: number; readonly versatz: number };
+}
+
+/** Riesenrad, dessen Gondeln immer gerade hängen. */
+export interface Riesenrad {
+  readonly id: string;
+  readonly mitte: Punkt;
+  readonly radius: number;
+  readonly gondeln: number;
+  readonly breite: number;
+  readonly dauer: number;
+}
+
+/** Schwingende Liane; ihr Ort ist die Aufhängung. */
+export interface Liane {
+  readonly id: string;
+  readonly art: 'liane';
+  readonly ort: Punkt;
+  readonly laenge: number;
+  /** Weg des Endes zur Seite, entlang des Bogens gemessen. */
+  readonly ausschlag: number;
+  readonly dauer: number;
+}
+
+export interface Ballon extends Fahrt {
+  readonly id: string;
+  readonly art: 'ballon';
+}
+
+/** Daran hält sich fest, wer im Sprung dagegenfliegt. Ein Sprung lässt wieder los. */
+export type Griff = Liane | Ballon;
+
+/** Trägt, wer auf seinen Rücken springt, bis ans Ende seines Wegs. */
+export interface Reittier {
+  readonly id: string;
+  readonly art: string;
+  readonly ort: Punkt;
+  readonly laenge: number;
+}
+
+/** Pustet im Takt nach oben: die erste Hälfte an, die zweite aus. */
+export interface Geysir {
+  readonly id: string;
+  readonly flaeche: Kasten;
   readonly dauer: number;
 }
 
@@ -19,18 +68,16 @@ export interface Broeselbrett {
   readonly oben: number;
 }
 
-export interface Tier {
+export interface Tier extends Fahrt {
   readonly id: string;
   /** Welches Tier zu sehen ist; für die Regeln sind alle gleich. */
   readonly art: string;
-  readonly ort: Punkt;
-  readonly weg: Punkt;
-  readonly dauer: number;
 }
 
-/** Federt jeden hoch, der darauf tritt oder fällt. */
-interface Trampolin {
+/** Federt jeden hoch, der darauf tritt oder fällt; Wackelpudding sanfter als ein Tuch. */
+export interface Trampolin {
   readonly id: string;
+  readonly art: 'tuch' | 'pudding';
   readonly flaeche: Kasten;
 }
 
@@ -81,7 +128,12 @@ export type Zauberart = 'mond' | 'flitz' | 'huepf';
 /** Alles im Level, was von selbst etwas tut oder auf Berührung antwortet. */
 export interface Bauteile {
   readonly trampoline: readonly Trampolin[];
+  /** Auch die Gondeln der Riesenräder. */
   readonly fahrbretter: readonly Fahrbrett[];
+  readonly riesenraeder: readonly Riesenrad[];
+  readonly griffe: readonly Griff[];
+  readonly reittiere: readonly Reittier[];
+  readonly geysire: readonly Geysir[];
   readonly broeselbretter: readonly Broeselbrett[];
   readonly tiere: readonly Tier[];
   readonly kanonen: readonly Kanone[];
@@ -105,6 +157,10 @@ export interface Bauteile {
 export const KEINE_BAUTEILE: Bauteile = {
   trampoline: [],
   fahrbretter: [],
+  riesenraeder: [],
+  griffe: [],
+  reittiere: [],
+  geysire: [],
   broeselbretter: [],
   tiere: [],
   kanonen: [],

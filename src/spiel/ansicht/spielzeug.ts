@@ -1,0 +1,106 @@
+import type Phaser from 'phaser';
+import type { Auftritt } from '../kern/antrieb.ts';
+import { figurdaten } from '../kern/figurendaten.ts';
+import { BODENLINIE } from '../kern/karte.ts';
+import { WELTHOEHE } from '../kern/leinwand.ts';
+import type { Level } from '../kern/level.ts';
+import type { Kasten } from '../kern/welt.ts';
+import { SCHRITT_MS } from '../kern/zeitschritt.ts';
+import { FEINHEIT } from './papier/zeichenblatt.ts';
+import { findeSpielzeug, spielzeugbild } from './spielzeugbilder.ts';
+
+/** Getaktet wird von Hand, damit Spielzeug bei jeder Bildrate gleich schnell kullert. */
+export const SPIELZEUGPHYSIK = {
+  default: 'matter',
+  matter: { gravity: { x: 0, y: 1.3 }, autoUpdate: false },
+} as const satisfies Phaser.Types.Core.PhysicsConfig;
+
+type Koerper = MatterJS.BodyType;
+
+/** Dünne Bretter brauchen etwas Dicke, sonst fällt Schnelles hindurch. */
+const BRETTDICKE = 26;
+/** Unter dem Boden geht es noch weiter; so rutscht nichts durch die Kante. */
+const BODENTIEFE = 150;
+const VERSTECK = { x: -500, y: -500 } as const;
+
+/**
+ * Bälle, Dosen und Bauklötze zum Umrennen. Sie werden mit Matter.js berechnet und sind reine
+ * Zierde: Keine Regel des Spiels hängt davon ab, und niemand kann daran hängen bleiben.
+ */
+export class Spielzeug {
+  readonly #szene: Phaser.Scene;
+  readonly #figur: Koerper | undefined;
+  readonly #teile: readonly { bild: Phaser.GameObjects.Image; koerper: Koerper }[];
+
+  constructor(szene: Phaser.Scene, level: Level) {
+    this.#szene = szene;
+    const { matter } = szene;
+    this.#teile = level.spielzeug.map(({ bild: art, x, y }) => {
+      const { breite, hoehe, rund, dichte } = findeSpielzeug(art);
+      const wesen = { density: dichte, friction: 0.35, restitution: rund ? 0.62 : 0.2 };
+      const mitte = BODENLINIE - y - hoehe / 2;
+      return {
+        bild: szene.add.image(x, mitte, spielzeugbild(art)).setScale(1 / FEINHEIT),
+        koerper: rund
+          ? matter.add.circle(x, mitte, breite / 2, wesen)
+          : matter.add.rectangle(x, mitte, breite, hoehe, wesen),
+      };
+    });
+    if (this.#teile.length > 0) {
+      this.#baueUmgebung(level);
+      const fest = { isStatic: true, friction: 0.1, restitution: 0.4 };
+      this.#figur = matter.add.rectangle(VERSTECK.x, VERSTECK.y, 60, 120, fest);
+    }
+  }
+
+  /** Einmal je Zeitschritt: Die Figur schiebt alles beiseite, wird selbst aber nie gebremst. */
+  schreite({ kennung, x, y, sichtbar }: Auftritt): void {
+    if (this.#figur === undefined) {
+      return;
+    }
+    const { hoehe } = figurdaten(kennung);
+    const ort = sichtbar ? { x, y: BODENLINIE - y - hoehe / 2 } : VERSTECK;
+    this.#szene.matter.body.setPosition(
+      this.#figur,
+      this.#szene.matter.vector.create(ort.x, ort.y),
+      true,
+    );
+    this.#szene.matter.world.step(SCHRITT_MS);
+  }
+
+  zeige(): void {
+    for (const { bild, koerper } of this.#teile) {
+      const { x, y } = koerper.position;
+      bild.setPosition(x, y).setRotation(koerper.angle);
+      if (y > WELTHOEHE + 200 && !koerper.isStatic) {
+        this.#szene.matter.body.setStatic(koerper, true);
+      }
+    }
+  }
+
+  #baueUmgebung({ boden, kisten, welt, teile }: Level): void {
+    boden.forEach((stueck) => this.#stelleAuf({ ...stueck, unten: stueck.oben - BODENTIEFE }));
+    [...kisten, ...teile.wunderkisten.map(({ flaeche }) => flaeche)].forEach((kiste) =>
+      this.#stelleAuf(kiste),
+    );
+    for (const linie of welt.linien) {
+      const [von, bis, weitere] = linie;
+      if (von !== undefined && bis !== undefined && weitere === undefined) {
+        const [links, rechts, oben] = [von.x, bis.x, von.y];
+        this.#stelleAuf({ links, rechts, oben, unten: oben - BRETTDICKE });
+      }
+    }
+  }
+
+  #stelleAuf({ links, rechts, unten, oben }: Kasten): void {
+    const [breite, hoehe] = [rechts - links, oben - unten];
+    const fest = { isStatic: true, friction: 0.5 };
+    this.#szene.matter.add.rectangle(
+      links + breite / 2,
+      BODENLINIE - oben + hoehe / 2,
+      breite,
+      hoehe,
+      fest,
+    );
+  }
+}

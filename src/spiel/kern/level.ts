@@ -26,6 +26,8 @@ export interface Level {
   readonly verstecke: readonly Versteck[];
   readonly ruecksetzpunkte: readonly Fundort[];
   readonly deko: readonly Deko[];
+  /** Kullert zum Spaß herum und zählt für keine Regel. */
+  readonly spielzeug: readonly Deko[];
   readonly teile: Bauteile;
   readonly start: Punkt;
   readonly ziel: Punkt;

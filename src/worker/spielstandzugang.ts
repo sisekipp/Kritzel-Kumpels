@@ -1,6 +1,6 @@
 import { env, exports } from 'cloudflare:workers';
 import { codeAusBerechtigung } from '../protokoll/spielcode.ts';
-import { FORMATKOPF, inAltesFormat, leseSpielstand } from '../protokoll/spielstand.ts';
+import { FORMATKOPF, fuerGeraet, leseSpielstand } from '../protokoll/spielstand.ts';
 import { leseBegrenzt } from './koerper.ts';
 import type { Auskunft } from './spielstandhalter.ts';
 
@@ -8,9 +8,7 @@ const fehler = (status: number, text: string) => new Response(text, { status });
 
 function antworte({ headers }: Request, auskunft: Auskunft): Response {
   if (auskunft.art === 'stand') {
-    const { stand } = auskunft;
-    const verstehtNeues = headers.get(FORMATKOPF.name) === FORMATKOPF.wert;
-    return Response.json(verstehtNeues ? stand : inAltesFormat(stand), {
+    return Response.json(fuerGeraet(auskunft.stand, headers.get(FORMATKOPF.name)), {
       headers: { 'Cache-Control': 'no-store' },
     });
   }

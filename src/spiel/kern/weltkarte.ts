@@ -11,7 +11,7 @@ export interface Station extends Punkt {
   readonly ueber?: readonly Punkt[];
 }
 
-export const KARTENBREITE = 3140;
+export const KARTENBREITE = 4960;
 
 /** Von links nach rechts in Spielreihenfolge. */
 export const STATIONEN: readonly Station[] = [
@@ -22,6 +22,10 @@ export const STATIONEN: readonly Station[] = [
   { art: 'level', nummer: 4, x: 1960, y: 530, ueber: [{ x: 1760, y: 730 }] },
   { art: 'level', nummer: 5, x: 2400, y: 690, ueber: [{ x: 2190, y: 540 }] },
   { art: 'level', nummer: 6, x: 2830, y: 540, ueber: [{ x: 2620, y: 710 }] },
+  { art: 'level', nummer: 7, x: 3290, y: 740, ueber: [{ x: 3070, y: 560 }] },
+  { art: 'level', nummer: 8, x: 3740, y: 530, ueber: [{ x: 3530, y: 740 }] },
+  { art: 'level', nummer: 9, x: 4190, y: 700, ueber: [{ x: 3970, y: 540 }] },
+  { art: 'level', nummer: 10, x: 4640, y: 540, ueber: [{ x: 4430, y: 720 }] },
 ];
 
 export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boolean {

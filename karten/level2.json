@@ -1836,18 +1836,6 @@
       "name": "figuren",
       "objects": [
         {
-          "id": 21,
-          "name": "eisesser",
-          "type": "",
-          "x": 1900,
-          "y": 452,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 38,
           "name": "dackel",
           "type": "",
@@ -1876,30 +1864,6 @@
           "name": "pirat",
           "type": "",
           "x": 7650,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 113,
-          "name": "kaktus",
-          "type": "",
-          "x": 10680,
-          "y": 692,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 122,
-          "name": "gassihund",
-          "type": "",
-          "x": 11180,
           "y": 872,
           "width": 0,
           "height": 0,
@@ -2225,10 +2189,118 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 20,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 158,
+          "name": "ball",
+          "type": "",
+          "x": 900,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 159,
+          "name": "ball",
+          "type": "",
+          "x": 980,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 160,
+          "name": "dose",
+          "type": "",
+          "x": 1654,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 161,
+          "name": "dose",
+          "type": "",
+          "x": 1700,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 162,
+          "name": "dose",
+          "type": "",
+          "x": 1746,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 163,
+          "name": "dose",
+          "type": "",
+          "x": 1677,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 164,
+          "name": "dose",
+          "type": "",
+          "x": 1723,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 165,
+          "name": "dose",
+          "type": "",
+          "x": 1700,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 20,
-  "nextobjectid": 158,
+  "nextlayerid": 21,
+  "nextobjectid": 166,
   "orientation": "orthogonal",
   "properties": [
     {

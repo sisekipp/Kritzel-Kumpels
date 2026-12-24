@@ -8,7 +8,7 @@ const vorfaelle = (verlauf: ReturnType<typeof fuehreVor>) =>
 
 describe('Trampolin', () => {
   const flaeche = { links: 600, rechts: 760, unten: 0, oben: 12 };
-  const level = mitTeilen({ trampoline: [{ id: 't', flaeche }] });
+  const level = mitTeilen({ trampoline: [{ id: 't', art: 'tuch', flaeche }] });
 
   it('federt schon beim Betreten und weit höher als ein Sprung', () => {
     const verlauf = fuehreVor(level, mal(60, { laufen: 1 }));

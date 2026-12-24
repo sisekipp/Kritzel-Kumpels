@@ -1,4 +1,5 @@
 import type { Tastenfolge } from '../../src/spiel/kern/aufzeichnung.ts';
+import type { Bauteile } from '../../src/spiel/kern/bauteile/teile.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
 import type { Punkt } from '../../src/spiel/kern/welt.ts';
 import { spiele } from './partie.ts';
@@ -29,19 +30,39 @@ const WEITSICHT = 700;
 /** Feiner braucht die Suche nicht zu wissen, wo ein fahrendes Teil gerade ist. */
 const PHASEN = 10;
 
-/** Nur in der Nähe fahrender Bretter kommt es auf den Zeitpunkt an. */
+/** Von wo bis wo etwas im Takt fährt, schwingt oder pustet. */
+interface Taktgeber {
+  readonly von: number;
+  readonly bis: number;
+  readonly dauer: number;
+}
+
+function findeTaktgeber({ fahrbretter, griffe, geysire }: Bauteile): Taktgeber[] {
+  return [
+    ...fahrbretter.map(({ ort, weg, breite, kreis, dauer }) => {
+      const radius = kreis?.radius ?? 0;
+      const [links, rechts] = [Math.min(0, weg.x) - radius, Math.max(0, weg.x) + radius];
+      return { von: ort.x + links, bis: ort.x + rechts + breite, dauer };
+    }),
+    ...griffe.map((griff) => {
+      const weite = griff.art === 'liane' ? griff.laenge : Math.abs(griff.weg.x);
+      return { von: griff.ort.x - weite, bis: griff.ort.x + weite, dauer: griff.dauer };
+    }),
+    ...geysire.map(({ flaeche, dauer }) => ({ von: flaeche.links, bis: flaeche.rechts, dauer })),
+  ];
+}
+
+/** Nur in der Nähe von Taktgebern kommt es auf den Zeitpunkt an. */
 function phase({ teile }: Level, { figur, uhr }: Partie): number {
   const { x } = figur.koerper;
-  const brett = teile.fahrbretter.find(
-    ({ ort, weg, breite }) =>
-      x > Math.min(ort.x, ort.x + weg.x) - WEITSICHT &&
-      x < Math.max(ort.x, ort.x + weg.x) + breite + WEITSICHT,
+  const takt = findeTaktgeber(teile).find(
+    ({ von, bis }) => x > von - WEITSICHT && x < bis + WEITSICHT,
   );
-  return brett === undefined ? 0 : Math.floor(((uhr % brett.dauer) / brett.dauer) * PHASEN);
+  return takt === undefined ? 0 : Math.floor(((uhr % takt.dauer) / takt.dauer) * PHASEN);
 }
 
 function schluessel(level: Level, partie: Partie): string {
-  const { koerper, zauber, broesel } = partie.figur;
+  const { koerper, zauber, broesel, ritte } = partie.figur;
   const { zustand } = partie;
   const { x, y, steigen, luftschritte, luftsprungFrei, flugkraft, schwung, wurf } = koerper;
   return [
@@ -58,6 +79,8 @@ function schluessel(level: Level, partie: Partie): string {
     zauber > 0,
     [...broesel].map(([id, seit]) => `${id}:${Math.floor(seit / 15)}`).join(';'),
     phase(level, partie),
+    koerper.griff,
+    [...ritte].map(([id, { weg }]) => `${id}:${Math.round(weg / 60)}`).join(';'),
   ].join();
 }
 

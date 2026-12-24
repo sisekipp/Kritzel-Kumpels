@@ -7,6 +7,7 @@ import { stelle } from '../levelbau.ts';
 import { groesseVon, STERNBILD, stiftbild, ZAUBERSTERN } from '../levelbilder.ts';
 import { RAND } from '../papier/pappteile.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
+import { puddingbild } from './fahrbilder.ts';
 import { KANONENBLATT, TEILBILD, torbild, trampolinbild } from './bauteilbilder.ts';
 
 type Bild = Phaser.GameObjects.Image;
@@ -143,8 +144,11 @@ export class Festteile {
 
   #stelleTrampoline({ trampoline }: Bauteile): Map<string, Bild> {
     return new Map(
-      trampoline.map(({ id, flaeche: { links, rechts, oben } }) => {
-        const bild = this.#szene.add.image((links + rechts) / 2, 0, trampolinbild(rechts - links));
+      trampoline.map((teil) => {
+        const { id, art, flaeche } = teil;
+        const { links, rechts, oben } = flaeche;
+        const name = art === 'pudding' ? puddingbild(teil) : trampolinbild(rechts - links);
+        const bild = this.#szene.add.image((links + rechts) / 2, 0, name);
         // Der Ursprung liegt unten, damit das Tuch beim Federn nachgibt und die Füße stehen bleiben
         bild.setOrigin(0.5, 1).setScale(MASS);
         return [id, bild.setY(BODENLINIE - oben - RAND + bild.displayHeight)];

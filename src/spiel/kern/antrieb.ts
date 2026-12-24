@@ -1,9 +1,10 @@
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import type { Figurzustand } from '../../protokoll/nachrichten.ts';
 import type { Eingabe } from './eingabe.ts';
+import type { Umfeld } from './fortgang.ts';
 import type { Ereignis } from './level.ts';
 import { setzeEin, spieleSchritt } from './spielfigur.ts';
-import type { Spielfigur, Umfeld } from './spielfigur.ts';
+import type { Spielfigur } from './spielfigur.ts';
 import { stelleAuf } from './koerper.ts';
 import { wechsle } from './wechsel.ts';
 import type { Punkt, Welt } from './welt.ts';
@@ -28,7 +29,7 @@ export interface Antrieb {
 }
 
 function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
-  const { x, y, blick, kennung, amBoden, einsatz, wurf } = koerper;
+  const { x, y, blick, kennung, amBoden, einsatz, wurf, griff } = koerper;
   const sichtbar = wartet === 0;
   return {
     x,
@@ -40,7 +41,7 @@ function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
     sichtbar,
     schwimmt,
     fliegt: wurf !== 0,
-    haengt: false,
+    haengt: griff !== '',
   };
 }
 

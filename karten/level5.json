@@ -1868,30 +1868,6 @@
           "point": true
         },
         {
-          "id": 105,
-          "name": "klopapiermann",
-          "type": "",
-          "x": 8650,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 121,
-          "name": "rockstar",
-          "type": "",
-          "x": 10500,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 132,
           "name": "original2",
           "type": "",
@@ -2233,10 +2209,130 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 22,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 158,
+          "name": "klotz",
+          "type": "",
+          "x": 872,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 159,
+          "name": "klotz",
+          "type": "",
+          "x": 928,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 160,
+          "name": "klotz",
+          "type": "",
+          "x": 900,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 161,
+          "name": "dose",
+          "type": "",
+          "x": 1454,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 162,
+          "name": "dose",
+          "type": "",
+          "x": 1500,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 163,
+          "name": "dose",
+          "type": "",
+          "x": 1546,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 164,
+          "name": "dose",
+          "type": "",
+          "x": 1477,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 165,
+          "name": "dose",
+          "type": "",
+          "x": 1523,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 166,
+          "name": "dose",
+          "type": "",
+          "x": 1500,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 22,
-  "nextobjectid": 158,
+  "nextlayerid": 23,
+  "nextobjectid": 167,
   "orientation": "orthogonal",
   "properties": [
     {

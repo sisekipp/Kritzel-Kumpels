@@ -2,6 +2,8 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import { FIGURENKENNUNGEN, istFigurkennung } from '../../src/protokoll/figuren.ts';
 import {
+  FORMATKOPF,
+  fuerGeraet,
   istGleichWeit,
   LEERER_SPIELSTAND,
   LEERES_LEVEL,
@@ -159,5 +161,24 @@ describe('Levelstände', () => {
     [7, 3],
   ])('zählt in den Bits %i genau %i Sterne', (bits, anzahl) => {
     expect(zaehleSterne(bits)).toBe(anzahl);
+  });
+});
+
+describe('fuerGeraet', () => {
+  const alles = { ...nurLevel(7, { stifte: 9 }), figuren: ['oma' as const], zeitpunkt: 5 };
+
+  it('schickt Seiten von heute den ganzen Stand', () => {
+    expect(fuerGeraet(alles, FORMATKOPF.wert)).toEqual(alles);
+  });
+
+  it('lässt für Seiten mit sechs Leveln die neuen weg, ohne dass beim Rückweg etwas verloren geht', () => {
+    const gekuerzt = fuerGeraet(alles, '2');
+    expect(gekuerzt).toEqual({ ...alles, level: alles.level.slice(0, 6) });
+    expect(vereinige(alles, lies(gekuerzt) ?? LEERER_SPIELSTAND)).toEqual(alles);
+  });
+
+  it.each([null, '', '1'])('schickt bei Kopf %j das älteste Format', (kopf) => {
+    const alt = { format: 1, figuren: ['oma'], stifte: 0, geschafft: false, zeitpunkt: 5 };
+    expect(fuerGeraet(alles, kopf)).toEqual(alt);
   });
 });

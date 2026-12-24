@@ -114,7 +114,9 @@ export class Kartenaufbau {
       [300, 120, 90_000],
       [1350, 70, 120_000],
       [2150, 170, 105_000],
-      [2700, 90, 80_000],
+      [2900, 90, 110_000],
+      [3600, 150, 95_000],
+      [4300, 80, 80_000],
     ] as const) {
       const wolke = this.#szene.add
         .image(x, y, KARTENWOLKE)

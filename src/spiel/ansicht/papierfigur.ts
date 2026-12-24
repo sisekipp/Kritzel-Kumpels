@@ -8,6 +8,8 @@ import { Gliederspiel } from '../kern/puppe/gliederspiel.ts';
 import type { Punkt } from '../kern/welt.ts';
 import { BODENSCHATTEN } from './bilder.ts';
 import { findeGliederplan, GLIEDERBOGEN } from './figur/gliederbogen.ts';
+import { FIGURENBOGEN } from './figurenbogen.ts';
+import { FEINHEIT } from './papier/zeichenblatt.ts';
 import { Puppe } from './figur/puppe.ts';
 
 const SPRUNGHOEHE = 220;
@@ -40,7 +42,7 @@ export class Papierfigur {
   #kennung: Figurkennung;
   #vorher: Bewegungsbild | undefined;
   #weg = 0;
-  #blass = false;
+  #geist: Phaser.GameObjects.Image | undefined;
 
   /** `takt` versetzt das Atmen, damit nicht alle Figuren im Gleichschritt wippen. */
   constructor(szene: Phaser.Scene, kennung: Figurkennung, takt = 0) {
@@ -74,6 +76,10 @@ export class Papierfigur {
     vergangenS: number,
   ): void {
     const { x, blick } = zustand;
+    this.#geist?.setPosition(x, boden - zustand.y + FUSSRAND);
+    if (this.#geist !== undefined) {
+      return;
+    }
     const y = zustand.y + kunststueck.hub;
     this.#bewegeGlieder(zustand, kunststueck.jubelt, vergangenS);
     // Gedreht wird um die Körpermitte, der Ursprung des Netzes liegt aber zwischen den Füßen
@@ -96,7 +102,8 @@ export class Papierfigur {
     this.#vorher = zustand;
     const steigen = vergangenS > 0 ? (zustand.y - vorher.y) / vergangenS : 0;
     const haltung = this.#spur.folge(zustand, vergangenS);
-    const lage = { haltung, steigen, schwimmt, fliegt, haengt, jubelt, weg: this.#weg };
+    const paddelt = schwimmt && !zustand.amBoden;
+    const lage = { haltung, steigen, schwimmt: paddelt, fliegt, haengt, jubelt, weg: this.#weg };
     this.#puppe.stelle(haltung, this.#glieder.folge(lage, vergangenS));
   }
 
@@ -104,7 +111,7 @@ export class Papierfigur {
     const naehe = Math.max(0.35, 1 - abstand / SPRUNGHOEHE);
     this.#schatten
       .setPosition(x + 8 * mass, y + 2)
-      .setAlpha(this.#blass || !Number.isFinite(abstand) ? 0 : naehe)
+      .setAlpha(!Number.isFinite(abstand) ? 0 : naehe)
       .setDisplaySize(this.#puppe.plan.breite * 0.95 * naehe * mass, 30 * naehe * mass);
   }
 
@@ -113,13 +120,23 @@ export class Papierfigur {
   }
 
   setzeSichtbar(sichtbar: boolean): void {
-    this.#schatten.setVisible(sichtbar);
-    this.#papier.setVisible(sichtbar);
+    this.#schatten.setVisible(sichtbar && this.#geist === undefined);
+    this.#papier.setVisible(sichtbar && this.#geist === undefined);
+    this.#geist?.setVisible(sichtbar);
   }
 
-  /** Durchscheinend und ohne Schatten: So stehen schon gefundene Figuren im Level. */
+  /**
+   * Durchscheinend und ohne Schatten: So stehen schon gefundene Figuren im Level. Durch
+   * einzelne Glieder sähe man die Gelenke, deshalb steht dort die ganze Zeichnung.
+   */
   verblasse(): void {
-    this.#blass = true;
-    this.#papier.setAlpha(0.35);
+    const { scene, visible, x, y } = this.#papier;
+    this.#geist ??= scene.add
+      .image(x, y, FIGURENBOGEN, this.#kennung)
+      .setOrigin(0.5, 1)
+      .setScale(1 / FEINHEIT)
+      .setAlpha(0.35);
+    scene.children.moveAbove(this.#geist, this.#papier);
+    this.setzeSichtbar(visible);
   }
 }

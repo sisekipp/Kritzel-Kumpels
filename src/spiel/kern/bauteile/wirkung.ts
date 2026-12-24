@@ -6,9 +6,11 @@ import type { Kasten } from '../welt.ts';
 import { ortDesTiers, TIERMASSE } from './bewegtes.ts';
 import type { Bauteile, Wunderkiste } from './teile.ts';
 
-const FEDERHOEHE = 420;
-/** Wer beim Aufkommen springt, fliegt vom Trampolin noch höher. */
-const HOHE_FEDERHOEHE = 600;
+/** Wer beim Aufkommen springt, fliegt noch höher. */
+const FEDERHOEHE = {
+  tuch: { sonst: 420, springt: 600 },
+  pudding: { sonst: 210, springt: 470 },
+} as const;
 const TIERHOEHE = 230;
 const ZAUBERHOEHE = 280;
 const STERNRADIUS = 40;
@@ -17,7 +19,7 @@ const SCHALTERMASSE = { breite: 80, hoehe: 40 } as const;
 
 /** Sofort sichtbare Folgen eines Schritts. Anders als Ereignisse dürfen sie sich wiederholen. */
 export interface Vorfall {
-  readonly art: 'gefedert' | 'geschossen' | 'gehuepft' | 'angestossen' | 'verzaubert';
+  readonly art: 'gefedert' | 'geschossen' | 'gehuepft' | 'angestossen' | 'verzaubert' | 'gegriffen';
   readonly id: string;
 }
 
@@ -58,7 +60,8 @@ function springeTrampolin({ trampoline }: Bauteile, bewegung: Bewegung): Wirkung
   if (trampolin === undefined || !nachher.amBoden) {
     return undefined;
   }
-  const hoehe = nachher.sprungwunsch > 0 ? HOHE_FEDERHOEHE : FEDERHOEHE;
+  const { sonst, springt } = FEDERHOEHE[trampolin.art];
+  const hoehe = nachher.sprungwunsch > 0 ? springt : sonst;
   return {
     koerper: federe(nachher, hoehe, schwerkraft),
     vorfaelle: [{ art: 'gefedert', id: trampolin.id }],

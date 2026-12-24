@@ -35,7 +35,8 @@ export class Kumpelreihe {
           return platz();
         },
       };
-      this.#kumpel.push(new Mitwirkender(this.#szene, antrieb, { mass: MASS, lage: this.#lage }));
+      const stellung = { mass: MASS, takt: nummer + 1, lage: this.#lage };
+      this.#kumpel.push(new Mitwirkender(this.#szene, antrieb, stellung));
     }
   }
 

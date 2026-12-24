@@ -1,18 +1,6 @@
+import { lied } from './kurzschrift.ts';
+import { NEUE_LIEDER } from './neuelieder.ts';
 import type { Stueck } from './stueck.ts';
-
-type Kurzform = readonly [
-  titel: string,
-  machart: Pick<Stueck, 'tempo' | 'tonart' | 'skala' | 'klang' | 'begleitung'>,
-  akkorde: Stueck['akkorde'],
-  melodie: string,
-];
-
-const lied = ([titel, machart, akkorde, melodie]: Kurzform): Stueck => ({
-  titel,
-  ...machart,
-  akkorde,
-  melodie,
-});
 
 /** Alle Lieder sind eigens für dieses Spiel geschrieben. */
 export const LIEDER = {
@@ -170,6 +158,7 @@ export const LIEDER = {
        6:2 1':2 3':2 | 2':3 6:3 | 5:2 7 5:2 2 | 1:4 -:2`,
     ]),
   ],
+  ...NEUE_LIEDER,
 } satisfies Record<string, readonly [Stueck, ...Stueck[]]>;
 
 export type Spielort = keyof typeof LIEDER;

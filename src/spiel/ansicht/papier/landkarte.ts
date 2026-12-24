@@ -67,6 +67,10 @@ const GEGENDEN = [
   { x: 1950, y: 590, breit: 220, hoch: 250, farbe: '#f3f8ff', kante: '#a9bcdc' },
   { x: 2390, y: 640, breit: 205, hoch: 245, farbe: '#9a8fb8', kante: '#5d5280' },
   { x: 2790, y: 610, breit: 165, hoch: 240, farbe: '#5f5a94', kante: '#38346a' },
+  { x: 3270, y: 640, breit: 215, hoch: 250, farbe: '#3f9a56', kante: '#24603a' },
+  { x: 3730, y: 600, breit: 215, hoch: 250, farbe: '#f7b9d0', kante: '#c97a98' },
+  { x: 4180, y: 640, breit: 210, hoch: 250, farbe: '#8fcf8a', kante: '#4f8a5a' },
+  { x: 4610, y: 610, breit: 195, hoch: 245, farbe: '#d6b878', kante: '#96704a' },
 ] as const;
 
 function legeGegend(stift: Stift, gegend: (typeof GEGENDEN)[number]): void {

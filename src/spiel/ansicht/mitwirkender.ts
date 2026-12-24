@@ -18,6 +18,8 @@ export interface Schrittpaar {
 
 interface Stellung {
   readonly mass?: number;
+  /** Versetzt Atmen, Blinzeln und Winken gegen die anderen Figuren. */
+  readonly takt?: number;
   /** Ebene, in der die Figur steht; ohne Angabe ganz vorne. */
   readonly lage?: Phaser.GameObjects.Layer;
 }
@@ -34,12 +36,12 @@ export class Mitwirkender {
   constructor(
     szene: Phaser.Scene,
     antrieb: Pick<Antrieb, 'auftritt'>,
-    { mass = 1, lage }: Stellung = {},
+    { mass = 1, takt = 0, lage }: Stellung = {},
   ) {
     this.#mass = mass;
     this.#antrieb = antrieb;
     this.#vorher = antrieb.auftritt;
-    this.#papier = new Papierfigur(szene, this.#vorher.kennung);
+    this.#papier = new Papierfigur(szene, this.#vorher.kennung, takt);
     if (lage !== undefined) {
       this.#papier.stelleIn(lage);
     }

@@ -28,6 +28,7 @@ export const LEVEL: Level = {
   verstecke: [],
   ruecksetzpunkte: [],
   deko: [],
+  spielzeug: [],
   teile: KEINE_BAUTEILE,
   start: { x: 500, y: 0 },
   ziel: { x: 3900, y: 0 },

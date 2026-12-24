@@ -1,5 +1,5 @@
 import type { Kasten } from '../welt.ts';
-import type { Bauteile } from './teile.ts';
+import type { Bauteile, Geysir } from './teile.ts';
 
 /** Was an einer Stelle anders ist als auf gewöhnlichem Boden. */
 export interface Umgebung {
@@ -33,18 +33,25 @@ function enthaelt({ links, rechts, unten, oben }: Kasten, x: number, y: number):
   return x >= links && x <= rechts && y >= unten && y <= oben;
 }
 
-function findeAuftrieb(teile: Bauteile, flaeche: Kasten): Umgebung['auftrieb'] {
+/** Geysire pusten die erste Hälfte ihres Takts. */
+export const pustet = ({ dauer }: Geysir, uhr: number): boolean => uhr % dauer < dauer / 2;
+
+function findeAuftrieb(teile: Bauteile, flaeche: Kasten, uhr: number): Umgebung['auftrieb'] {
   const x = (flaeche.links + flaeche.rechts) / 2;
   const y = flaeche.unten + (flaeche.oben - flaeche.unten) * BRUSTHOEHE;
   const wasser = teile.gewaesser.find((becken) => enthaelt(becken, x, y));
   if (wasser !== undefined) {
     return flaeche.oben > wasser.oben ? 'oberflaeche' : 'wasser';
   }
-  return teile.aufwinde.some((wind) => enthaelt(wind, x, y)) ? 'wind' : 'keiner';
+  const winde = [
+    ...teile.aufwinde,
+    ...teile.geysire.filter((geysir) => pustet(geysir, uhr)).map((geysir) => geysir.flaeche),
+  ];
+  return winde.some((wind) => enthaelt(wind, x, y)) ? 'wind' : 'keiner';
 }
 
 /** Schaut, worin und worauf eine Figur gerade steht. `flaeche` ist ihr Umriss. */
-export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean): Umgebung {
+export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean, uhr = 0): Umgebung {
   const x = (flaeche.links + flaeche.rechts) / 2;
   // Die Füße stehen genau auf der Kante, deshalb wird ein Stück darüber gesucht
   const belag = teile.belaege.find((stueck) => enthaelt(stueck.flaeche, x, flaeche.unten + 1))?.art;
@@ -52,7 +59,7 @@ export function spuere(teile: Bauteile, flaeche: Kasten, zaubert: boolean): Umge
   return {
     schwerkraft: teile.schwerkraft * (zauber === 'mond' ? MONDANTEIL : 1),
     lauftempo: zauber === 'flitz' ? FLITZTEMPO : 1,
-    auftrieb: findeAuftrieb(teile, flaeche),
+    auftrieb: findeAuftrieb(teile, flaeche, uhr),
     glatt: belag === 'eis',
     schub: belag === 'rechts' ? BANDTEMPO : belag === 'links' ? -BANDTEMPO : 0,
   };

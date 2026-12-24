@@ -1,6 +1,6 @@
 import { erzeugeZufall, zwischen } from '../../kern/zufall.ts';
 import { block, klebe, oval, strich } from './formen.ts';
-import { legePappe, rechteck, wirfSchatten } from './papier.ts';
+import { legePappe, rechteck } from './papier.ts';
 import { RAND } from './pappteile.ts';
 import type { Groesse } from './pappteile.ts';
 import type { Stift } from './zeichenblatt.ts';
@@ -62,24 +62,6 @@ export function maleLaufband(stift: Stift, { breite, hoehe }: Groesse): void {
     const mitte = hoehe / 2 + 2;
     strich(stift, ['#ffd043', 6], [x, mitte - 9], [x + 13, mitte], [x, mitte + 9]);
   }
-}
-
-/** Wellenkamm für die Wasseroberfläche. */
-export function maleWellen(stift: Stift, { breite, hoehe }: Groesse): void {
-  const kamm = new Path2D();
-  kamm.moveTo(-10, hoehe + 10);
-  for (let x = -10; x <= breite + 10; x += 4) {
-    kamm.lineTo(x, hoehe * 0.42 + Math.sin((x / breite) * 4 * Math.PI) * hoehe * 0.24);
-  }
-  kamm.lineTo(breite + 10, hoehe + 10);
-  wirfSchatten(stift, kamm, 1);
-  stift.fillStyle = '#eafaff';
-  stift.fill(kamm);
-  stift.save();
-  stift.translate(0, 9);
-  stift.fillStyle = '#5cc4e0';
-  stift.fill(kamm);
-  stift.restore();
 }
 
 /** Weiche Lichtsäule: an den Seiten und oben durchsichtig. */

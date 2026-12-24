@@ -5,7 +5,7 @@ import type { Level } from './level.ts';
 import { istFrei, standhoehe, STUFE, umriss } from './welt.ts';
 import type { Punkt } from './welt.ts';
 
-const WENIGSTE_FIGUREN = 6;
+const WENIGSTE_FIGUREN = 3;
 const MEISTE_FIGUREN = 8;
 const MIN_RUECKSETZPUNKTE = 3;
 const STERNE = '123';

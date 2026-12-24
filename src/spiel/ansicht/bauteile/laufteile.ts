@@ -1,12 +1,16 @@
 import type Phaser from 'phaser';
-import { ortDesFahrbretts, ortDesTiers } from '../../kern/bauteile/bewegtes.ts';
+import { ortDesFahrbretts } from '../../kern/bauteile/bahnen.ts';
+import { ortDesTiers } from '../../kern/bauteile/bewegtes.ts';
 import type { Broesel } from '../../kern/bauteile/bewegtes.ts';
+import type { Ritte } from '../../kern/bauteile/reittiere.ts';
 import type { Bauteile, Broeselbrett, Fahrbrett, Tier } from '../../kern/bauteile/teile.ts';
 import { BODENLINIE } from '../../kern/karte.ts';
 import { stelle } from '../levelbau.ts';
 import { RAND } from '../papier/pappteile.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
-import { broeselbild, fahrbild, tierbild, zauberbild } from './bauteilbilder.ts';
+import { broeselbild, fahrbild, zauberbild } from './bauteilbilder.ts';
+import { gondelbild } from './fahrbilder.ts';
+import { tierbild } from './tierbilder.ts';
 
 type Bild = Phaser.GameObjects.Image;
 
@@ -17,11 +21,16 @@ export interface Augenblick {
   readonly sekunden: number;
   readonly broesel: Broesel;
   readonly zaubert: boolean;
+  readonly ritte: Ritte;
+  /** Wo die Spielfigur gerade gezeichnet wird. */
+  readonly figurX: number;
+  readonly vergangenS: number;
 }
 
 /** Diese Tiere schlagen mit den Flügeln, die anderen watscheln. */
-const FLIEGER = new Set(['schmetterling', 'moewe', 'taube', 'fledermaus', 'eule']);
+const FLIEGER = new Set(['schmetterling', 'moewe', 'taube', 'fledermaus', 'eule', 'papagei']);
 const SCHWEBER = new Set(['geist', 'fisch', 'qualle', 'ufo']);
+const HUEPFER = new Set(['frosch', 'gummibaer', 'kueken']);
 /** Ab hier trägt ein bröselndes Brett nicht mehr, siehe Spielkern. */
 const FAELLT_AB = 45;
 const KOMMT_WIEDER = 185;
@@ -43,7 +52,8 @@ export class Laufteile {
   constructor(szene: Phaser.Scene, teile: Bauteile) {
     this.#fahrbretter = teile.fahrbretter.map((teil) => {
       const ort = { links: teil.ort.x, oben: teil.ort.y };
-      return { teil, bild: stelle(szene, fahrbild(teil.breite), ort) };
+      const name = teil.kreis === undefined ? fahrbild(teil.breite) : gondelbild(teil.breite);
+      return { teil, bild: stelle(szene, name, ort) };
     });
     this.#broeselbretter = teile.broeselbretter.map((teil) => ({
       teil,
@@ -98,8 +108,9 @@ export class Laufteile {
     const platt = seit < DRUCKDAUER_S ? 1 - Math.sin((seit / DRUCKDAUER_S) * Math.PI) * 0.45 : 1;
     const schwebt = SCHWEBER.has(tier.art);
     const flattert = FLIEGER.has(tier.art) ? 0.86 + Math.sin(takt * 1.8) * 0.16 : 1;
+    const huepft = HUEPFER.has(tier.art) ? Math.abs(Math.sin(takt * 0.7)) * 26 : 0;
     bild
-      .setPosition(x, BODENLINIE - y + (schwebt ? Math.sin(takt / 4) * 7 : 5))
+      .setPosition(x, BODENLINIE - y - huepft + (schwebt ? Math.sin(takt / 4) * 7 : 5))
       .setRotation(Math.sin(schwebt ? takt / 5 : takt) * 0.07)
       .setScale((blick * (2 - platt)) / FEINHEIT, (platt * flattert) / FEINHEIT);
   }

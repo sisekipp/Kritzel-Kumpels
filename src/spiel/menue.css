@@ -507,6 +507,26 @@
   --unten: #d9c8f2;
 }
 
+.titelkarte[data-welt='dschungel'] {
+  --oben: #7fd0b8;
+  --unten: #e4f0a8;
+}
+
+.titelkarte[data-welt='naschland'] {
+  --oben: #f9b4d4;
+  --unten: #fff0dc;
+}
+
+.titelkarte[data-welt='jahrmarkt'] {
+  --oben: #a594e0;
+  --unten: #f6bfae;
+}
+
+.titelkarte[data-welt='dinotal'] {
+  --oben: #f5b876;
+  --unten: #fdf0c4;
+}
+
 .titelkarte p {
   margin: 0;
   font-size: clamp(20px, 4vmin, 32px);

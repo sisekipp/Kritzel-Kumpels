@@ -3,6 +3,7 @@ import { bauteilbilder } from './bauteile/bauteilbilder.ts';
 import { landschaftsbilder, maleBild } from './bilder.ts';
 import { levelbilder } from './levelbilder.ts';
 import type { Levelwahl } from './levelwahl.ts';
+import { spielzeugbilder } from './spielzeugbilder.ts';
 import { WELTBILDER } from './papier/welten/index.ts';
 
 /** Hält immer nur die Bilder eines Levels im Grafikspeicher; alle zusammen passten nicht hinein. */
@@ -22,6 +23,7 @@ export class Bildervorrat {
         ...landschaftsbilder(weltbild),
         ...levelbilder(wahl.level, weltbild),
         ...bauteilbilder(wahl.level, weltbild),
+        ...spielzeugbilder(wahl.level),
       ].map((bild) => [bild.name, bild]),
     );
     this.#namen = [...bilder.keys()];

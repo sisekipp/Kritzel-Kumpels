@@ -18,6 +18,10 @@ const NAMEN = [
   'Schnee und Eis',
   'Die Geisterburg',
   'Im Weltraum',
+  'Im Dschungel',
+  'Naschland',
+  'Auf dem Jahrmarkt',
+  'Dinotal',
 ] as const;
 
 const sterne = (seite: Page) => seite.locator('.zaehler .sternreihe');
@@ -42,7 +46,7 @@ for (const [i, name] of NAMEN.entries()) {
     await knopf(page, 'Los!').click();
     await expect(page.locator('.titelkarte')).toContainText(`Level ${i + 1}`);
     await expect(page.locator('.titelkarte .liedtitel')).toContainText('♪');
-    await expect(wurzel).toHaveAttribute('data-level', 'laeuft', { timeout: 15_000 });
+    await expect(wurzel).toHaveAttribute('data-level', 'laeuft');
     await knopf(page, 'Pause').click();
     await knopf(page, 'Zur Karte').click();
     await expect(wurzel).toHaveAttribute('data-szene', 'karte');
@@ -88,6 +92,42 @@ test('schießt sich in der Stadt mit der Kanone über die Lücke', async ({ page
   await oeffneLevel(page, 9050, 3);
   await warteAufHoehe(page, 300);
   await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) > 9500);
+});
+
+test('hüpft im Naschland vom Wackelpudding und reitet auf dem Geysir', async ({ page }) => {
+  const fehler = await oeffneLevel(page, 1240, 8);
+  // So hoch kommt vom Boden aus niemand; wer den Schwung verpasst, versucht es noch einmal
+  await expect(async () => {
+    await page.keyboard.press('Space', { delay: 30 });
+    const hoehe = Number(await page.locator('html').getAttribute('data-hoehe'));
+    expect(hoehe).toBeGreaterThanOrEqual(400);
+  }).toPass({ intervals: [20] });
+  await oeffneLevel(page, 6685, 8);
+  await warteAufHoehe(page, 350);
+  expect(fehler).toEqual([]);
+});
+
+test('reitet im Dinotal auf dem Dino, ohne selbst zu laufen', async ({ page }) => {
+  const fehler = await oeffneLevel(page, 3560, 10);
+  await expect(async () => {
+    await page.keyboard.press('Space', { delay: 120 });
+    const ort = Number(await page.locator('html').getAttribute('data-ort'));
+    expect(ort).toBeGreaterThan(3900);
+  }).toPass({ intervals: [1500] });
+  expect(fehler).toEqual([]);
+});
+
+test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) => {
+  const fehler = await oeffneLevel(page, 1990, 7);
+  await page.keyboard.down('ArrowRight');
+  // Wer danebengreift, fängt vor der Schlucht wieder an und versucht es noch einmal
+  await expect(async () => {
+    await page.keyboard.press('Space', { delay: 250 });
+    const ort = Number(await page.locator('html').getAttribute('data-ort'));
+    expect(ort).toBeGreaterThan(2950);
+  }).toPass({ intervals: [350] });
+  await page.keyboard.up('ArrowRight');
+  expect(fehler).toEqual([]);
 });
 
 test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page }) => {

@@ -51,6 +51,8 @@ export interface Koerper extends Figurzustand {
   readonly schwung: number;
   /** Tempo aus der Kanone, bis zur Landung. */
   readonly wurf: number;
+  /** Kennung der Liane oder des Ballons, an dem die Figur hängt; sonst leer. */
+  readonly griff: string;
 }
 
 export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
@@ -68,6 +70,7 @@ export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
     einsatz: false,
     schwung: 0,
     wurf: 0,
+    griff: '',
   };
 }
 

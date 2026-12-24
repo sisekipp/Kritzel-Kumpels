@@ -5,7 +5,8 @@ it.each([
   ['', { imLevel: false, nummer: 1, ort: undefined }],
   ['?level=1&ort=9600', { imLevel: true, nummer: 1, ort: 9600 }],
   ['?level=6&ort=weit', { imLevel: true, nummer: 6, ort: undefined }],
-  ['?level=7', { imLevel: false, nummer: 1, ort: undefined }],
+  ['?level=10', { imLevel: true, nummer: 10, ort: undefined }],
+  ['?level=11', { imLevel: false, nummer: 1, ort: undefined }],
   ['?ort=-5', { imLevel: false, nummer: 1, ort: undefined }],
   ['?ort=0', { imLevel: false, nummer: 1, ort: undefined }],
 ])('liest „%s“', (adresszusatz, { nummer, ...erwartet }) => {

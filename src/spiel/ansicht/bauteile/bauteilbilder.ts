@@ -15,14 +15,13 @@ import {
   maleFahrbrett,
   maleLaufband,
   maleSaeule,
-  maleWellen,
   maleZauberbrett,
 } from '../papier/laufteile.ts';
-import { TIERE_BEI_NACHT } from '../papier/nachttiere.ts';
 import type { Groesse } from '../papier/pappteile.ts';
-import { TIERBLATT, TIERE_AM_TAG } from '../papier/tiere.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
+import { fahrbilder } from './fahrbilder.ts';
+import { kulissenbilder, maleTierbild } from './tierbilder.ts';
 
 export const TEILBILD = {
   kisteVoll: 'wunderkiste-voll',
@@ -33,7 +32,6 @@ export const TEILBILD = {
   schild: 'hinweisschild',
   eis: 'eis',
   band: 'laufband',
-  wellen: 'wellen',
   saeule: 'saeule',
 } as const;
 
@@ -47,11 +45,6 @@ export const torbild = ({ breite, hoehe }: Groesse) => `tor-${breite}-${hoehe}`;
 export const fahrbild = (breite: number) => `fahrbrett-${breite}`;
 export const broeselbild = (breite: number) => `broeselbrett-${breite}`;
 export const zauberbild = (breite: number) => `zauberbrett-${breite}`;
-export const tierbild = (art: string) => `tier-${art}`;
-
-const TIERE = new Map<string, (stift: Stift) => void>(
-  Object.entries({ ...TIERE_AM_TAG, ...TIERE_BEI_NACHT }),
-);
 
 function bretter(
   breiten: readonly number[],
@@ -66,24 +59,12 @@ function bretter(
   });
 }
 
-function tierbilder({ tiere }: Level['teile']): Bild[] {
-  return tiere.map(({ art }) => {
-    const male = TIERE.get(art);
-    if (male === undefined) {
-      throw new Error(`Das Tier „${art}“ gibt es nicht`);
-    }
-    return { name: tierbild(art), masse: TIERBLATT, male };
-  });
-}
-
 function flaechen(): Bild[] {
   const kachel = { breite: 200, hoehe: BELAGSTIEFE };
-  const wellen = { breite: 240, hoehe: 34 };
   const saeule = { breite: 64, hoehe: 8 };
   return [
     { name: TEILBILD.eis, masse: kachel, male: (stift) => maleEis(stift, kachel) },
     { name: TEILBILD.band, masse: kachel, male: (stift) => maleLaufband(stift, kachel) },
-    { name: TEILBILD.wellen, masse: wellen, male: (stift) => maleWellen(stift, wellen) },
     { name: TEILBILD.saeule, masse: saeule, male: (stift) => maleSaeule(stift, saeule) },
   ];
 }
@@ -104,11 +85,13 @@ function einzelteile({ wunderkisten, tore, trampoline }: Level['teile'], art: 't
       masse: mitRand(groesseVon(flaeche)),
       male: (stift: Stift) => maleTor(stift, groesseVon(flaeche)),
     })),
-    ...trampoline.map(({ flaeche: { links, rechts } }) => ({
-      name: trampolinbild(rechts - links),
-      masse: mitRand({ breite: rechts - links, hoehe: 66 }),
-      male: (stift: Stift) => maleTrampolin(stift, rechts - links, art),
-    })),
+    ...trampoline
+      .filter((teil) => teil.art === 'tuch')
+      .map(({ flaeche: { links, rechts } }) => ({
+        name: trampolinbild(rechts - links),
+        masse: mitRand({ breite: rechts - links, hoehe: 66 }),
+        male: (stift: Stift) => maleTrampolin(stift, rechts - links, art),
+      })),
     { name: TEILBILD.schalterAus, masse: schalter, male: (stift) => maleSchalter(stift, false) },
     { name: TEILBILD.schalterAn, masse: schalter, male: (stift) => maleSchalter(stift, true) },
     { name: TEILBILD.kanone, masse: KANONENBLATT, male: maleKanone },
@@ -118,21 +101,23 @@ function einzelteile({ wunderkisten, tore, trampoline }: Level['teile'], art: 't
 }
 
 /** Bilder für alles im Level, was sich bewegt oder auf Berührung antwortet. */
-export function bauteilbilder({ teile }: Level, { trampolin }: Weltbild): Bild[] {
+export function bauteilbilder({ teile }: Level, weltbild: Weltbild): Bild[] {
   const zauberbreiten = teile.zauberbretter.map(
     (linie) => (linie.at(-1)?.x ?? 0) - (linie[0]?.x ?? 0),
   );
   const broeselbreiten = teile.broeselbretter.map(({ links, rechts }) => rechts - links);
   return [
-    ...einzelteile(teile, trampolin),
+    ...einzelteile(teile, weltbild.trampolin),
     ...flaechen(),
     ...bretter(
-      teile.fahrbretter.map(({ breite }) => breite),
+      teile.fahrbretter.filter(({ kreis }) => kreis === undefined).map(({ breite }) => breite),
       fahrbild,
       maleFahrbrett,
     ),
     ...bretter(broeselbreiten, broeselbild, maleBroeselbrett),
     ...bretter(zauberbreiten, zauberbild, maleZauberbrett),
-    ...tierbilder(teile),
+    ...teile.tiere.map(({ art }) => maleTierbild(art)),
+    ...fahrbilder(teile, weltbild),
+    ...kulissenbilder(weltbild),
   ];
 }

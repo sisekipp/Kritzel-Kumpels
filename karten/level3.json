@@ -1816,18 +1816,6 @@
           "point": true
         },
         {
-          "id": 30,
-          "name": "pizzabote",
-          "type": "",
-          "x": 2250,
-          "y": 372,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 56,
           "name": "youtuber",
           "type": "",
@@ -1852,34 +1840,10 @@
           "point": true
         },
         {
-          "id": 90,
-          "name": "feuerwehrmann",
-          "type": "",
-          "x": 7500,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 122,
           "name": "taxifahrer",
           "type": "",
           "x": 10980,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 135,
-          "name": "fastfood",
-          "type": "",
-          "x": 11800,
           "y": 872,
           "width": 0,
           "height": 0,
@@ -2241,10 +2205,106 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 22,
+      "name": "spielzeug",
+      "objects": [
+        {
+          "id": 159,
+          "name": "dose",
+          "type": "",
+          "x": 854,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 160,
+          "name": "dose",
+          "type": "",
+          "x": 900,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 161,
+          "name": "dose",
+          "type": "",
+          "x": 946,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 162,
+          "name": "dose",
+          "type": "",
+          "x": 877,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 163,
+          "name": "dose",
+          "type": "",
+          "x": 923,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 164,
+          "name": "dose",
+          "type": "",
+          "x": 900,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 165,
+          "name": "ball",
+          "type": "",
+          "x": 1500,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0
     }
   ],
-  "nextlayerid": 22,
-  "nextobjectid": 159,
+  "nextlayerid": 23,
+  "nextobjectid": 166,
   "orientation": "orthogonal",
   "properties": [
     {

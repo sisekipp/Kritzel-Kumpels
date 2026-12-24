@@ -1,16 +1,14 @@
 import type Phaser from 'phaser';
 import type { Bauteile, Belag } from '../../kern/bauteile/teile.ts';
 import { BODENLINIE } from '../../kern/karte.ts';
-import type { Kasten } from '../../kern/welt.ts';
+import type { Kasten, Punkt } from '../../kern/welt.ts';
 import { WINDSTRICH } from '../levelbilder.ts';
 import { FEINHEIT } from '../papier/zeichenblatt.ts';
 import { BELAGSTIEFE, TEILBILD } from './bauteilbilder.ts';
+import { Wasserschau } from './wasserschau.ts';
 
 type Bahn = Phaser.GameObjects.TileSprite;
 
-const WASSERFARBE = 0x3f_b4_dc;
-/** Reicht unter die Laufkante, damit auch der vordere Bodenstreifen nass aussieht. */
-const WASSERTIEFE = 46;
 /** Weiter als die Regeln schieben, sähe das Band schneller aus als es ist. */
 const BANDTEMPO = 190;
 const STRICHE = 3;
@@ -27,7 +25,7 @@ export class Umwelt {
   readonly #baender: readonly Bahn[];
   readonly #striche: readonly Windstrich[];
   readonly #gewaesser: readonly Kasten[];
-  #wellen: readonly Bahn[] = [];
+  #wasser: Wasserschau | undefined;
 
   constructor(szene: Phaser.Scene, teile: Bauteile, windfarbe: number) {
     this.#szene = szene;
@@ -41,26 +39,20 @@ export class Umwelt {
 
   /** Erst nach den Figuren aufrufen: Sie schwimmen hinter der durchscheinenden Wasserfläche. */
   stelleVorneAuf(): void {
-    this.#wellen = this.#gewaesser.map(({ links, rechts, unten, oben }) => {
-      const [breite, oberkante] = [rechts - links, BODENLINIE - oben];
-      this.#szene.add
-        .rectangle(links, oberkante + 14, breite, oben - unten + WASSERTIEFE - 14, WASSERFARBE, 0.4)
-        .setOrigin(0);
-      return this.#szene.add
-        .tileSprite(links, oberkante - 16, breite, 32, TEILBILD.wellen)
-        .setOrigin(0)
-        .setTileScale(1 / FEINHEIT)
-        .setAlpha(0.75);
-    });
+    if (this.#gewaesser.length > 0) {
+      this.#wasser = new Wasserschau(this.#szene, this.#gewaesser);
+    }
   }
 
-  zeige(sekunden: number): void {
+  platsche(ort: Punkt, tempo: number): void {
+    this.#wasser?.platsche(ort, tempo);
+  }
+
+  zeige(sekunden: number, vergangenS: number): void {
     for (const bahn of this.#baender) {
       bahn.tilePositionX = -sekunden * BANDTEMPO * FEINHEIT;
     }
-    for (const bahn of this.#wellen) {
-      bahn.tilePositionX = sekunden * 40 * FEINHEIT;
-    }
+    this.#wasser?.zeige(sekunden, vergangenS);
     for (const { bild, saeule, versatz } of this.#striche) {
       const anteil = (sekunden * 0.75 + versatz) % 1;
       bild.y = BODENLINIE - saeule.unten - anteil * (saeule.oben - saeule.unten);
