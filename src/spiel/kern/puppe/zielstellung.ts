@@ -1,0 +1,113 @@
+import type { Haltung } from '../haltung.ts';
+import type { Regungsstand } from './regungen.ts';
+
+/** Drehungen im Bogenmaß. Positiv heißt: Fuß nach vorne, Arm nach oben, Kopf nach vorne. */
+export interface Zielstellung {
+  readonly beinVorn: number;
+  readonly beinHinten: number;
+  readonly arm: number;
+  readonly kopf: number;
+}
+
+export interface Gliederlage {
+  readonly haltung: Haltung;
+  /** Sekunden, seit es die Figur gibt. */
+  readonly zeit: number;
+  /** Tempo nach oben in Welteinheiten je Sekunde. */
+  readonly steigen: number;
+  readonly schwimmt: boolean;
+  /** Unterwegs aus der Kanone. */
+  readonly fliegt: boolean;
+  readonly haengt: boolean;
+  readonly jubelt: boolean;
+  readonly regung: Regungsstand;
+}
+
+const STEHEND: Zielstellung = { beinVorn: 0, beinHinten: 0, arm: 0, kopf: 0 };
+
+/** Ein Bein schwingt vor, das andere zurück, der Arm schwingt gegen das vordere Bein. */
+function laufe({ haltung: { schritt, laufen } }: Gliederlage): Zielstellung {
+  const schwung = Math.sin(schritt) * laufen;
+  return {
+    beinVorn: schwung * 0.8,
+    beinHinten: -schwung * 0.8,
+    arm: 0.12 * laufen - schwung * 0.4,
+    kopf: (0.05 + Math.sin(schritt * 2) * 0.05) * laufen,
+  };
+}
+
+/** Beim Steigen große Schere, beim Fallen strampeln und den Arm hochreißen. */
+function springe({ steigen, zeit }: Gliederlage): Zielstellung {
+  if (steigen > 0) {
+    return { beinVorn: 0.95, beinHinten: -0.75, arm: -0.35, kopf: -0.14 };
+  }
+  const strampeln = Math.sin(zeit * 17) * 0.4;
+  const rudern = Math.sin(zeit * 21) * 0.18;
+  return {
+    beinVorn: 0.25 + strampeln,
+    beinHinten: -0.25 - strampeln,
+    arm: 0.85 + rudern,
+    kopf: 0.12,
+  };
+}
+
+function schwimme({ zeit }: Gliederlage): Zielstellung {
+  const paddeln = Math.sin(zeit * 11) * 0.5;
+  return { beinVorn: paddeln, beinHinten: -paddeln, arm: Math.sin(zeit * 5) * 0.75, kopf: -0.22 };
+}
+
+function haenge({ zeit }: Gliederlage): Zielstellung {
+  const baumeln = Math.sin(zeit * 3.4) * 0.35;
+  return { beinVorn: baumeln + 0.12, beinHinten: baumeln - 0.12, arm: 1.15, kopf: -0.16 };
+}
+
+function juble({ zeit }: Gliederlage): Zielstellung {
+  const winken = Math.sin(zeit * 19) * 0.4;
+  const tanzen = Math.sin(zeit * 12) * 0.35;
+  return { beinVorn: tanzen, beinHinten: tanzen, arm: 0.75 + winken, kopf: tanzen * 0.4 };
+}
+
+function regeSich({ regung: { regung, verlauf } }: Gliederlage): Zielstellung {
+  const huelle = Math.sin(verlauf * Math.PI);
+  switch (regung) {
+    case 'winken':
+      return {
+        ...STEHEND,
+        arm: huelle * (0.7 + Math.sin(verlauf * 32) * 0.3),
+        kopf: -huelle * 0.06,
+      };
+    case 'umschauen':
+      return { ...STEHEND, kopf: Math.sin(verlauf * 2 * Math.PI) * 0.2 };
+    case 'tippeln':
+      return { ...STEHEND, beinVorn: huelle * Math.max(0, Math.sin(verlauf * 28)) * 0.45 };
+    case 'strecken':
+      return {
+        beinVorn: huelle * 0.2,
+        beinHinten: -huelle * 0.2,
+        arm: huelle,
+        kopf: -huelle * 0.2,
+      };
+    default:
+      return STEHEND;
+  }
+}
+
+/** Wohin die Glieder gerade wollen. Wie sie dorthin schwingen, bestimmen ihre Federn. */
+export function findeZiel(lage: Gliederlage): Zielstellung {
+  if (lage.haengt) {
+    return haenge(lage);
+  }
+  if (lage.fliegt) {
+    return { beinVorn: -0.3, beinHinten: -0.45, arm: 0.9, kopf: -0.3 };
+  }
+  if (lage.schwimmt) {
+    return schwimme(lage);
+  }
+  if (lage.haltung.flug > 0.5) {
+    return springe(lage);
+  }
+  if (lage.jubelt) {
+    return juble(lage);
+  }
+  return lage.haltung.laufen > 0.2 ? laufe(lage) : regeSich(lage);
+}

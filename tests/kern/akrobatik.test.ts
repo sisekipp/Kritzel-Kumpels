@@ -12,8 +12,8 @@ function folge(akrobatik: Akrobatik, lage: typeof LAUFEND, bilder: number) {
 describe('Akrobatik', () => {
   it('tut im Alltag nichts', () => {
     const akrobatik = new Akrobatik();
-    expect(akrobatik.folge(LAUFEND, BILD_S)).toEqual({ drehung: 0, hub: 0 });
-    expect(akrobatik.folge(LUFT, BILD_S)).toEqual({ drehung: 0, hub: 0 });
+    expect(akrobatik.folge(LAUFEND, BILD_S)).toEqual({ drehung: 0, hub: 0, jubelt: false });
+    expect(akrobatik.folge(LUFT, BILD_S)).toEqual({ drehung: 0, hub: 0, jubelt: false });
   });
 
   it('dreht beim Salto genau einmal nach vorne herum', () => {
@@ -48,12 +48,14 @@ describe('Akrobatik', () => {
   it('hüpft vor Freude zweimal, immer niedriger, und nur am Boden', () => {
     const akrobatik = new Akrobatik();
     akrobatik.juble();
-    const hoehen = folge(akrobatik, LAUFEND, 60).map(({ hub }) => hub);
-    expect(Math.max(...hoehen.slice(0, 27))).toBeGreaterThan(30);
-    expect(Math.max(...hoehen.slice(27))).toBeGreaterThan(8);
-    expect(Math.max(...hoehen.slice(27))).toBeLessThan(20);
+    const hoehen = folge(akrobatik, LAUFEND, 80).map(({ hub }) => hub);
+    expect(Math.max(...hoehen.slice(0, 38))).toBeGreaterThan(30);
+    expect(Math.max(...hoehen.slice(40))).toBeGreaterThan(8);
+    expect(Math.max(...hoehen.slice(40))).toBeLessThan(20);
     expect(hoehen.at(-1)).toBeCloseTo(0);
+    expect(akrobatik.folge(LAUFEND, BILD_S).jubelt).toBe(false);
     akrobatik.juble();
+    expect(akrobatik.folge(LAUFEND, BILD_S).jubelt).toBe(true);
     expect(folge(akrobatik, LUFT, 30).every(({ hub }) => hub === 0)).toBe(true);
   });
 });

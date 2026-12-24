@@ -12,6 +12,7 @@ const beiX = (x: number, rest: Partial<Auftritt> = {}): Auftritt => ({
   sichtbar: true,
   schwimmt: false,
   fliegt: false,
+  haengt: false,
   ...rest,
 });
 

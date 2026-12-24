@@ -34,6 +34,26 @@ export function ordneAn(teile: readonly Teil[]): Platz[] {
   return plaetze;
 }
 
+/** Packt viele verschieden große Teile dicht: Jedes sinkt dorthin, wo es am tiefsten liegt. */
+export function stapele(teile: readonly Teil[]): Platz[] {
+  const kante = new Int32Array(BOGENKANTE);
+  return [...teile]
+    .sort((a, b) => b.hoehe - a.hoehe)
+    .map((teil) => {
+      const breite = teil.breite + ABSTAND;
+      let [x, y] = [0, BOGENKANTE];
+      for (let links = 0; links + breite <= BOGENKANTE; links += 1) {
+        const hoechste = kante.subarray(links, links + breite).reduce((a, b) => Math.max(a, b));
+        [x, y] = hoechste < y ? [links, hoechste] : [x, y];
+      }
+      if (y + teil.hoehe + ABSTAND > BOGENKANTE) {
+        throw new Error(`Für ${teil.name} ist auf dem Bogen kein Platz mehr`);
+      }
+      kante.fill(y + teil.hoehe + ABSTAND, x, x + breite);
+      return { teil, x, y };
+    });
+}
+
 /** Beschreibung des Bogens in der Form, die Phaser als Atlas lädt. */
 export function beschreibe(plaetze: readonly Platz[]): string {
   const eintraege = plaetze.map(({ teil, x, y }) => {

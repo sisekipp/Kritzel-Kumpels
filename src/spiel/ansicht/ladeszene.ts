@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ladeFigurenbogen } from './figurenbogen.ts';
+import { ladeGliederbogen } from './figur/gliederbogen.ts';
 import { Malschlange } from './malschlange.ts';
 
 /** Das Laden aus dem Netz füllt die erste Hälfte des Balkens, das Malen die zweite. */
@@ -26,6 +27,7 @@ export class Ladeszene extends Phaser.Scene {
       this.#auftrag.zeige(anteil * ANTEIL_NETZ);
     });
     ladeFigurenbogen(this.load);
+    ladeGliederbogen(this.load);
   }
 
   create(): void {

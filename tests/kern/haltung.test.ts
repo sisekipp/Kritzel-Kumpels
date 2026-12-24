@@ -120,13 +120,6 @@ describe('verforme', () => {
     expect(verforme({ quer: 0.2, hoch: 0.7 }, stand)).toEqual({ quer: 0.2, hoch: 0.7 });
   });
 
-  it('hebt beim Laufen immer nur eine Seite', () => {
-    const haltung = { ...stand, laufen: 1, schritt: 0 };
-    expect(verforme({ quer: 0.25, hoch: 0 }, haltung).hoch).toBeCloseTo(0.09);
-    expect(verforme({ quer: 0.75, hoch: 0 }, haltung).hoch).toBe(0);
-    expect(verforme({ quer: 0.25, hoch: 0.3 }, haltung).hoch).toBeCloseTo(0.3);
-  });
-
   it('biegt das Papier oben, aber nicht an den Füßen', () => {
     const haltung = { ...stand, flug: 1 };
     expect(verforme({ quer: 0.5, hoch: 1 }, haltung).quer).toBeCloseTo(0.38);
@@ -140,12 +133,9 @@ describe('verforme', () => {
     expect(verforme({ quer: 1, hoch: 0 }, { ...stand, landung: 0.5 }).quer).toBeCloseTo(1.08);
   });
 
-  it('bewegt Gehaltenes vorne stärker als den Rücken', () => {
-    const haltung = { ...stand, atem: 1 };
-    expect(verforme({ quer: 1, hoch: 0.5 }, haltung).hoch).toBeCloseTo(0.53);
-    expect(verforme({ quer: 0.3, hoch: 0.5 }, haltung).hoch).toBeCloseTo(0.505);
-    const laeuft = { ...stand, laufen: 1, schritt: Math.PI / 4 };
-    expect(verforme({ quer: 1, hoch: 0.5 }, laeuft).hoch).toBeCloseTo(0.53);
+  it('hebt beim Einatmen den ganzen Rumpf ein wenig', () => {
+    expect(verforme({ quer: 0.3, hoch: 0.5 }, { ...stand, atem: 1 }).hoch).toBeCloseTo(0.505);
+    expect(verforme({ quer: 0.9, hoch: 0 }, { ...stand, atem: 1 }).hoch).toBe(0);
   });
 
   it('hält jeden Punkt nahe an seinem Platz und nie unter dem Boden', async () => {

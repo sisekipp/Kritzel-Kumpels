@@ -14,6 +14,7 @@ import type { Verbindung } from '../netz/verbindung.ts';
 import { HINTERGRUND, malauftraege } from './bilder.ts';
 import { Buehne } from './buehne.ts';
 import { figurNummer, ladeFigurenbogen } from './figurenbogen.ts';
+import { ladeGliederbogen } from './figur/gliederbogen.ts';
 import { stelleKulisseAuf } from './kulisse.ts';
 import { Papierfigur } from './papierfigur.ts';
 import { Publikum } from './publikum.ts';
@@ -81,6 +82,7 @@ export class Prototypszene extends Phaser.Scene {
 
   preload(): void {
     ladeFigurenbogen(this.load);
+    ladeGliederbogen(this.load);
   }
 
   create(): void {
