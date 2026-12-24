@@ -8,8 +8,8 @@ import type { Bauteile, Griff } from './teile.ts';
 const GRIFFRADIUS = 46;
 /** Die Hände sind etwas unter dem Scheitel. */
 const HANDHOEHE = 0.88;
-/** So viele Schritte nach dem Loslassen greift die Figur nicht gleich wieder zu. */
-const LOSGELASSEN = 24;
+/** So viele Schritte nach Absprung oder Loslassen greift die Figur nicht zu. */
+const GRIFFPAUSE = 24;
 const ABSPRUNG = 980;
 /** Mindestens so schnell fliegt, wer beim Loslassen in eine Richtung drückt. */
 const LANGSAMSTER_WURF = 460;
@@ -29,11 +29,11 @@ export function ortDesGriffs(griff: Griff, uhr: number): Punkt {
 /** Findet den Griff, den eine Figur im Sprung gerade zu fassen bekommt. */
 export function greifeZu(
   { griffe }: Bauteile,
-  { amBoden, luftschritte }: Koerper,
+  { amBoden, luftschritte, griffpause }: Koerper,
   flaeche: Kasten,
   uhr: number,
 ): Griff | undefined {
-  if (amBoden || luftschritte < LOSGELASSEN) {
+  if (amBoden || griffpause > 0 || luftschritte < GRIFFPAUSE) {
     return undefined;
   }
   const oberkoerper = { ...flaeche, unten: (flaeche.unten + flaeche.oben) / 2 };
@@ -76,5 +76,12 @@ export function haenge(
   }
   const schwung = (x - ortDesGriffs(griff, uhr - 1).x) * SCHRITTE_JE_SEKUNDE;
   const wurf = findeWurf(schwung, laufen);
-  return { ...haengend, griff: '', steigen: ABSPRUNG, luftschritte: LOSGELASSEN / 3, wurf };
+  return {
+    ...haengend,
+    griff: '',
+    steigen: ABSPRUNG,
+    luftschritte: GRIFFPAUSE / 3,
+    griffpause: GRIFFPAUSE,
+    wurf,
+  };
 }

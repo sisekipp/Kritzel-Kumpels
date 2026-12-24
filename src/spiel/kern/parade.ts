@@ -86,7 +86,7 @@ export class Parade {
     if (!ort.sichtbar) {
       return this.#tauchAuf(stelle, ort);
     }
-    if (ort.schwimmt || ort.haengt) {
+    if (ort.schwimmt) {
       return ort;
     }
     const boden = bodenUnter(ort);
@@ -97,7 +97,8 @@ export class Parade {
       return naehere(ort, this.#spur[luecke] ?? ort);
     }
     const y = Math.max(boden, ort.y - FALLTEMPO);
-    return { ...ort, y, amBoden: y === boden, fliegt: false };
+    // Die Liane ist längst weitergeschwungen, also hängt hier niemand mehr
+    return { ...ort, y, amBoden: y === boden, fliegt: false, haengt: false };
   }
 
   /** Nach einem Sturz geht es gleich dort weiter, wo die Spur wieder sichtbar wird. */

@@ -3,6 +3,7 @@ import { greifeZu, haenge, ortDesGriffs } from '../../src/spiel/kern/bauteile/gr
 import { KEINE_BAUTEILE } from '../../src/spiel/kern/bauteile/teile.ts';
 import type { Ballon, Liane } from '../../src/spiel/kern/bauteile/teile.ts';
 import { figurdaten } from '../../src/spiel/kern/figurendaten.ts';
+import { setzeEin } from '../../src/spiel/kern/spielfigur.ts';
 import { umriss } from '../../src/spiel/kern/welt.ts';
 import { fuehreVor, mal, mitTeilen, steht, taste } from './hilfe.ts';
 
@@ -61,6 +62,7 @@ describe('greifeZu', () => {
     expect(greifeZu(teile, inDerLuft, flaeche, 0)?.id).toBe('b');
     expect(greifeZu(teile, { ...inDerLuft, amBoden: true }, flaeche, 0)).toBeUndefined();
     expect(greifeZu(teile, { ...inDerLuft, luftschritte: 23 }, flaeche, 0)).toBeUndefined();
+    expect(greifeZu(teile, { ...inDerLuft, griffpause: 1 }, flaeche, 0)).toBeUndefined();
   });
 });
 
@@ -105,6 +107,16 @@ describe('Griffe im Level', () => {
     const los = [{ springt: true, laufen: 1 }, ...mal(120)] as const;
     const danach = fuehreVor(level, [...sprung, ...mal(160), ...los]);
     expect(danach.at(-1)).toMatchObject({ griff: '', amBoden: true, y: 0 });
+  });
+
+  it('lässt auch den Superhund los, während er fliegt', () => {
+    const fliegt = { einsatz: true } as const;
+    const hin = [...sprung, ...mal(20, fliegt)];
+    const los = [{ ...fliegt, springt: true }, ...mal(60, fliegt)];
+    const hund = setzeEin(steht('superhund'));
+    const griffe = fuehreVor(level, [...hin, ...los], hund).map(({ griff }) => griff);
+    expect(griffe[hin.length - 1]).toBe('b');
+    expect(new Set(griffe.slice(hin.length))).toEqual(new Set(['']));
   });
 
   it('sammelt unterwegs alles ein', () => {

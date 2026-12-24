@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import type { Auftritt } from '../kern/antrieb.ts';
-import { figurdaten } from '../kern/figurendaten.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Level } from '../kern/level.ts';
@@ -21,6 +20,10 @@ type Koerper = MatterJS.BodyType;
 const BRETTDICKE = 26;
 /** Unter dem Boden geht es noch weiter; so rutscht nichts durch die Kante. */
 const BODENTIEFE = 150;
+/** Reicht vom Fuß bis zur Hüfte; mehr braucht es nicht, um etwas umzustoßen. */
+const FIGUR = { breite: 60, hoehe: 120 } as const;
+/** Weiter kommt keine Figur in einem Zeitschritt, auch nicht aus der Kanone. */
+const WEITESTER_SCHRITT = 60;
 const VERSTECK = { x: -500, y: -500 } as const;
 
 /**
@@ -49,22 +52,24 @@ export class Spielzeug {
     if (this.#teile.length > 0) {
       this.#baueUmgebung(level);
       const fest = { isStatic: true, friction: 0.1, restitution: 0.4 };
-      this.#figur = matter.add.rectangle(VERSTECK.x, VERSTECK.y, 60, 120, fest);
+      this.#figur = matter.add.rectangle(VERSTECK.x, VERSTECK.y, FIGUR.breite, FIGUR.hoehe, fest);
     }
   }
 
   /** Einmal je Zeitschritt: Die Figur schiebt alles beiseite, wird selbst aber nie gebremst. */
-  schreite({ kennung, x, y, sichtbar }: Auftritt): void {
+  schreite({ x, y, sichtbar }: Auftritt): void {
     if (this.#figur === undefined) {
       return;
     }
-    const { hoehe } = figurdaten(kennung);
-    const ort = sichtbar ? { x, y: BODENLINIE - y - hoehe / 2 } : VERSTECK;
-    this.#szene.matter.body.setPosition(
-      this.#figur,
-      this.#szene.matter.vector.create(ort.x, ort.y),
-      true,
-    );
+    const { body, vector } = this.#szene.matter;
+    const ort = sichtbar ? { x, y: BODENLINIE - y - FIGUR.hoehe / 2 } : VERSTECK;
+    const { position } = this.#figur;
+    const springt = Math.hypot(ort.x - position.x, ort.y - position.y) > WEITESTER_SCHRITT;
+    body.setPosition(this.#figur, vector.create(ort.x, ort.y), !springt);
+    if (springt) {
+      // Aus dem Versteck zurück wäre sie sonst ein Geschoss und schleuderte alles davon
+      body.setVelocity(this.#figur, vector.create(0, 0));
+    }
     this.#szene.matter.world.step(SCHRITT_MS);
   }
 

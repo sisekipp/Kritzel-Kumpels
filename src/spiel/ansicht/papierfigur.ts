@@ -136,7 +136,8 @@ export class Papierfigur {
       .setOrigin(0.5, 1)
       .setScale(1 / FEINHEIT)
       .setAlpha(0.35);
-    scene.children.moveAbove(this.#geist, this.#papier);
+    // `moveAbove` ließe es ganz vorne, denn dort liegt es nach dem Hinzufügen schon darüber
+    scene.children.moveTo(this.#geist, scene.children.getIndex(this.#papier) + 1);
     this.setzeSichtbar(visible);
   }
 }

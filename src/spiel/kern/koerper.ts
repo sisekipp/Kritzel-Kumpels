@@ -53,6 +53,8 @@ export interface Koerper extends Figurzustand {
   readonly wurf: number;
   /** Kennung der Liane oder des Ballons, an dem die Figur hängt; sonst leer. */
   readonly griff: string;
+  /** Schritte, bis die Figur nach dem Loslassen wieder zugreift. */
+  readonly griffpause: number;
 }
 
 export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
@@ -71,6 +73,7 @@ export function stelleAuf(kennung: Figurkennung, { x, y }: Punkt): Koerper {
     schwung: 0,
     wurf: 0,
     griff: '',
+    griffpause: 0,
   };
 }
 
@@ -154,6 +157,7 @@ function lande(koerper: Koerper, y: number): Koerper {
     luftschritte: 0,
     luftsprungFrei: true,
     wurf: 0,
+    griffpause: 0,
   };
 }
 
@@ -180,6 +184,7 @@ function folgeSchwerkraft(koerper: Koerper, welt: Welt, umgebung: Umgebung): Koe
     steigen: gestossen ? 0 : falle(koerper.steigen, umgebung),
     amBoden: false,
     luftschritte: koerper.luftschritte + 1,
+    griffpause: Math.max(0, koerper.griffpause - 1),
   };
 }
 
