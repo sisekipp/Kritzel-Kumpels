@@ -1854,30 +1854,6 @@
           "rotation": 0,
           "visible": true,
           "point": true
-        },
-        {
-          "id": 94,
-          "name": "zauberer",
-          "type": "",
-          "x": 7700,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
-          "id": 132,
-          "name": "original2",
-          "type": "",
-          "x": 11220,
-          "y": 452,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
         }
       ],
       "opacity": 1,

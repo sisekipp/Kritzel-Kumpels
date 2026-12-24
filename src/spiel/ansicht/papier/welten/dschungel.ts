@@ -95,6 +95,7 @@ export const DSCHUNGEL: Weltbild = {
     goetze: { masse: { breite: 200, hoehe: 208 }, male: stelleGoetze },
   },
   trampolin: 'tuch',
+  grund: { art: 'wellen', farben: ['#4f9f8c', '#63b89c'], kante: '#dcf6e4', tiefe: '#28566a' },
   aufwind: 0xd8_ff_e0,
   wetter: {
     bild: 'schnipsel',

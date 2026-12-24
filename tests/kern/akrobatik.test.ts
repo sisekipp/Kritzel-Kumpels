@@ -5,15 +5,24 @@ const LAUFEND = { amBoden: true, schwimmt: false, fliegt: false };
 const LUFT = { ...LAUFEND, amBoden: false };
 const BILD_S = 1 / 60;
 
-function folge(akrobatik: Akrobatik, lage: typeof LAUFEND, bilder: number) {
+function folge(akrobatik: Akrobatik, lage: typeof LAUFEND & { rutscht?: boolean }, bilder: number) {
   return Array.from({ length: bilder }, () => akrobatik.folge(lage, BILD_S));
 }
+
+const steht = (blick: 1 | -1, amRand: boolean, lage = LAUFEND) => {
+  const akrobatik = new Akrobatik();
+  const bilder = Array.from({ length: 120 }, () =>
+    akrobatik.folge({ ...lage, blick }, BILD_S, { neigung: 0.4, amRand }),
+  );
+  return bilder.at(-1)?.neigung;
+};
 
 describe('Akrobatik', () => {
   it('tut im Alltag nichts', () => {
     const akrobatik = new Akrobatik();
-    expect(akrobatik.folge(LAUFEND, BILD_S)).toEqual({ drehung: 0, hub: 0, jubelt: false });
-    expect(akrobatik.folge(LUFT, BILD_S)).toEqual({ drehung: 0, hub: 0, jubelt: false });
+    const ruhig = { drehung: 0, hub: 0, jubelt: false, neigung: 0, mass: 1 };
+    expect(akrobatik.folge(LAUFEND, BILD_S)).toEqual(ruhig);
+    expect(akrobatik.folge(LUFT, BILD_S)).toEqual(ruhig);
   });
 
   it('dreht beim Salto genau einmal nach vorne herum', () => {
@@ -43,6 +52,23 @@ describe('Akrobatik', () => {
     expect(fliegt?.drehung).toBeCloseTo(1.05, 2);
     const amGrund = folge(new Akrobatik(), { ...LAUFEND, schwimmt: true }, 90).at(-1);
     expect(amGrund?.drehung).toBe(0);
+  });
+
+  it('neigt sich am Hang mit und lehnt sich an einer Kante zurück', () => {
+    expect(steht(1, false)).toBeCloseTo(0.28);
+    expect(steht(-1, false)).toBeCloseTo(-0.28);
+    expect(steht(-1, true)).toBeCloseTo(-0.13);
+    expect(steht(1, false, LUFT)).toBe(0);
+  });
+
+  it('macht sich im Rohr klein, rollt und steht danach wieder auf', () => {
+    const akrobatik = new Akrobatik();
+    const rollt = folge(akrobatik, { ...LUFT, rutscht: true }, 60);
+    expect(rollt.at(-1)?.mass).toBeCloseTo(0.6, 2);
+    expect(rollt.at(-1)?.drehung).toBeCloseTo(11);
+    const danach = folge(akrobatik, LUFT, 60);
+    expect(danach[0]?.drehung).toBe(0);
+    expect(danach.at(-1)?.mass).toBeCloseTo(1, 2);
   });
 
   it('hüpft vor Freude zweimal, immer niedriger, und nur am Boden', () => {

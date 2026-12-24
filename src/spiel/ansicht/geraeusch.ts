@@ -25,4 +25,6 @@ export type Geraeusch =
 /** Der Teil des Klangs, den Szenen brauchen. */
 export interface Klangquelle {
   spiele(geraeusch: Geraeusch): void;
+  /** Ein Klavierton; `stufe` zählt die Töne der Tonleiter ab 1. */
+  spieleTon(stufe: number): void;
 }

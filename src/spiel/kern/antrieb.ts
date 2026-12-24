@@ -20,6 +20,8 @@ export interface Auftritt extends Figurzustand {
   readonly fliegt: boolean;
   /** Hält sich an einer Liane oder einem Ballon fest. */
   readonly haengt: boolean;
+  /** Saust gerade durch ein Rohr. */
+  readonly rutscht: boolean;
 }
 
 /** Bewegt eine Figur Schritt für Schritt: durch Tasten oder durch Zustände von anderswo. */
@@ -28,7 +30,7 @@ export interface Antrieb {
   schreite(lage: Umfeld): readonly Ereignis[];
 }
 
-function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
+function zeigeAuftritt({ koerper, wartet, schwimmt, rutscht }: Spielfigur): Auftritt {
   const { x, y, blick, kennung, amBoden, einsatz, wurf, griff } = koerper;
   const sichtbar = wartet === 0;
   return {
@@ -41,7 +43,8 @@ function zeigeAuftritt({ koerper, wartet, schwimmt }: Spielfigur): Auftritt {
     sichtbar,
     schwimmt,
     fliegt: wurf !== 0,
-    haengt: griff !== '',
+    haengt: griff !== '' && !rutscht,
+    rutscht,
   };
 }
 

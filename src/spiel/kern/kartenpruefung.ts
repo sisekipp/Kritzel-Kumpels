@@ -1,5 +1,5 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
-import { ortDesGriffs } from './bauteile/griffe.ts';
+import { fussort, istReise, ortDesGriffs } from './bauteile/griffe.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
@@ -77,15 +77,39 @@ function pruefeOrte(level: Level): string[] {
   ];
 }
 
-/** Am Ende eines Rohrs oder Flugs muss jede spielbare Figur Platz haben. */
-function pruefeReisen({ welt, teile }: Level): string[] {
-  return teile.griffe
-    .filter((griff) => {
-      const ende = ortDesGriffs(griff, 0, Infinity);
-      const frei = SPIELBARE.every((figur) => istFrei(welt, umriss(ende, figur)));
-      return griff.art !== 'liane' && griff.art !== 'ballon' && !frei;
+/** So oft wird der Weg einer Blase abgetastet; aussteigen kann man an jeder Stelle. */
+const PROBEN = 40;
+
+/** Unterwegs und am Ende einer Reise muss jede spielbare Figur Platz haben. */
+function pruefeReisen(level: Level): string[] {
+  const welt = begehbareWelt(level, beginneLevel());
+  return level.teile.griffe
+    .filter(istReise)
+    .filter((reise) => {
+      // Im Rohr steigt niemand aus, dort zählt nur das Ende
+      const erste = reise.art === 'rohr' ? PROBEN : 0;
+      const orte = Array.from({ length: PROBEN + 1 - erste }, (_, i) =>
+        ortDesGriffs(reise, 0, ((erste + i) / PROBEN) * reise.dauer),
+      );
+      return !SPIELBARE.every((figur) =>
+        orte.every((ort) => istFrei(welt, umriss(fussort(reise, ort, figur.hoehe), figur))),
+      );
     })
-    .map(({ id }) => `Die Reise ${id} endet in einem Hindernis`);
+    .map(({ id }) => `Die Reise ${id} führt durch ein Hindernis`);
+}
+
+/** Steiler verlöre eine rennende Figur die Lore unter den Füßen. */
+const STEILSTES_GLEIS = 0.55;
+
+function pruefeGleise({ teile }: Level): string[] {
+  return teile.reittiere
+    .filter(({ gleis = [] }) =>
+      gleis.some((ecke, i) => {
+        const naechste = gleis[i + 1] ?? ecke;
+        return Math.abs(naechste.y - ecke.y) > STEILSTES_GLEIS * (naechste.x - ecke.x);
+      }),
+    )
+    .map(({ id }) => `Das Gleis ${id} ist zu steil`);
 }
 
 /** Was in einem Tor oder einer Kiste steckt, würde beim ersten Schritt davongeschleudert. */
@@ -105,6 +129,7 @@ export function pruefeKarte(level: Level): string[] {
     ...pruefeBauteile(level),
     ...pruefeOrte(level),
     ...pruefeReisen(level),
+    ...pruefeGleise(level),
     ...pruefeSpielzeug(level),
   ];
 }

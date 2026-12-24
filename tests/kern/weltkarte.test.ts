@@ -3,10 +3,12 @@ import { LEERER_SPIELSTAND, LEVELZAHL, nurLevel } from '../../src/protokoll/spie
 import { LEVELVERZEICHNIS } from '../../src/spiel/kern/levelverzeichnis.ts';
 import { WELTHOEHE } from '../../src/spiel/kern/leinwand.ts';
 import {
+  findeAnfang,
   findeStation,
   istGeschafft,
   KARTENBREITE,
   STATIONEN,
+  waehleBlaetter,
   zaehleOffene,
 } from '../../src/spiel/kern/weltkarte.ts';
 import type { Station } from '../../src/spiel/kern/weltkarte.ts';
@@ -56,6 +58,37 @@ describe('zaehleOffene', () => {
 
   it('öffnet alles, wenn alles geschafft ist', () => {
     expect(zaehleOffene([zuhause, level1], GESCHAFFT)).toBe(2);
+  });
+});
+
+describe('findeAnfang', () => {
+  it('beginnt am ersten Level, solange noch keines geschafft ist', () => {
+    expect(findeAnfang(STATIONEN, LEERER_SPIELSTAND)).toBe(1);
+  });
+
+  it('beginnt am letzten geschafften Level', () => {
+    expect(findeAnfang(STATIONEN, GESCHAFFT)).toBe(1);
+    expect(findeAnfang(STATIONEN, nurLevel(7, { geschafft: true }))).toBe(7);
+  });
+});
+
+describe('waehleBlaetter', () => {
+  const alle = new Set([0, 1, 2, 3, 4]);
+
+  it('nimmt alle sichtbaren auf einmal', () => {
+    expect(waehleBlaetter(alle, 100, { links: 150, rechts: 250 })).toEqual([1, 2]);
+    expect(waehleBlaetter(alle, 100, { links: 200, rechts: 299 })).toEqual([1, 2]);
+  });
+
+  it('nimmt danach einzeln das nächstgelegene', () => {
+    const sicht = { links: 210, rechts: 290 };
+    expect(waehleBlaetter(new Set([0, 1, 3, 4]), 100, sicht)).toEqual([1]);
+    expect(waehleBlaetter(new Set([0, 4]), 100, sicht)).toEqual([0]);
+    expect(waehleBlaetter(new Set([4]), 100, sicht)).toEqual([4]);
+  });
+
+  it('ist irgendwann fertig', () => {
+    expect(waehleBlaetter(new Set(), 100, { links: 0, rechts: 1 })).toEqual([]);
   });
 });
 

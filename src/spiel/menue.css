@@ -527,6 +527,56 @@
   --unten: #fdf0c4;
 }
 
+.titelkarte[data-welt='riff'] {
+  --oben: #4cc0dc;
+  --unten: #ffd9c0;
+}
+
+.titelkarte[data-welt='bergwerk'] {
+  --oben: #7a6ab0;
+  --unten: #e8c89a;
+}
+
+.titelkarte[data-welt='wolken'] {
+  --oben: #9cc0ff;
+  --unten: #ffe4ee;
+}
+
+.titelkarte[data-welt='piraten'] {
+  --oben: #74c0ea;
+  --unten: #ffe0b0;
+}
+
+.titelkarte[data-welt='fabrik'] {
+  --oben: #ffc890;
+  --unten: #f6e8c8;
+}
+
+.titelkarte[data-welt='garten'] {
+  --oben: #8fd8f0;
+  --unten: #d4f0a0;
+}
+
+.titelkarte[data-welt='vulkan'] {
+  --oben: #c86470;
+  --unten: #ffc88a;
+}
+
+.titelkarte[data-welt='zauberwald'] {
+  --oben: #6a60b0;
+  --unten: #a8e0d0;
+}
+
+.titelkarte[data-welt='musikland'] {
+  --oben: #8a78d8;
+  --unten: #ffd0b8;
+}
+
+.titelkarte[data-welt='traumland'] {
+  --oben: #8a78d0;
+  --unten: #ffd0e0;
+}
+
 .titelkarte p {
   margin: 0;
   font-size: clamp(20px, 4vmin, 32px);

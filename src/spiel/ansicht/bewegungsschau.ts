@@ -1,3 +1,4 @@
+import type { Bauteile } from '../kern/bauteile/teile.ts';
 import type { Vorfall } from '../kern/bauteile/wirkung.ts';
 import type { Bauteilschau } from './bauteile/bauteilschau.ts';
 import type { Effekte } from './effekte.ts';
@@ -9,9 +10,10 @@ interface Mittel {
   readonly bauteile: Bauteilschau;
   readonly effekte: Effekte;
   readonly klang: Klangquelle;
+  readonly teile: Bauteile;
 }
 
-const VORFALLKLANG: Readonly<Record<Vorfall['art'], Geraeusch>> = {
+const VORFALLKLANG: Readonly<Record<Exclude<Vorfall['art'], 'geklungen'>, Geraeusch>> = {
   gefedert: 'feder',
   geschossen: 'kanone',
   gehuepft: 'quietsch',
@@ -19,8 +21,15 @@ const VORFALLKLANG: Readonly<Record<Vorfall['art'], Geraeusch>> = {
   verzaubert: 'zauber',
   gegriffen: 'stups',
   abgesetzt: 'plopp',
-  geklungen: 'stift',
 };
+
+/** Danach staubt es, und die Figur schlägt einen Salto. */
+const SCHWUNGVOLL: ReadonlySet<Vorfall['art']> = new Set([
+  'gefedert',
+  'geschossen',
+  'gehuepft',
+  'abgesetzt',
+]);
 
 /** So stark drückt ein Sprung die Wasseroberfläche. */
 const EINTAUCHTEMPO = 420;
@@ -70,15 +79,25 @@ export class Bewegungsschau {
   }
 
   #zeigeVorfall(vorfall: Vorfall, ort: Schrittpaar['jetzt']): void {
-    const { klang, effekte, spieler, bauteile } = this.#mittel;
-    klang.spiele(VORFALLKLANG[vorfall.art]);
+    const { effekte, spieler, bauteile } = this.#mittel;
+    this.#lassKlingen(vorfall);
     bauteile.zeigeVorfall(vorfall);
     if (vorfall.art === 'verzaubert') {
       effekte.juble({ x: ort.x, y: ort.y + 100 }, 24);
-    } else if (vorfall.art !== 'angestossen' && vorfall.art !== 'gegriffen') {
+    } else if (SCHWUNGVOLL.has(vorfall.art)) {
       effekte.staube(ort);
       spieler.akrobatik.schlageSalto();
     }
+  }
+
+  #lassKlingen({ art, id }: Vorfall): void {
+    const { klang, teile } = this.#mittel;
+    if (art === 'geklungen') {
+      klang.spieleTon(teile.klangtasten.find((taste) => taste.id === id)?.ton ?? 1);
+      return;
+    }
+    const trommelt = teile.trampoline.some((teil) => teil.id === id && teil.art === 'trommel');
+    klang.spiele(art === 'gefedert' && trommelt ? 'trommel' : VORFALLKLANG[art]);
   }
 
   #zeigeAbsprung(steigt: boolean, jetzt: Schrittpaar['jetzt']): void {

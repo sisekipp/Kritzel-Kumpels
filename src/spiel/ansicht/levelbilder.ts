@@ -133,7 +133,7 @@ export function levelbilder(level: Level, weltbild: Weltbild): Bild[] {
     ...level.gefahren.map(({ links, rechts, oben }) => ({
       name: `${REISSZWECKEN}-${rechts - links}`,
       masse: mitRand({ breite: rechts - links, hoehe: oben }),
-      male: (stift: Stift) => maleReisszwecken(stift, rechts - links, oben),
+      male: (stift: Stift) => (weltbild.gefahr ?? maleReisszwecken)(stift, rechts - links, oben),
     })),
     ...level.welt.linien.map((linie) => linienbild(linie, weltbild)),
     ...dekobilder(level, weltbild),

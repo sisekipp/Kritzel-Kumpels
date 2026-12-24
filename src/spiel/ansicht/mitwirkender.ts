@@ -4,6 +4,7 @@ import type { Antrieb, Auftritt } from '../kern/antrieb.ts';
 import { figurdaten } from '../kern/figurendaten.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import { mischeZustand } from '../kern/mischen.ts';
+import { EBEN, fuehleUntergrund } from '../kern/untergrund.ts';
 import { standhoehe, umriss } from '../kern/welt.ts';
 import type { Welt } from '../kern/welt.ts';
 import { Papierfigur } from './papierfigur.ts';
@@ -68,8 +69,16 @@ export class Mitwirkender {
     const flaeche = standhoehe(welt, umriss(gezeigt, figurdaten(gezeigt.kennung)));
     this.#papier.setzeFigur(gezeigt.kennung);
     this.#papier.setzeSichtbar(gezeigt.sichtbar && !this.#verborgen);
-    const kunststueck = this.akrobatik.folge(gezeigt, vergangenS);
-    const platz = { boden: BODENLINIE, flaeche, mass: this.#mass, kunststueck };
+    const untergrund = gezeigt.amBoden ? fuehleUntergrund(welt, gezeigt) : EBEN;
+    const kunststueck = this.akrobatik.folge(gezeigt, vergangenS, untergrund);
+    const mass = this.#mass * kunststueck.mass;
+    const platz = {
+      boden: BODENLINIE,
+      flaeche,
+      mass,
+      kunststueck,
+      balanciert: untergrund.amRand,
+    };
     this.#papier.zeige(gezeigt, platz, vergangenS);
     return gezeigt;
   }

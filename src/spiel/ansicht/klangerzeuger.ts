@@ -102,6 +102,20 @@ const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {
   wind: { von: 300, bis: 1300, dauer: 2.6, laut: 0.35 },
 };
 
+const GRUNDTON = 262;
+/** Halbtöne der Dur-Tonleiter. */
+const DUR = [0, 2, 4, 5, 7, 9, 11];
+
+/** Klingt wie ein Spielzeugklavier: ein heller Anschlag über einem weichen Ton. */
+export function erzeugeTastenton(geraet: AudioContext, stufe: number): void {
+  const halbtoene =
+    (DUR[(stufe - 1) % DUR.length] ?? 0) + 12 * Math.floor((stufe - 1) / DUR.length);
+  const von = GRUNDTON * 2 ** (halbtoene / 12);
+  const beginn = geraet.currentTime;
+  erzeugeTon(geraet.destination, { form: 'triangle', von, beginn, dauer: 0.7, laut: 0.2 });
+  erzeugeTon(geraet.destination, { form: 'sine', von: von * 4, beginn, dauer: 0.16, laut: 0.06 });
+}
+
 export function erzeugeGeraeusch(geraet: AudioContext, geraeusch: Geraeusch): void {
   for (const { nach = 0, ...ton } of TOENE[geraeusch]) {
     erzeugeTon(geraet.destination, { ...ton, beginn: geraet.currentTime + nach });

@@ -54,9 +54,13 @@ const mitteVon = ({ links, rechts }: Kasten): number => (links + rechts) / 2;
 
 function sitztAuf(tier: Reittier, ritte: Ritte, fuesse: Kasten): boolean {
   const abstand = Math.abs(mitteVon(fuesse) - ortDesReittiers(tier, ritte));
-  const hoch = fuesse.unten - rueckenhoehe(tier, ritte);
+  const hoch = Math.abs(fuesse.unten - rueckenhoehe(tier, ritte));
+  if (tier.gleis === undefined) {
+    return hoch < 1 && abstand < RUECKEN.breite;
+  }
   // Auf schrägen Schienen hinken die Füße ein kleines Stück hinterher
-  return Math.abs(hoch) < (tier.gleis === undefined ? 1 : 2 * STUFE) && abstand < RUECKEN.breite;
+  const halb = (fuesse.rechts - fuesse.links) / 2;
+  return hoch < 2 * STUFE && abstand < RUECKEN.breite / 2 + halb;
 }
 
 /** Tempo, mit dem ein Reittier seinen Gast nach vorne trägt; am Ende seines Wegs hält es an. */

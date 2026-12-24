@@ -78,8 +78,15 @@ function findeWurf(schwung: number, laufen: Eingabe['laufen']): number {
   return laufen * Math.min(SCHNELLSTER_WURF, Math.max(LANGSAMSTER_WURF, schwung * laufen));
 }
 
+/** Wo die Füße sind, während die Figur mitreist: im Rohr am Boden, sonst baumeln sie unter den Händen. */
+export const fussort = ({ art }: Griff, { x, y }: Punkt, hoehe: number): Punkt => ({
+  x,
+  y: art === 'rohr' ? y : y - hoehe * HANDHOEHE,
+});
+
 /** Reisen enden von selbst, an Lianen und Ballons hängt man, solange man will. */
-const istReise = (griff: Griff): griff is Reise => griff.art !== 'liane' && griff.art !== 'ballon';
+export const istReise = (griff: Griff): griff is Reise =>
+  griff.art !== 'liane' && griff.art !== 'ballon';
 
 /** Hält die Figur am Griff fest; im Rohr rutscht sie auf den Füßen, sonst hängt sie an den Händen. */
 function halte(
@@ -89,11 +96,10 @@ function halte(
   { hoehe, uhr }: Haltepunkt,
 ): Koerper {
   const griffzeit = koerper.griff === griff.id ? koerper.griffzeit + 1 : 0;
-  const { x, y } = ortDesGriffs(griff, uhr, griffzeit);
+  const ort = fussort(griff, ortDesGriffs(griff, uhr, griffzeit), hoehe);
   return {
     ...koerper,
-    x,
-    y: griff.art === 'rohr' ? y : y - hoehe * HANDHOEHE,
+    ...ort,
     blick: laufen === 0 ? koerper.blick : laufen,
     steigen: 0,
     amBoden: false,

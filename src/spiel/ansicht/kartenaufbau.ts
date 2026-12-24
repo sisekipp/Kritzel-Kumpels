@@ -6,9 +6,8 @@ import { istGeschafft, KARTENBREITE, STATIONEN, zaehleOffene } from '../kern/wel
 import type { Station } from '../kern/weltkarte.ts';
 import { FIGURENBOGEN } from './figurenbogen.ts';
 import { kaertchenmass, platzAufKaertchen } from './heimkehr.ts';
-import { BLAETTER, KARTENWEG, KARTENWOLKE, MARKENBILD, stationsbild } from './kartenbilder.ts';
+import { KARTENWEG, KARTENWOLKE, MARKENBILD, stationsbild } from './kartenbilder.ts';
 import { KAERTCHENBILD, STERNBILD } from './levelbilder.ts';
-import { KACHELBREITE } from './papier/kachel.ts';
 import { SCHEIBENMITTE, STATIONSBLATT, STERNPLAETZE } from './papier/stationsbild.ts';
 import type { Stationslage } from './papier/stationsbild.ts';
 import { FEINHEIT } from './papier/zeichenblatt.ts';
@@ -47,12 +46,6 @@ export class Kartenaufbau {
   constructor(szene: Phaser.Scene) {
     this.#szene = szene;
     szene.cameras.main.setBackgroundColor(MEERBLAU);
-    BLAETTER.forEach((name, i) => {
-      szene.add
-        .image(i * KACHELBREITE, 0, name)
-        .setOrigin(0)
-        .setScale(1 / FEINHEIT);
-    });
     this.#marken = this.#legeMarken();
     this.#scheiben = new Map(
       STATIONEN.filter(({ art }) => art !== 'zuhause').map((station) => [
@@ -117,6 +110,10 @@ export class Kartenaufbau {
       [2900, 90, 110_000],
       [3600, 150, 95_000],
       [4300, 80, 80_000],
+      [5200, 130, 100_000],
+      [6100, 70, 115_000],
+      [7000, 160, 95_000],
+      [7900, 90, 90_000],
     ] as const) {
       const wolke = this.#szene.add
         .image(x, y, KARTENWOLKE)

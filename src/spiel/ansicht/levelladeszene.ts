@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Anhalter } from './anhalter.ts';
 import type { Bildervorrat } from './bildervorrat.ts';
+import { raeumeKarte } from './kartenblaetter.ts';
 import type { Klang } from './klang.ts';
 import type { Levelwahl } from './levelwahl.ts';
 import { Malschlange } from './malschlange.ts';
@@ -45,6 +46,7 @@ export class Levelladeszene extends Phaser.Scene {
     this.#tafel.dataset['welt'] = welt;
     this.#tafel.hidden = false;
     this.#vergangenMs = 0;
+    raeumeKarte(this.textures);
     this.#schlange = new Malschlange(vorrat.auftraege(this.textures, wahl));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.#tafel.hidden = true;

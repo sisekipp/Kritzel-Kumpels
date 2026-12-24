@@ -1,8 +1,25 @@
 /** Kleine Regungen, mit denen eine wartende Figur lebendig wirkt. */
-export type Regung = 'keine' | 'winken' | 'umschauen' | 'tippeln' | 'strecken';
+export type Regung =
+  | 'keine'
+  | 'winken'
+  | 'umschauen'
+  | 'tippeln'
+  | 'strecken'
+  | 'tanzen'
+  | 'nicken'
+  | 'schlafen';
 
-const REIHENFOLGE: readonly Regung[] = ['umschauen', 'winken', 'tippeln', 'strecken'];
+const REIHENFOLGE: readonly Regung[] = [
+  'umschauen',
+  'winken',
+  'tippeln',
+  'strecken',
+  'tanzen',
+  'nicken',
+];
 const GEDULD_S = 2.4;
+/** Wer so lange wartet, nickt im Stehen ein. */
+const MUEDE_S = 32;
 const REGUNG_S = 1.7;
 const BLINZELABSTAND_S = 3.3;
 const BLINZELDAUER_S = 0.13;
@@ -17,6 +34,9 @@ const RUHE: Regungsstand = { regung: 'keine', verlauf: 0 };
 
 /** Was eine Figur nach `stehtS` Sekunden Warten tut. `versatz` lässt nicht alle dasselbe tun. */
 export function findeRegung(stehtS: number, versatz: number): Regungsstand {
+  if (stehtS >= MUEDE_S) {
+    return { regung: 'schlafen', verlauf: Math.min(1, (stehtS - MUEDE_S) / REGUNG_S) };
+  }
   const runde = GEDULD_S + REGUNG_S;
   const nummer = Math.floor(stehtS / runde);
   const seit = stehtS - nummer * runde - GEDULD_S;

@@ -1,4 +1,6 @@
 import type { Auftritt } from './antrieb.ts';
+import { EBEN } from './untergrund.ts';
+import type { Untergrund } from './untergrund.ts';
 
 const VOLLE_DREHUNG = 2 * Math.PI;
 const SALTODAUER_S = 0.62;
@@ -15,15 +17,44 @@ export interface Kunststueck {
   /** Zusätzliche Höhe über dem Ort der Figur. */
   readonly hub: number;
   readonly jubelt: boolean;
+  /** Neigung um die Füße: am Hang nach vorne oder hinten, sonst aufrecht. */
+  readonly neigung: number;
+  /** Im Rohr machen sich alle klein. */
+  readonly mass: number;
 }
 
-type Lage = Pick<Auftritt, 'amBoden' | 'schwimmt' | 'fliegt'>;
+type Lage = Pick<Auftritt, 'amBoden' | 'schwimmt' | 'fliegt'> &
+  Partial<Pick<Auftritt, 'rutscht' | 'blick'>>;
+
+const KUGELMASS = 0.6;
+const ROLLTEMPO = 11;
+/** Anteil des Hangs, um den sich der ganze Körper mitneigt. */
+const HANGLAGE = 0.7;
+const AUSWEICHEN = 0.13;
+
+function findeFluglage({ amBoden, schwimmt, fliegt }: Lage): number {
+  if (fliegt) {
+    return FLUGLAGE;
+  }
+  return schwimmt && !amBoden ? SCHWIMMLAGE : 0;
+}
+
+/** Am Hang neigt sich der Körper mit, an einer Kante lehnt er sich zurück. */
+function findeHanglage({ amBoden, blick = 1 }: Lage, { neigung, amRand }: Untergrund): number {
+  if (!amBoden) {
+    return 0;
+  }
+  return amRand ? -AUSWEICHEN : neigung * blick * HANGLAGE;
+}
 
 /** Salto, Schwimmlage und Freudenhüpfer. Nur zum Anschauen, die Spielregeln wissen davon nichts. */
 export class Akrobatik {
   #salto = 1;
   #jubel = 1;
   #neigung = 0;
+  #hang = 0;
+  #mass = 1;
+  #rolle = 0;
 
   schlageSalto(): void {
     this.#salto = 0;
@@ -33,18 +64,24 @@ export class Akrobatik {
     this.#jubel = 0;
   }
 
-  folge({ amBoden, schwimmt, fliegt }: Lage, vergangenS: number): Kunststueck {
+  folge(lage: Lage, vergangenS: number, untergrund: Untergrund = EBEN): Kunststueck {
+    const { amBoden, rutscht = false } = lage;
     // Wer mitten im Salto landet, steht sofort wieder auf den Füßen
     this.#salto = amBoden ? 1 : Math.min(1, this.#salto + vergangenS / SALTODAUER_S);
     this.#jubel = Math.min(1, this.#jubel + vergangenS / JUBELDAUER_S);
-    const ziel = fliegt ? FLUGLAGE : schwimmt && !amBoden ? SCHWIMMLAGE : 0;
-    this.#neigung += (ziel - this.#neigung) * Math.min(1, vergangenS / UEBERGANG_S);
+    const anteil = Math.min(1, vergangenS / UEBERGANG_S);
+    this.#neigung += (findeFluglage(lage) - this.#neigung) * anteil;
+    this.#hang += (findeHanglage(lage, untergrund) - this.#hang) * anteil;
+    this.#mass += ((rutscht ? KUGELMASS : 1) - this.#mass) * anteil;
+    this.#rolle = rutscht ? this.#rolle + vergangenS * ROLLTEMPO : 0;
     const schwung = (1 - Math.cos(this.#salto * Math.PI)) / 2;
     const huepfer = amBoden ? Math.abs(Math.sin(this.#jubel * 2 * Math.PI)) : 0;
     return {
-      drehung: this.#neigung + (schwung % 1) * VOLLE_DREHUNG,
+      drehung: this.#neigung + this.#rolle + (schwung % 1) * VOLLE_DREHUNG,
       hub: huepfer * JUBELHOEHE * (1 - this.#jubel),
       jubelt: this.#jubel < 1,
+      neigung: this.#hang,
+      mass: this.#mass,
     };
   }
 }

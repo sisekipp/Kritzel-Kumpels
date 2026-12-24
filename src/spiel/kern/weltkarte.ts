@@ -11,7 +11,7 @@ export interface Station extends Punkt {
   readonly ueber?: readonly Punkt[];
 }
 
-export const KARTENBREITE = 4960;
+export const KARTENBREITE = 9520;
 
 /** Von links nach rechts in Spielreihenfolge. */
 export const STATIONEN: readonly Station[] = [
@@ -26,6 +26,16 @@ export const STATIONEN: readonly Station[] = [
   { art: 'level', nummer: 8, x: 3740, y: 530, ueber: [{ x: 3530, y: 740 }] },
   { art: 'level', nummer: 9, x: 4190, y: 700, ueber: [{ x: 3970, y: 540 }] },
   { art: 'level', nummer: 10, x: 4640, y: 540, ueber: [{ x: 4430, y: 720 }] },
+  { art: 'level', nummer: 11, x: 5170, y: 650, ueber: [{ x: 4900, y: 660 }] },
+  { art: 'level', nummer: 12, x: 5720, y: 540, ueber: [{ x: 5440, y: 610 }] },
+  { art: 'level', nummer: 13, x: 6145, y: 720, ueber: [{ x: 5932, y: 560 }] },
+  { art: 'level', nummer: 14, x: 6570, y: 540, ueber: [{ x: 6357, y: 710 }] },
+  { art: 'level', nummer: 15, x: 6995, y: 720, ueber: [{ x: 6782, y: 560 }] },
+  { art: 'level', nummer: 16, x: 7420, y: 540, ueber: [{ x: 7207, y: 710 }] },
+  { art: 'level', nummer: 17, x: 7845, y: 720, ueber: [{ x: 7632, y: 560 }] },
+  { art: 'level', nummer: 18, x: 8270, y: 540, ueber: [{ x: 8057, y: 710 }] },
+  { art: 'level', nummer: 19, x: 8695, y: 720, ueber: [{ x: 8482, y: 560 }] },
+  { art: 'level', nummer: 20, x: 9120, y: 540, ueber: [{ x: 8907, y: 710 }] },
 ];
 
 export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boolean {
@@ -33,6 +43,24 @@ export function istGeschafft({ art, nummer }: Station, stand: Spielstand): boole
 }
 
 /** So viele Stationen sind von vorne an erreichbar: alle geschafften und die nächste danach. */
+/** Hier geht es beim Öffnen des Spiels weiter: am zuletzt geschafften Level, sonst am ersten. */
+export function findeAnfang(stationen: readonly Station[], stand: Spielstand): number {
+  return Math.max(1, stationen.map((station) => istGeschafft(station, stand)).lastIndexOf(true));
+}
+
+/** Welche Blätter der Landschaft jetzt zu malen sind: alle sichtbaren oder das nächstgelegene. */
+export function waehleBlaetter(
+  fehlend: ReadonlySet<number>,
+  breite: number,
+  { links, rechts }: { readonly links: number; readonly rechts: number },
+): readonly number[] {
+  const weg = (nummer: number) =>
+    Math.max(0, nummer * breite - rechts, links - (nummer + 1) * breite);
+  const kuerzester = Math.min(...[...fehlend].map(weg));
+  const naechste = [...fehlend].filter((nummer) => weg(nummer) === kuerzester);
+  return kuerzester === 0 ? naechste : naechste.slice(0, 1);
+}
+
 export function zaehleOffene(stationen: readonly Station[], stand: Spielstand): number {
   const naechste = stationen.findIndex((station) => !istGeschafft(station, stand));
   return naechste === -1 ? stationen.length : naechste + 1;

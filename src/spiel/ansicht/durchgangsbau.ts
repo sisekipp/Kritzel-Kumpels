@@ -8,6 +8,16 @@ import lauf7 from '../../../karten/durchlauf/level7-alles-gefunden.json';
 import lauf8 from '../../../karten/durchlauf/level8-alles-gefunden.json';
 import lauf9 from '../../../karten/durchlauf/level9-alles-gefunden.json';
 import lauf10 from '../../../karten/durchlauf/level10-alles-gefunden.json';
+import lauf11 from '../../../karten/durchlauf/level11-alles-gefunden.json';
+import lauf12 from '../../../karten/durchlauf/level12-alles-gefunden.json';
+import lauf13 from '../../../karten/durchlauf/level13-alles-gefunden.json';
+import lauf14 from '../../../karten/durchlauf/level14-alles-gefunden.json';
+import lauf15 from '../../../karten/durchlauf/level15-alles-gefunden.json';
+import lauf16 from '../../../karten/durchlauf/level16-alles-gefunden.json';
+import lauf17 from '../../../karten/durchlauf/level17-alles-gefunden.json';
+import lauf18 from '../../../karten/durchlauf/level18-alles-gefunden.json';
+import lauf19 from '../../../karten/durchlauf/level19-alles-gefunden.json';
+import lauf20 from '../../../karten/durchlauf/level20-alles-gefunden.json';
 import type { Figurkennung } from '../../protokoll/figuren.ts';
 import { leseAufzeichnung } from '../kern/aufzeichnung.ts';
 import { Durchgang } from '../kern/durchgang.ts';
@@ -32,6 +42,16 @@ const LAEUFE: readonly unknown[] = [
   lauf8,
   lauf9,
   lauf10,
+  lauf11,
+  lauf12,
+  lauf13,
+  lauf14,
+  lauf15,
+  lauf16,
+  lauf17,
+  lauf18,
+  lauf19,
+  lauf20,
 ];
 /** Ab Level 2 rechnen die Aufzeichnungen mit den Figuren, die etwas Besonderes können. */
 const KOENNER: readonly Figurkennung[] = ['pupsmann', 'superhund', 'muellmann'];

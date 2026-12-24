@@ -1,3 +1,4 @@
+import { Kartenfehler } from '../tiled.ts';
 import type { Tiledobjekt } from '../tiled.ts';
 import { haengeGondeln } from './bahnen.ts';
 import type { Bauteile, Griff, Reittier, Riesenrad } from './teile.ts';
@@ -24,12 +25,16 @@ function leseGriff(objekt: Tiledobjekt, um: Umrechner): Griff {
 }
 
 /** Schienen sind eine Linie; ihre Länge ergibt sich daraus von selbst. */
-function leseStrecke(objekt: Tiledobjekt, um: Umrechner): Pick<Reittier, 'laenge' | 'gleis'> {
+function leseStrecke(objekt: Tiledobjekt, um: Umrechner): Omit<Reittier, 'id' | 'art'> {
   const gleis = um.linie(objekt);
-  const [erste, letzte] = [gleis[0], gleis.at(-1)];
-  return erste === undefined || letzte === undefined
-    ? { laenge: zahl(objekt, 'laenge') }
-    : { laenge: letzte.x - erste.x, gleis };
+  const [ort, letzte] = [gleis[0], gleis.at(-1)];
+  if (ort === undefined || letzte === undefined) {
+    return { ort: um.punkt(objekt), laenge: zahl(objekt, 'laenge') };
+  }
+  if (gleis.some(({ x }, i) => x <= (gleis[i - 1]?.x ?? -Infinity))) {
+    throw new Kartenfehler(`Gleis ${objekt.id}: Die Schienen müssen von links nach rechts führen`);
+  }
+  return { ort, laenge: letzte.x - ort.x, gleis };
 }
 
 function leseRiesenrad(objekt: Tiledobjekt, um: Umrechner): Riesenrad {
@@ -59,7 +64,6 @@ export function leseFahrgeschaefte(
     reittiere: lies('reittiere', (o) => ({
       id: String(o.id),
       art: o.name,
-      ort: um.punkt(o),
       ...leseStrecke(o, um),
     })),
     geysire: lies('geysire', (o) => ({

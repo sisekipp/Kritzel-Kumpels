@@ -6,7 +6,17 @@ import { FEINHEIT } from './papier/zeichenblatt.ts';
 
 /** Schaukelnde hängen am oberen Rand, Springende stehen, alle anderen schweben. */
 const URSPRUNG = { zieht: 0.5, steigt: 0.5, springt: 1, schaukelt: 0 } as const;
-const FLIEGER = new Set(['papagei', 'schmetterling', 'moewe', 'taube', 'fledermaus', 'saurier']);
+const FLIEGER = new Set([
+  'papagei',
+  'schmetterling',
+  'moewe',
+  'taube',
+  'fledermaus',
+  'saurier',
+  'biene',
+  'eule',
+  'drache',
+]);
 
 /** Unterhalb davon liegt der Boden der Bühne. */
 const AB_HIER_WEG = 890;

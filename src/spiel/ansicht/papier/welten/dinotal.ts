@@ -103,6 +103,7 @@ export const DINOTAL: Weltbild = {
   },
   trampolin: 'tuch',
   ballon: 'saurier',
+  grund: { art: 'glut', farben: ['#ff7a2a', '#ff9a38'], kante: '#ffd76a', tiefe: '#a8201a' },
   aufwind: 0xe8_fb_ff,
   wetter: {
     bild: 'bausch',

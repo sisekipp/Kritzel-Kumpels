@@ -1807,18 +1807,6 @@
       "name": "figuren",
       "objects": [
         {
-          "id": 43,
-          "name": "rockstar",
-          "type": "",
-          "x": 3950,
-          "y": 872,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "point": true
-        },
-        {
           "id": 67,
           "name": "fastfood",
           "type": "",

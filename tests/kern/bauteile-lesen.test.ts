@@ -1,29 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { Bauteile } from '../../src/spiel/kern/bauteile/teile.ts';
-import { leseKarte } from '../../src/spiel/kern/karte.ts';
-
-const werte = (alle: object) =>
-  Object.entries(alle).map(([name, value]: [string, unknown]) => ({ name, value }));
-const objekt = (id: number, name: string, [x, y, width = 0, height = 0]: number[], mehr = {}) => ({
-  id,
-  name,
-  x,
-  y,
-  width,
-  height,
-  properties: werte(mehr),
-});
-const ebene = (name: string, ...objects: unknown[]) => ({ type: 'objectgroup', name, objects });
-const orte = ebene('orte', objekt(1, 'start', [100, 872]), objekt(2, 'ziel', [900, 872]));
-const lies = (layers: unknown[], eigene: object = {}) =>
-  leseKarte({
-    width: 32,
-    height: 32,
-    tilewidth: 32,
-    tileheight: 32,
-    layers: [orte, ...layers],
-    properties: werte(eigene),
-  });
+import { ebene, lies, objekt } from './kartenhilfe.ts';
 
 const RAD = { radius: 200, gondeln: 2, breite: 160, dauer: 900 };
 const GONDEL = { ort: { x: 920, y: 400 }, breite: 160, weg: { x: 0, y: 0 }, dauer: 900 };
@@ -53,7 +30,7 @@ describe('Bauteile einer Karte', () => {
         ebene('reittiere', objekt(23, 'dino', [60, 872], { laenge: 900 }), {
           ...objekt(32, 'lore', [80, 772]),
           polyline: [
-            { x: 0, y: 0 },
+            { x: 20, y: 0 },
             { x: 300, y: -50 },
             { x: 700, y: 20 },
           ],
@@ -107,10 +84,10 @@ describe('Bauteile einer Karte', () => {
         {
           id: '32',
           art: 'lore',
-          ort: { x: 80, y: 100 },
-          laenge: 700,
+          ort: { x: 100, y: 100 },
+          laenge: 680,
           gleis: [
-            { x: 80, y: 100 },
+            { x: 100, y: 100 },
             { x: 380, y: 150 },
             { x: 780, y: 80 },
           ],
@@ -149,47 +126,5 @@ describe('Bauteile einer Karte', () => {
     const { teile } = lies([ebene('wunderkisten', objekt(3, '', [0, 0, 10, 10]))]);
     expect(teile.wunderkisten[0]?.stifte).toEqual([]);
     expect(teile.wunderkisten[0]).not.toHaveProperty('stern');
-  });
-
-  it.each<[string, unknown[], object, string]>([
-    [
-      'Tier ohne Dauer',
-      [ebene('tiere', objekt(6, 'krabbe', [0, 0], { wegX: 1, wegY: 1 }))],
-      {},
-      'Objekt 6: Der Wert „dauer“ ist keine Zahl',
-    ],
-    [
-      'unendlich schnelle Kanone',
-      [ebene('kanonen', objekt(7, '', [0, 0], { tempo: Infinity, hoehe: 1 }))],
-      {},
-      'Objekt 7: Der Wert „tempo“ ist keine Zahl',
-    ],
-    [
-      'fremder Belag',
-      [ebene('belaege', objekt(8, 'lava', [0, 0]))],
-      {},
-      'Belag 8: „lava“ gibt es nicht, nur eis, links, rechts',
-    ],
-    [
-      'unbekannter Griff',
-      [ebene('griffe', objekt(8, 'seil', [0, 0]))],
-      {},
-      'Griff 8: „seil“ gibt es nicht, nur liane, ballon, blase, pusteblume, rohr',
-    ],
-    [
-      'unbekanntes Trampolin',
-      [ebene('trampoline', objekt(8, 'matratze', [0, 0]))],
-      {},
-      'Trampolin 8: „matratze“ gibt es nicht, nur tuch, pudding, wolke, pilz, trommel',
-    ],
-    ['fremder Zauber', [], { zauber: 'schlaf' }, 'Zauber der Karte: „schlaf“ gibt es nicht'],
-    [
-      'kaputter Zusatzwert',
-      [ebene('stifte', { ...objekt(9, '', [0, 0]), properties: [5] })],
-      {},
-      'Ein Wert von Objekt 9 in „stifte“ fehlt oder ist kein Objekt',
-    ],
-  ])('erklärt den Fehler: %s', (_, ebenen, eigene, meldung) => {
-    expect(() => lies(ebenen, eigene)).toThrow(meldung);
   });
 });

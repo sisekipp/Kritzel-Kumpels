@@ -8,6 +8,9 @@ import { Festteile } from './festteile.ts';
 import { Griffschau } from './griffschau.ts';
 import { Laufteile } from './laufteile.ts';
 import type { Augenblick } from './laufteile.ts';
+import { Lorenschau } from './lorenschau.ts';
+import { Nachgebeschau } from './nachgebeschau.ts';
+import { Reiseschau } from './reiseschau.ts';
 import { Umwelt } from './umwelt.ts';
 
 /** Zeichnet alle Bauteile eines Levels und lässt sie auf die Figur antworten. */
@@ -17,17 +20,25 @@ export class Bauteilschau {
   readonly #umwelt: Umwelt;
   readonly #fahr: Fahrschau;
   readonly #griffe: Griffschau;
+  readonly #nachgebe: Nachgebeschau;
+  readonly #loren: Lorenschau;
+  readonly #reisen: Reiseschau;
   #sekunden = 0;
 
   constructor(szene: Phaser.Scene, level: Level, zustand: Levelzustand, weltbild: Weltbild) {
     this.#umwelt = new Umwelt(szene, level.teile, weltbild.aufwind);
     this.#fahr = new Fahrschau(szene, level.teile, weltbild.aufwind);
     this.#fest = new Festteile(szene, level, zustand);
+    this.#loren = new Lorenschau(szene, level.teile.reittiere);
+    this.#nachgebe = new Nachgebeschau(szene, level.teile);
     this.#lauf = new Laufteile(szene, level.teile);
+    this.#reisen = new Reiseschau(szene, level.teile);
     this.#griffe = new Griffschau(szene, level.teile, weltbild.ballon === 'saurier');
   }
 
   stelleVorneAuf(): void {
+    this.#loren.stelleVorneAuf();
+    this.#reisen.stelleVorneAuf();
     this.#umwelt.stelleVorneAuf();
   }
 
@@ -38,6 +49,9 @@ export class Bauteilschau {
     this.#griffe.zeige(augenblick.uhr, this.#sekunden, augenblick.vergangenS);
     this.#fest.zeige(this.#sekunden, augenblick.zaubert);
     this.#lauf.zeige(augenblick);
+    this.#nachgebe.zeige(augenblick.lagen, this.#sekunden);
+    this.#loren.zeige(augenblick);
+    this.#reisen.zeige(augenblick.gast, this.#sekunden);
   }
 
   zeigeVorfall({ art, id }: Vorfall): void {
@@ -53,6 +67,9 @@ export class Bauteilschau {
         break;
       case 'angestossen':
         this.#fest.stupse(id);
+        break;
+      case 'geklungen':
+        this.#nachgebe.schlageAn(id, this.#sekunden);
         break;
       default:
     }

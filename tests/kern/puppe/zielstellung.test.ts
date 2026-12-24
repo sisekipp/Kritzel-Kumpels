@@ -22,6 +22,7 @@ const lage = (teil: Partial<Gliederlage> = {}, haltung: Partial<Haltung> = {}): 
   fliegt: false,
   haengt: false,
   jubelt: false,
+  balanciert: false,
   regung: { regung: 'keine', verlauf: 0 },
   ...teil,
 });
@@ -112,8 +113,46 @@ describe('Regungen im Stand', () => {
     expect([beinVorn, beinHinten, arm, kopf]).toEqual([0.2, -0.2, 1, -0.2]);
   });
 
+  it('tanzt mit gegeneinander schwingenden Beinen', () => {
+    const tanz = rege('tanzen', 1 / 12);
+    const huelle = Math.sin(Math.PI / 12);
+    expect(tanz.beinVorn).toBeCloseTo(huelle * 0.42);
+    expect(tanz.beinHinten).toBeCloseTo(huelle * -0.42);
+    expect(tanz.arm).toBeCloseTo(huelle);
+    expect(tanz.kopf).toBeCloseTo(huelle * 0.16);
+  });
+
+  it('nickt nur nach vorne', () => {
+    const koepfe = Array.from({ length: 40 }, (_, i) => rege('nicken', i / 40).kopf);
+    expect(Math.min(...koepfe)).toBe(0);
+    expect(Math.max(...koepfe)).toBeGreaterThan(0.2);
+  });
+
+  it('lässt beim Einschlafen langsam den Kopf sinken und atmet dann ruhig', () => {
+    expect(rege('schlafen', 0).kopf).toBe(0);
+    expect(rege('schlafen', 1).kopf).toBeCloseTo(0.3);
+    const regung = { regung: 'schlafen', verlauf: 1 } as const;
+    expect(findeZiel(lage({ regung, zeit: viertel / 1.6 })).kopf).toBeCloseTo(0.35);
+  });
+
+  it('rudert an einer Kante mit dem Arm, aber nicht beim Laufen', () => {
+    const kante = { balanciert: true, zeit: viertel / 13 };
+    const ziel = findeZiel(lage(kante));
+    expect(ziel.beinVorn).toBeCloseTo(0.52);
+    expect(ziel.arm).toBeCloseTo(1.3);
+    expect(ziel).toMatchObject({ beinHinten: 0, kopf: -0.2 });
+    expect(findeZiel(lage(kante, { laufen: 1 })).kopf).toBeCloseTo(0.05);
+  });
+
   it('beginnt und endet jede Regung in Ruhe', async () => {
-    const regung = fc.constantFrom<Regung>('winken', 'umschauen', 'tippeln', 'strecken');
+    const regung = fc.constantFrom<Regung>(
+      'winken',
+      'umschauen',
+      'tippeln',
+      'strecken',
+      'tanzen',
+      'nicken',
+    );
     await fc.assert(
       fc.property(regung, fc.constantFrom(0, 1), (eine, verlauf) => {
         const werte = Object.values(rege(eine, verlauf)).map(Math.abs);

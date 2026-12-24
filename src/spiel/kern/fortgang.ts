@@ -38,6 +38,8 @@ interface Bewegungsstand {
 
 interface Fortgang extends Wirkung {
   readonly schwimmt: boolean;
+  /** Unterwegs in einem Rohr: Dort kann ihr nichts passieren. */
+  readonly rutscht: boolean;
   readonly ritte: Ritte;
   readonly lagen: Lagen;
   /** Umriss bei der Landung, auch wenn ein Bauteil die Figur gleich wieder hochwirft. */
@@ -74,6 +76,7 @@ function bleibeHaengen(
     vorfaelle: nachher.griff === '' && !eingabe.springt ? [{ art: 'abgesetzt', id: griff.id }] : [],
     ereignisse: [],
     schwimmt: false,
+    rutscht: griff.art === 'rohr' && nachher.griff !== '',
     ritte: reite(level.teile, ritte, figur),
     lagen: gibNach(level.teile, lagen, undefined),
     fuesse: undefined,
@@ -129,6 +132,7 @@ export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: U
     ],
     lagen: gibNach(teile, lagen, stehend),
     schwimmt: istNass(umgebung),
+    rutscht: false,
     ritte: reite(teile, ritte, { flaeche, amBoden: nachher.amBoden }),
     fuesse: stehend,
   };

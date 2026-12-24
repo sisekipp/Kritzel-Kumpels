@@ -20,6 +20,8 @@ export interface Gliederlage {
   readonly fliegt: boolean;
   readonly haengt: boolean;
   readonly jubelt: boolean;
+  /** Steht mit einem Fuß über der Kante. */
+  readonly balanciert: boolean;
   readonly regung: Regungsstand;
 }
 
@@ -67,7 +69,13 @@ function juble({ zeit }: Gliederlage): Zielstellung {
   return { beinVorn: tanzen, beinHinten: tanzen, arm: 0.75 + winken, kopf: tanzen * 0.4 };
 }
 
-function regeSich({ regung: { regung, verlauf } }: Gliederlage): Zielstellung {
+/** Mit dem Arm rudern und ein Bein in die Luft strecken, um nicht hinunterzufallen. */
+function balanciere({ zeit }: Gliederlage): Zielstellung {
+  const rudern = Math.sin(zeit * 13);
+  return { beinVorn: 0.3 + rudern * 0.22, beinHinten: 0, arm: 0.8 + rudern * 0.5, kopf: -0.2 };
+}
+
+function regeSich({ zeit, regung: { regung, verlauf } }: Gliederlage): Zielstellung {
   const huelle = Math.sin(verlauf * Math.PI);
   switch (regung) {
     case 'winken':
@@ -87,6 +95,19 @@ function regeSich({ regung: { regung, verlauf } }: Gliederlage): Zielstellung {
         arm: huelle,
         kopf: -huelle * 0.2,
       };
+    case 'tanzen': {
+      const takt = Math.sin(verlauf * 6 * Math.PI);
+      return {
+        beinVorn: huelle * takt * 0.42,
+        beinHinten: huelle * takt * -0.42,
+        arm: huelle * (0.6 + takt * 0.4),
+        kopf: huelle * takt * 0.16,
+      };
+    }
+    case 'nicken':
+      return { ...STEHEND, kopf: huelle * Math.max(0, Math.sin(verlauf * 20)) * 0.24 };
+    case 'schlafen':
+      return { ...STEHEND, kopf: verlauf * (0.3 + Math.sin(zeit * 1.6) * 0.05) };
     default:
       return STEHEND;
   }
@@ -109,5 +130,8 @@ export function findeZiel(lage: Gliederlage): Zielstellung {
   if (lage.jubelt) {
     return juble(lage);
   }
-  return lage.haltung.laufen > 0.2 ? laufe(lage) : regeSich(lage);
+  if (lage.haltung.laufen > 0.2) {
+    return laufe(lage);
+  }
+  return lage.balanciert ? balanciere(lage) : regeSich(lage);
 }

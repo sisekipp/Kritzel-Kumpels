@@ -1,4 +1,6 @@
 import { lied } from './kurzschrift.ts';
+import { LIEDER_11_BIS_15 } from './lieder11bis15.ts';
+import { LIEDER_16_BIS_20 } from './lieder16bis20.ts';
 import { NEUE_LIEDER } from './neuelieder.ts';
 import type { Stueck } from './stueck.ts';
 
@@ -159,6 +161,8 @@ export const LIEDER = {
     ]),
   ],
   ...NEUE_LIEDER,
+  ...LIEDER_11_BIS_15,
+  ...LIEDER_16_BIS_20,
 } satisfies Record<string, readonly [Stueck, ...Stueck[]]>;
 
 export type Spielort = keyof typeof LIEDER;

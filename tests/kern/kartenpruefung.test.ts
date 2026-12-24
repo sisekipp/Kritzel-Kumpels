@@ -19,9 +19,7 @@ describe('pruefeKarte', () => {
       'Superhund gehört in Level 1',
       'Müllmann gehört in Level 1',
     ]);
-    expect(pruefeReihe(alle.slice(0, -1))).toContain(
-      'Kaktus mit Luftballon braucht genau ein Versteck',
-    );
+    expect(pruefeReihe(alle.slice(0, -1))).toContain('Spaghetti-Mann braucht genau ein Versteck');
     expect(pruefeReihe([...alle, gut])).toContain('König braucht genau ein Versteck');
     expect(pruefeReihe([])).toHaveLength(39 + 3);
   });
@@ -93,12 +91,36 @@ describe('pruefeKarte', () => {
       { stifte: [{ id: '5', x: 1220, y: 50 }, ...gut.stifte.slice(1)] },
     ],
     [
-      'Die Reise 9 endet in einem Hindernis',
+      'Die Reise 9 führt durch ein Hindernis',
       teile({
         griffe: [
-          { id: '8', art: 'blase', ort: { x: 1220, y: 50 }, weg: { x: -800, y: 200 }, dauer: 60 },
+          { id: '8', art: 'blase', ort: { x: 400, y: 450 }, weg: { x: 200, y: 0 }, dauer: 60 },
           { id: '9', art: 'rohr', ort: { x: 420, y: 0 }, weg: { x: 800, y: 50 }, dauer: 60 },
         ],
+      }),
+    ],
+    [
+      'Die Reise 7 führt durch ein Hindernis',
+      teile({
+        griffe: [
+          { id: '7', art: 'blase', ort: { x: 1020, y: 250 }, weg: { x: 600, y: 0 }, dauer: 60 },
+        ],
+      }),
+    ],
+    [
+      'Das Gleis 4 ist zu steil',
+      teile({
+        reittiere: [0, 1].map((nummer) => ({
+          id: String(3 + nummer),
+          art: 'lore',
+          ort: { x: 400, y: 0 },
+          laenge: 300,
+          gleis: [
+            { x: 400, y: 0 },
+            { x: 500, y: 0 },
+            { x: 700, y: -110 - nummer },
+          ],
+        })),
       }),
     ],
     [

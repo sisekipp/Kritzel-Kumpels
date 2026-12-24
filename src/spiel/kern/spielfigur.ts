@@ -40,6 +40,7 @@ export interface Spielfigur {
   readonly ritte: Ritte;
   readonly lagen: Lagen;
   readonly schwimmt: boolean;
+  readonly rutscht: boolean;
   /** Was beim letzten Schritt mit der Figur geschah, nur zum Zeigen. */
   readonly vorfaelle: readonly Vorfall[];
 }
@@ -60,6 +61,7 @@ export function setzeEin(koerper: Koerper): Spielfigur {
     ritte: KEINE_RITTE,
     lagen: RUHELAGE,
     schwimmt: false,
+    rutscht: false,
     vorfaelle: [],
   };
 }
@@ -117,10 +119,11 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
   }
   const { level, zustand } = umfeld;
   const fortgang = bewegeImLevel(figur, eingabe, umfeld);
-  const { koerper, vorfaelle, ereignisse, schwimmt, ritte, lagen, fuesse } = fortgang;
+  const { koerper, vorfaelle, ereignisse, schwimmt, rutscht, ritte, lagen, fuesse } = fortgang;
   const flaeche = umriss(koerper, figurdaten(koerper.kennung));
   const gestuerzt =
-    koerper.y < ABGRUND || level.gefahren.some((gefahr) => ueberschneiden(gefahr, flaeche));
+    !rutscht &&
+    (koerper.y < ABGRUND || level.gefahren.some((gefahr) => ueberschneiden(gefahr, flaeche)));
   const gesammelt = [
     ...ereignisse,
     ...sammle(flaeche, level, zustand),
@@ -138,6 +141,7 @@ export function spieleSchritt(figur: Spielfigur, eingabe: Eingabe, umfeld: Umfel
       ritte,
       lagen,
       schwimmt,
+      rutscht,
       vorfaelle: verzaubert ? [...vorfaelle, { art: 'verzaubert', id: '' }] : vorfaelle,
     },
     ereignisse: gesammelt,

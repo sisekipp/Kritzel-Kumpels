@@ -4,11 +4,11 @@ import type { Stift } from '../zeichenblatt.ts';
 import type { Ebene } from './weltbild.ts';
 
 type Maler = Ebene['male'];
-type Teil = (stift: Stift, x: number, y: number, nummer: number) => void;
+export type Kleinteil = (stift: Stift, x: number, y: number, nummer: number) => void;
 
 /** Reiht Kleinkram in unregelmäßigen Abständen dicht hinter der Bühne auf. */
-const reiheAuf =
-  (anzahl: number, teil: Teil): Maler =>
+export const reiheAuf =
+  (anzahl: number, teil: Kleinteil): Maler =>
   (stift, hoehe) =>
     ueberDieNaht(stift, (versetzt) => {
       for (let i = 0; i < anzahl; i += 1) {
@@ -19,7 +19,7 @@ const reiheAuf =
 
 const BLUETEN = ['#ef6f7b', '#ffd043', '#c79be0', '#fffaf0'] as const;
 
-const wiesenblumen: Teil = (stift, x, y, nummer) => {
+const wiesenblumen: Kleinteil = (stift, x, y, nummer) => {
   klebe(stift, kuppel(x, y + 4, 62, 44 + (nummer % 3) * 10), '#5fae4c', 4);
   for (const [weit, hoch] of [
     [-34, 74],
@@ -37,7 +37,7 @@ const wiesenblumen: Teil = (stift, x, y, nummer) => {
   }
 };
 
-const strandgras: Teil = (stift, x, y, nummer) => {
+const strandgras: Kleinteil = (stift, x, y, nummer) => {
   if (nummer % 3 === 2) {
     // Eimer mit Schaufel
     strich(stift, ['#3d94d6', 7], [x + 22, y - 10], [x + 44, y - 86]);
@@ -53,7 +53,7 @@ const strandgras: Teil = (stift, x, y, nummer) => {
   }
 };
 
-const strassenrand: Teil = (stift, x, y, nummer) => {
+const strassenrand: Kleinteil = (stift, x, y, nummer) => {
   if (nummer % 3 === 0) {
     klebe(stift, block([x - 15, y - 66], 30, 70, 6), '#e4505a', 4);
     klebe(stift, kuppel(x, y - 62, 17, 20), '#e4505a', 3);
@@ -68,7 +68,7 @@ const strassenrand: Teil = (stift, x, y, nummer) => {
   }
 };
 
-const schneewehe: Teil = (stift, x, y, nummer) => {
+const schneewehe: Kleinteil = (stift, x, y, nummer) => {
   klebe(stift, kuppel(x, y + 4, 92, 42 + (nummer % 3) * 12), '#f3f8ff', 4);
   if (nummer % 2 === 0) {
     for (let lage = 0; lage < 3; lage += 1) {
@@ -82,7 +82,7 @@ const schneewehe: Teil = (stift, x, y, nummer) => {
   klebe(stift, oval([x + 8, y - 50], 20, 20), '#ffffff', 3);
 };
 
-const burggraben: Teil = (stift, x, y, nummer) => {
+const burggraben: Kleinteil = (stift, x, y, nummer) => {
   if (nummer % 2 === 0) {
     klebe(stift, block([x - 28, y - 78], 56, 82, 24), '#8a86a4', 5);
     strich(stift, ['#5d5878', 5], [x, y - 62], [x, y - 30]);
@@ -98,7 +98,7 @@ const burggraben: Teil = (stift, x, y, nummer) => {
   punkt(stift, [x + 20, y - 98], 10, '#ffb03a');
 };
 
-const mondgestein: Teil = (stift, x, y, nummer) => {
+const mondgestein: Kleinteil = (stift, x, y, nummer) => {
   klebe(stift, kuppel(x, y + 4, 70, 34 + (nummer % 3) * 14), '#6a6592', 4);
   const farbe = ['#7fe0d4', '#e69af0', '#ffd98a'][nummer % 3] ?? '#7fe0d4';
   for (const [weit, hoch] of [

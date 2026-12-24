@@ -1,11 +1,10 @@
 import type Phaser from 'phaser';
 import { BODENLINIE } from '../kern/karte.ts';
 import type { Level } from '../kern/level.ts';
-import { WELTHOEHE } from '../kern/leinwand.ts';
 import type { Kasten } from '../kern/welt.ts';
+import { legeAbgruende } from './abgruende.ts';
 import { BODENSCHATTEN } from './bilder.ts';
 import {
-  ABGRUND,
   brettbild,
   dekobild,
   groesseVon,
@@ -27,7 +26,6 @@ export const findeFerne = ({ ebenen }: Weltbild): Ebene[] =>
 /** So weit steht die Kulisse hinter der Linie, auf der die Figur läuft. */
 const HINTEN = 56;
 const WOLKENRAND = 14;
-const ABGRUNDKANTE = 764;
 
 /** Setzt ein gemaltes Bild mit der linken oberen Ecke an eine Stelle im Level. */
 export function stelle(
@@ -58,19 +56,6 @@ function legeBoden(szene: Phaser.Scene, { links, rechts }: Kasten, ebene: Ebene)
       .setOrigin(1, 0)
       .setScale(richtung / FEINHEIT, 1 / FEINHEIT);
   }
-}
-
-/** Ohne diesen Schatten schiene in den Lücken der helle Himmel durch. */
-function legeAbgruende(szene: Phaser.Scene, boden: readonly Kasten[]): void {
-  boden.forEach(({ rechts }, i) => {
-    const naechstes = boden[i + 1];
-    if (naechstes !== undefined) {
-      szene.add
-        .image(rechts, ABGRUNDKANTE, ABGRUND)
-        .setOrigin(0)
-        .setDisplaySize(naechstes.links - rechts, WELTHOEHE - ABGRUNDKANTE);
-    }
-  });
 }
 
 function stelleDeko(
@@ -109,7 +94,7 @@ function legeLinien(szene: Phaser.Scene, { welt }: Level): void {
 
 /** Baut alles auf, was sich im Level nie ändert, von hinten nach vorne. */
 export function baueLevelAuf(szene: Phaser.Scene, level: Level, weltbild: Weltbild): void {
-  legeAbgruende(szene, level.boden);
+  legeAbgruende(szene, level.boden, weltbild);
   weltbild.ebenen
     .filter(({ name }) => name === BODEN)
     .forEach((ebene) => level.boden.forEach((stueck) => legeBoden(szene, stueck, ebene)));

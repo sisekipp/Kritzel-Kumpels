@@ -5,6 +5,7 @@ import type { Kunststueck } from '../kern/akrobatik.ts';
 import { Haltungsspur } from '../kern/haltung.ts';
 import type { Bewegungsbild } from '../kern/haltung.ts';
 import { Gliederspiel } from '../kern/puppe/gliederspiel.ts';
+import type { Regungslage } from '../kern/puppe/gliederspiel.ts';
 import type { Punkt } from '../kern/welt.ts';
 import { BODENSCHATTEN } from './bilder.ts';
 import { findeGliederplan, GLIEDERBOGEN } from './figur/gliederbogen.ts';
@@ -17,7 +18,7 @@ const SPRUNGHOEHE = 220;
 const SPRUNGWEITE = 100;
 /** Papierrand unter den Füßen in Welteinheiten. */
 const FUSSRAND = 5;
-const RUHIG: Kunststueck = { drehung: 0, hub: 0, jubelt: false };
+const RUHIG: Kunststueck = { drehung: 0, hub: 0, jubelt: false, neigung: 0, mass: 1 };
 
 interface Platz {
   /** Bildhöhe, ab der `y` nach oben zählt. */
@@ -27,6 +28,8 @@ interface Platz {
   /** Verkleinert die Figur. */
   readonly mass?: number;
   readonly kunststueck?: Kunststueck;
+  /** Steht mit einem Fuß über einer Kante. */
+  readonly balanciert?: boolean;
 }
 
 /** Was die Glieder außer der Bewegung wissen müssen; ohne Angabe steht die Figur einfach da. */
@@ -70,31 +73,35 @@ export class Papierfigur {
     this.#papier.indicesOrdered = this.#puppe.ecken;
   }
 
-  zeige(
-    zustand: Figurbild,
-    { boden, flaeche = 0, mass = 1, kunststueck = RUHIG }: Platz,
-    vergangenS: number,
-  ): void {
+  zeige(zustand: Figurbild, platz: Platz, vergangenS: number): void {
+    const { boden, flaeche = 0, mass = 1, kunststueck = RUHIG, balanciert = false } = platz;
     const { x, blick } = zustand;
     this.#geist?.setPosition(x, boden - zustand.y + FUSSRAND);
     if (this.#geist !== undefined) {
       return;
     }
     const y = zustand.y + kunststueck.hub;
-    this.#bewegeGlieder(zustand, kunststueck.jubelt, vergangenS);
+    const { jubelt } = kunststueck;
+    this.#bewegeGlieder(zustand, { jubelt, balanciert }, vergangenS);
     // Gedreht wird um die Körpermitte, der Ursprung des Netzes liegt aber zwischen den Füßen
-    const [drehung, halb] = [kunststueck.drehung * blick, (this.#puppe.plan.hoehe * mass) / 2];
+    const halb = (this.#puppe.plan.hoehe * mass) / 2;
+    const neigung = kunststueck.neigung * blick;
+    const drehung = neigung + kunststueck.drehung * blick;
     this.#papier
       .setPosition(
-        x - Math.sin(drehung) * halb,
-        boden - y + FUSSRAND * mass - halb + Math.cos(drehung) * halb,
+        x + (Math.sin(neigung) - Math.sin(drehung)) * halb,
+        boden - y + FUSSRAND * mass + (Math.cos(drehung) - Math.cos(neigung)) * halb,
       )
       .setRotation(drehung)
       .setScale(blick * mass, mass);
     this.#wirfSchatten({ x, y: boden - flaeche }, y - flaeche, mass);
   }
 
-  #bewegeGlieder(zustand: Figurbild, jubelt: boolean, vergangenS: number): void {
+  #bewegeGlieder(
+    zustand: Figurbild,
+    laune: Pick<Regungslage, 'jubelt' | 'balanciert'>,
+    vergangenS: number,
+  ): void {
     const { schwimmt = false, fliegt = false, haengt = false } = zustand;
     const vorher = this.#vorher ?? zustand;
     const schritt = Math.abs(zustand.x - vorher.x);
@@ -103,7 +110,8 @@ export class Papierfigur {
     const steigen = vergangenS > 0 ? (zustand.y - vorher.y) / vergangenS : 0;
     const haltung = this.#spur.folge(zustand, vergangenS);
     const paddelt = schwimmt && !zustand.amBoden;
-    const lage = { haltung, steigen, schwimmt: paddelt, fliegt, haengt, jubelt, weg: this.#weg };
+    const tut = { schwimmt: paddelt, fliegt, haengt, ...laune };
+    const lage = { haltung, steigen, weg: this.#weg, ...tut };
     this.#puppe.stelle(haltung, this.#glieder.folge(lage, vergangenS));
   }
 

@@ -48,7 +48,8 @@ export class Fundstuecke {
   zeige(sicht: Phaser.Geom.Rectangle, sekunden: number, vergangenS: number): void {
     const imBild = (x: number) => x > sicht.left - SICHTRAND && x < sicht.right + SICHTRAND;
     for (const { bild, ort } of this.#stifte.values()) {
-      if (imBild(ort.x)) {
+      bild.visible = imBild(ort.x);
+      if (bild.visible) {
         bild.y = BODENLINIE - ort.y + Math.sin(sekunden * 3 + ort.x / 90) * 6;
         bild.rotation = Math.sin(sekunden * 2 + ort.x / 70) * 0.12;
       }

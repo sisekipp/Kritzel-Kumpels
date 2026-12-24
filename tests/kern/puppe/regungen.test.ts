@@ -11,14 +11,29 @@ describe('findeRegung', () => {
 
   it('wechselt durch alle Regungen und macht dazwischen Pause', () => {
     const runde = 4.1;
-    const folge = [0, 1, 2, 3, 4].map((nummer) => findeRegung(nummer * runde + 3, 0).regung);
-    expect(folge).toEqual(['umschauen', 'winken', 'tippeln', 'strecken', 'umschauen']);
+    const folge = [0, 1, 2, 3, 4, 5, 6].map((nummer) => findeRegung(nummer * runde + 3, 0).regung);
+    expect(folge).toEqual([
+      'umschauen',
+      'winken',
+      'tippeln',
+      'strecken',
+      'tanzen',
+      'nicken',
+      'umschauen',
+    ]);
     expect(findeRegung(runde + 1, 0).regung).toBe('keine');
   });
 
   it('beginnt je nach Versatz mit einer anderen Regung', () => {
     expect(findeRegung(3, 1.7).regung).toBe('winken');
-    expect(findeRegung(3, 6).regung).toBe('tippeln');
+    expect(findeRegung(3, 8).regung).toBe('tippeln');
+  });
+
+  it('schläft ein, wenn lange nichts geschieht', () => {
+    expect(findeRegung(31.9, 0).regung).not.toBe('schlafen');
+    expect(findeRegung(32, 0)).toEqual({ regung: 'schlafen', verlauf: 0 });
+    expect(findeRegung(32.85, 5).verlauf).toBeCloseTo(0.5);
+    expect(findeRegung(500, 0)).toEqual({ regung: 'schlafen', verlauf: 1 });
   });
 });
 

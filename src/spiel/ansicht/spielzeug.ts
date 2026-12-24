@@ -54,6 +54,14 @@ const FIGURGRUPPE = 2;
 const ALLE_GRUPPEN = 0xffffffff;
 const VERSTECK = { x: -500, y: -500 } as const;
 
+/** Näher als das kann die Figur im nächsten Augenblick etwas anstoßen. */
+const NAEHE = 700;
+const RUHE = 0.05;
+
+/** Liegt alles still und weit weg, spart das Rechnen auf dem Tablet merklich Zeit. */
+const istWach = ({ position, speed, isStatic }: Koerper, figurX: number): boolean =>
+  !isStatic && (Math.abs(position.x - figurX) < NAEHE || speed > RUHE);
+
 /** Was nicht mehr ausweichen kann, lässt die Figur durch sich hindurch. */
 function lockere(teil: Teil, figur: Kasten, steht: boolean): void {
   teil.gedraenge = pruefeGedraenge(teil.gedraenge, figur, umrissVon(teil.koerper), steht);
@@ -127,6 +135,9 @@ export class Spielzeug {
     if (springt) {
       // Aus dem Versteck zurück wäre sie sonst ein Geschoss und schleuderte alles davon
       body.setVelocity(this.#figur, vector.create(0, 0));
+    }
+    if (!this.#teile.some(({ koerper }) => istWach(koerper, ort.x))) {
+      return;
     }
     const figur = umrissDerFigur(ort);
     this.#teile.forEach((teil) => lockere(teil, figur, steht));
