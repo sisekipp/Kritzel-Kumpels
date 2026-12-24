@@ -56,6 +56,8 @@ export class Spielablauf implements Levelbeobachter, Kartenbeobachter {
     const eltern = new Elternbereich(fortschritt, () => location.reload());
     this.oeffneAlbum = () => {
       album.oeffne(new Set([STARTFIGUR, ...fortschritt.stand.figuren]));
+      // Auf der Karte öffnet es sich ohne Pause; auch dann gehören die Tasten dem Fenster
+      this.#passeAn();
     };
     const zurKarte = () => this.#gehe(szenen.zurKarte);
     const vollbild = new Vollbild(!szenen.selbstlaufend);

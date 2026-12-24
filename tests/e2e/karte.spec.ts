@@ -22,7 +22,11 @@ test('läuft zwischen Kärtchen und Level 1 und betritt es', async ({ page }) =>
   await expect(schild(page)).toContainText('2 von 40 Figuren');
   await knopf(page, 'Album').click();
   await expect(fenster(page, 'Album').locator('.gefunden')).toHaveCount(2);
-  await knopf(page, 'Zurück').click();
+  await expect(wurzel).toHaveAttribute('data-pause', 'ja');
+  await page.keyboard.press('ArrowRight', { delay: 100 });
+  await knopf(page, 'Zurück').press('Enter');
+  await expect(wurzel).toHaveAttribute('data-pause', 'nein');
+  await expect(wurzel).toHaveAttribute('data-station', '0');
   await page.keyboard.press('ArrowRight', { delay: 100 });
   await expect(wurzel).toHaveAttribute('data-station', '1');
   await page.keyboard.press('Enter', { delay: 100 });
