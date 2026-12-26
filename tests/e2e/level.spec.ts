@@ -16,7 +16,8 @@ test('erzählt beim ersten Start die Geschichte und läuft danach auf der Karte 
   const fehler = await oeffneSpiel(page, '?stufe=4');
   const wurzel = page.locator('html');
   await expect(wurzel).toHaveAttribute('data-szene', 'geschichte');
-  await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 20_000 });
+  // Ohne Grafikkarte läuft die Geschichte viel langsamer als in Echtzeit
+  await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 60_000 });
   await expect(wurzel).toHaveAttribute('data-station', '1');
   await page.reload();
   await expect(wurzel).toHaveAttribute('data-szene', 'karte');
