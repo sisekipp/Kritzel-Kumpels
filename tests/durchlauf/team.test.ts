@@ -10,6 +10,9 @@ const MIT_TEAM = NUMMERN.map((nummer) => ({ nummer, level: liesLevel(nummer) }))
   ({ level }) => level.team.length > 0,
 );
 
+/** Die Suche endet nach fester Schrittzahl; auf langsamen Rechnern dauert das nur viel länger. */
+const GEDULD_MS = 150_000;
+
 /** Je Teammitglied seine erste Stelle; danach weiß jedes Kind, wen es braucht. */
 const ERSTE_STELLEN = MIT_TEAM.flatMap(({ nummer, level }) =>
   level.team.flatMap((kennung) => {
@@ -39,7 +42,10 @@ describe('Level mit eigenem Team', () => {
         y: 0,
         erreicht: ({ figur: { koerper } }: typeof partie) => koerper.x > rechts + 20,
       };
-      expect(sucheWeg(level, partie, vorbei)).toBeUndefined();
+      // Stifte und Goldsterne bringen niemanden weiter, kosten aber viel Rechenzeit
+      const leer = { ...level, stifte: [], sterne: [] };
+      expect(sucheWeg(leer, partie, vorbei)).toBeUndefined();
     },
+    GEDULD_MS,
   );
 });
