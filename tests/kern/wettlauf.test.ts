@@ -44,6 +44,20 @@ describe.each(RENNEN)('Wettlauf in Level $nummer', ({ nummer, wettlauf }) => {
     expect(level.ziel.x - freund.auftritt.x).toBeLessThan(330);
   });
 
+  it('läuft nirgends davon, wo immer die Spielfigur stehen bleibt', () => {
+    const { freund, level } = beginne(nummer, wettlauf);
+    for (let halt = level.start.x; halt < level.ziel.x; halt += 200) {
+      for (let i = 0; i < 400; i += 1) {
+        freund.schreite(halt);
+      }
+      const { x, amBoden } = freund.auftritt;
+      // Kanonenflug und Trommelreihe bringt er erst zu Ende, bevor er wartet
+      expect(x - halt).toBeLessThan(2100);
+      expect(amBoden).toBe(true);
+    }
+    expect(freund.auftritt.x).toBeLessThan(level.ziel.x - 60);
+  });
+
   it('steht unterwegs nie in der Luft, weil im Bild etwas anders steht als bei ihm', () => {
     const { freund, level } = beginne(nummer, wettlauf);
     const feste = [...level.teile.broeselbretter, ...level.teile.klangtasten].map((brett) => [

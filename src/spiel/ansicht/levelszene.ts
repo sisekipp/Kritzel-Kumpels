@@ -48,11 +48,11 @@ export class Levelszene extends Phaser.Scene {
     for (let i = this.#zeit.vergangen(deltaMs); i > 0; i -= 1) {
       this.#schreite(aufbau);
     }
-    const { anteil } = this.#zeit;
+    const [{ anteil }, { welt }] = [this.#zeit, durchgang];
     const vergangenS = Math.min(deltaMs / 1000, LAENGSTES_BILD_S);
-    const gezeigt = spieler.zeige(durchgang.welt, anteil, vergangenS);
-    kumpel.zeige(durchgang.welt, anteil, vergangenS);
-    aufbau.spielart.zeige(gezeigt, durchgang.welt, anteil, vergangenS, zeitMs / 1000);
+    const gezeigt = spieler.zeige(welt, anteil, vergangenS);
+    kumpel.zeige(welt, anteil, vergangenS);
+    aufbau.spielart.zeige(gezeigt, { welt, anteil, vergangenS, sekunden: zeitMs / 1000 });
     buehne.folge(gezeigt.x);
     fundstuecke.zeige(this.cameras.main.worldView, zeitMs / 1000, vergangenS);
     const { broesel, ritte, lagen, koerper, zauber: rest } = durchgang.spieler.figur;

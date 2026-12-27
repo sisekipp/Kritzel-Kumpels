@@ -8,7 +8,7 @@
 
 ## 2. Darstellung
 
-- [x] 2.1 Tafeln, Flügel, Fahrtwind, Dunkelheit, Küken, Nest und Freund; geprüft durch Sicht und Playwright-Tests
+- [x] 2.1 Tafeln, Flügel, Fahrtwind, Dunkelheit, Küken, Nest und Freund; geprüft durch Sicht und `tests/e2e/spielarten.spec.ts`
 
 ## 3. Abnahme
 

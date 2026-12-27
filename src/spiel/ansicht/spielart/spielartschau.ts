@@ -30,6 +30,14 @@ interface Mittel {
   readonly wettlauf: Wettlauf | undefined;
 }
 
+interface Bildzeit {
+  readonly welt: Welt;
+  /** Anteil des laufenden Zeitschritts. */
+  readonly anteil: number;
+  readonly vergangenS: number;
+  readonly sekunden: number;
+}
+
 /** Alles, wodurch sich ein Level anders spielt: Strecken mit eigenen Regeln, Küken und Wettlauf. */
 export class Spielartschau {
   readonly #mittel: Mittel;
@@ -57,7 +65,7 @@ export class Spielartschau {
     this.#sageAn(vorne);
   }
 
-  zeige(figur: Auftritt, welt: Welt, anteil: number, vergangenS: number, sekunden: number): void {
+  zeige(figur: Auftritt, { welt, anteil, vergangenS, sekunden }: Bildzeit): void {
     this.#strecken.zeige(figur, sekunden, vergangenS);
     this.#kueken.zeige(sekunden);
     this.#freund?.zeige(welt, anteil, vergangenS);

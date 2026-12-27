@@ -31,12 +31,20 @@ test('hüpft im Naschland ohne Tastendruck immer weiter', async ({ page }) => {
 });
 
 test('bleibt am Strand vor dem Gatter stehen, solange Küken fehlen', async ({ page }) => {
-  test.slow();
   const fehler = await oeffneLevel(page, 2200, 2);
   await page.keyboard.down('ArrowRight');
-  await warteAufOrt(page, 2400);
+  await warteAufOrt(page, 2350);
   await page.waitForTimeout(600);
-  expect(await wert(page, 'ort')).toBeLessThan(2450);
+  // Der Ort steht nur auf fünfzig genau am Dokument
+  expect(await wert(page, 'ort')).toBe(2400);
+  await page.keyboard.up('ArrowRight');
+  expect(fehler).toEqual([]);
+});
+
+test('kommt im Dinotal mit dem Küken durch das Gatter', async ({ page }) => {
+  const fehler = await oeffneLevel(page, 3060, 10);
+  await page.keyboard.down('ArrowRight');
+  await warteAufOrt(page, 3500);
   await page.keyboard.up('ArrowRight');
   expect(fehler).toEqual([]);
 });

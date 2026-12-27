@@ -33,14 +33,17 @@ export class Wettlauf {
     const { auftritt } = this.#durchgang.spieler;
     const kennung = this.#kennung;
     return this.#wartet
-      ? { ...auftritt, kennung, blick: -1, laeuft: false }
+      ? { ...auftritt, kennung, blick: -1, laeuft: false, amBoden: true }
       : { ...auftritt, kennung };
   }
 
   schreite(vorne: number): void {
-    const { x, amBoden } = this.#durchgang.spieler.auftritt;
+    const { auftritt, figur } = this.#durchgang.spieler;
+    const { x, amBoden } = auftritt;
+    // Mit dem Hüpfzauber federt ihn der Boden sofort wieder ab; auch dann hat er ihn gerade berührt
+    const huepft = figur.vorfaelle.some(({ art, id }) => art === 'gefedert' && id === '');
     // In der Luft bleibt niemand stehen, also wartet er erst nach der Landung
-    this.#wartet = amBoden && (x > vorne + VORSPRUNG || x > this.#ende);
+    this.#wartet = (amBoden || huepft) && (x > vorne + VORSPRUNG || x > this.#ende);
     if (this.#wartet) {
       return;
     }
