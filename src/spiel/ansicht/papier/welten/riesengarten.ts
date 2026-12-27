@@ -1,3 +1,4 @@
+import { blatt } from '../bretter/natur.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -60,7 +61,7 @@ export const RIESENGARTEN: Weltbild = {
     },
   }),
   bueschel: maleGartenbueschel,
-  belag: '#8fd05f',
+  brett: blatt,
   huegel: { farbe: '#7cc458', weg: 'rgb(238 212 160 / 95%)' },
   klotz: klotzAus({
     farbe: '#a87850',

@@ -1,3 +1,4 @@
+import { muschelbankAus } from '../bretter/natur.ts';
 import { klebe, kuppel, oval, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -108,7 +109,7 @@ export const RIFF: Weltbild = {
     },
   }),
   bueschel: maleRiffbueschel,
-  belag: '#ff9a9a',
+  brett: muschelbankAus('#ff9a9a', '#ffc7a0'),
   huegel: { farbe: '#e8d29c', weg: 'rgb(255 248 224 / 95%)' },
   klotz: klotzAus({
     farbe: '#7f98c0',

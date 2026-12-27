@@ -1,3 +1,4 @@
+import { leiter } from '../bretter/gebaut.ts';
 import { maleWolken, spanneHimmel, haengeSonne } from '../himmel.ts';
 import { block, klebe } from '../formen.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -81,7 +82,7 @@ export const FEUERWACHE: Weltbild = {
     },
   }),
   bueschel: maleFeuerwehrbueschel,
-  belag: '#dc3c40',
+  brett: leiter,
   huegel: { farbe: '#a49eb8', weg: 'rgb(236 228 232 / 95%)' },
   klotz: klotzAus({ farbe: '#f4d8c4', kante: '#8a4438', rundung: 5, muster: mauereWache }),
   deko: {

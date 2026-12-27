@@ -25,7 +25,7 @@ test('fliegt im Wolkenland mit jedem Tippen höher', async ({ page }) => {
 });
 
 test('hüpft im Naschland ohne Tastendruck immer weiter', async ({ page }) => {
-  const fehler = await oeffneLevel(page, 7400, 8);
+  const fehler = await oeffneLevel(page, 7500, 8);
   await warteAufHoehe(page, 200);
   expect(fehler).toEqual([]);
 });

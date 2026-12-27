@@ -1,3 +1,4 @@
+import { wimpel } from '../bretter/leckeres.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -88,7 +89,7 @@ export const KUMPELFEST: Weltbild = {
     },
   }),
   bueschel: maleFestbueschel,
-  belag: '#ff8ac0',
+  brett: wimpel,
   huegel: { farbe: '#78c878', weg: 'rgb(255 246 218 / 95%)' },
   klotz: klotzAus({ farbe: '#ffc0dc', kante: '#7a4a9c', rundung: 8, muster: wickleEin }),
   deko: {

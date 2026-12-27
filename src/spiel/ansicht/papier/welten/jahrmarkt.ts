@@ -1,3 +1,4 @@
+import { lichterkette } from '../bretter/leckeres.ts';
 import { haengeBallon } from '../ballon.ts';
 import { block, eck, klebe, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
@@ -112,7 +113,7 @@ export const JAHRMARKT: Weltbild = {
     },
   }),
   bueschel: maleNaschwerk,
-  belag: '#ffd043',
+  brett: lichterkette,
   huegel: { farbe: '#669a55', weg: 'rgb(240 216 168 / 95%)' },
   klotz: klotzAus({ farbe: '#fffaf0', kante: '#a8343c', rundung: 8, muster: streife }),
   deko: {

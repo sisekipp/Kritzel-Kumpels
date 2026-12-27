@@ -1,5 +1,6 @@
 import type { Lebewesen } from '../../../kern/kulissenleben.ts';
 import type { Grund } from '../abgrund.ts';
+import type { Brettmaler } from '../bretter/masse.ts';
 import type { Sinkart } from '../federteile.ts';
 import type { Groesse } from '../pappteile.ts';
 import type { Blattmasse, Stift } from '../zeichenblatt.ts';
@@ -47,7 +48,8 @@ export interface Weltbild {
   /** Von hinten nach vorne; die letzte Ebene ist der Boden. */
   readonly ebenen: readonly Ebene[];
   readonly bueschel: (stift: Stift, groesse: Groesse, nummer: number) => void;
-  readonly belag: string;
+  /** Woraus feste, fahrende und bröselnde Bretter hier gebaut sind. */
+  readonly brett: Brettmaler;
   readonly huegel: { readonly farbe: string; readonly weg: string };
   readonly klotz: (stift: Stift, groesse: Groesse) => void;
   readonly deko: Readonly<Record<string, Dekobild>>;

@@ -165,6 +165,8 @@ Die Karten `karten/level1.json` bis `level40.json` lassen sich mit [Tiled](https
 
 ### Ein Team-Level bauen
 
+Der Boden darf auf verschiedenen Höhen liegen: Rechtecke in der Ebene `boden` reichen von ihrer Oberkante bis zum unteren Rand, Stufen sollen höchstens 150 hoch sein. Wie Bretter aussehen, bestimmt das Feld `brett` der Welt in `src/spiel/ansicht/papier/welten/`.
+
 Die Karteneigenschaft `team` nennt die Figuren, etwa `ritter,superhund`. Die Ebene `hindernisse` enthält Feuer, Schläfer und Bauplätze, die Ebene `kumpelstellen` die Bereiche, in denen eine Figur gebraucht wird; sie sollen an beiden Enden etwa 150 über das Hindernis hinausreichen. `tests/durchlauf/team.test.ts` weist nach, dass die Startfigur allein nicht vorbeikommt.
 
 Umfallendes Spielzeug kommt in die Punktebene `spielzeug`, erlaubt sind `ball`, `dose` und `klotz`. Es wird mit Matter.js berechnet und darf für keinen Weg nötig sein, denn die Spielregeln kennen es nicht.

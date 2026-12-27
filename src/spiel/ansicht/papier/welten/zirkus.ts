@@ -1,3 +1,4 @@
+import { markiseAus } from '../bretter/gebaut.ts';
 import { block, klebe, kuppel, oval, punkt, strich } from '../formen.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -116,7 +117,7 @@ export const ZIRKUS: Weltbild = {
     }
     manegenrand(stift, breite / 2, hoehe, 1);
   },
-  belag: '#e4505a',
+  brett: markiseAus('#e4505a', '#ffd84d'),
   huegel: { farbe: '#dc9a54', weg: 'rgb(255 234 192 / 95%)' },
   klotz: klotzAus({ farbe: '#fff6e0', kante: '#8a3048', rundung: 8, muster: beklebeTrommel }),
   deko: {

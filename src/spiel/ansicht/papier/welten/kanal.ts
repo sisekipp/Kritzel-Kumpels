@@ -1,3 +1,4 @@
+import { rohr } from '../bretter/gebaut.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -74,7 +75,7 @@ export const KANAL: Weltbild = {
     },
   }),
   bueschel: maleKanalbueschel,
-  belag: '#94d450',
+  brett: rohr,
   huegel: { farbe: '#849a8c', weg: 'rgb(222 226 204 / 95%)' },
   klotz: klotzAus({ farbe: '#d0c0a8', kante: '#5c4438', rundung: 8, muster: mauereKanal }),
   deko: {

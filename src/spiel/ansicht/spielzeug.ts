@@ -165,7 +165,7 @@ export class Spielzeug {
   }
 
   #baueUmgebung({ boden, kisten, welt, teile }: Level): void {
-    boden.forEach((stueck) => this.#stelleAuf({ ...stueck, unten: stueck.oben - BODENTIEFE }));
+    boden.forEach((stueck) => this.#stelleAuf({ ...stueck, unten: -BODENTIEFE }));
     [...kisten, ...teile.wunderkisten.map(({ flaeche }) => flaeche)].forEach((kiste) =>
       this.#stelleAuf(kiste),
     );

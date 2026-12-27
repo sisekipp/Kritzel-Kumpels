@@ -1,3 +1,4 @@
+import { keks } from '../bretter/leckeres.ts';
 import { erzeugeZufall, zwischen } from '../../../kern/zufall.ts';
 import { auge, klebe, kuppel, laechle, oval, punkt } from '../formen.ts';
 import { haengeSonne, klebeWatte, spanneHimmel } from '../himmel.ts';
@@ -117,7 +118,7 @@ export const NASCHLAND: Weltbild = {
     },
   }),
   bueschel: maleBonbons,
-  belag: '#f7a8c8',
+  brett: keks,
   huegel: { farbe: '#c08048', weg: 'rgb(251 230 196 / 95%)' },
   klotz: klotzAus({ farbe: '#e0a868', kante: '#8a5a34', rundung: 10, muster: glasiere }),
   deko: {

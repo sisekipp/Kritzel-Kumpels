@@ -117,3 +117,24 @@ Ideen für später:
 - **Riese und Zwerg:** Figuren haben schon ein Größenmaß, die Trefferfläche müsste mitwachsen.
 - **Kopfüber**, wie der [Nachtmodus](https://twinfinite.net/guides/mario-maker-2-how-to-unlock-night-mode-what-it-does/) in Mario Maker 2.
 - **Laufen im Takt der Musik**, wie in [Rayman Legends](https://www.wikipedia.org/wiki/Rayman_Legends).
+
+## Damit nicht jedes Level gleich aufgebaut ist
+
+Sechste Runde, Dezember 2026. Anlass: Neue Spielarten allein reichten nicht, denn der Aufbau wiederholte sich weiter. Die Auszählung der Level 2 bis 40 zeigt, warum. Rechts steht der Stand nach dem Umbau.
+
+| Gezählt in den Leveln 2 bis 40                  | Vorher        | Nachher                       |
+| ----------------------------------------------- | ------------- | ----------------------------- |
+| Höhen des Bodens je Level                       | überall eine  | drei bis acht                 |
+| Aussehen der Plattformen                        | ein Pappbrett | in jeder Welt ein eigenes     |
+| Level mit derselben Anordnung der Zauberbretter | bis zu elf    | höchstens sechs, nie Nachbarn |
+| „Trampolin, daneben ein hohes Brett“            | vierzigmal    | dreiundzwanzigmal             |
+| Stufen aus aneinandergestellten Kisten          | einundvierzig | zwei                          |
+
+| Beobachtung                                                                             | Quelle                                                                                             | Im Spiel                                                                                          |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Flache Level langweilen; Auf und Ab trägt mehr als nur geradeaus zu laufen              | [Game Design Skills](https://gamedesignskills.com/game-design/2d-game-levels/)                     | acht Geländeformen, etwa Tal, Zinnen, Kluft und Sägezahn; keine zwei Level haben dasselbe Gelände |
+| Zu viel Hügel macht das Bauen und Spielen schwierig, begehbare Wege bleiben besser eben | [Game Developer](https://www.gamedeveloper.com/design/building-levels-in-unity-part-1-of-3)        | ebene Terrassen, Stufen höchstens so hoch, dass jede Figur hinaufkommt                            |
+| Bieten alle Level dieselbe Mischung, lassen sie sich kaum auseinanderhalten             | [Game Developer: Suzy Cube](https://gamedeveloper.com/design/lessons-from-suzy-cube-level-variety) | Treppen, Aufzüge, Säulen, Hügel und Bröselbretter wechseln sich ab                                |
+| In Mario Maker hat jedes Thema eigene Plattformen in mehreren Ausführungen              | [Mario Wiki](https://mariowiki.com/Semisolid_Platform)                                             | Knochen bei den Dinos, Klaviertasten im Musikland, Surfbretter am Strand                          |
+
+Level 1 bleibt als Einführung flach. Jede Stufe ist von beiden Seiten zu erklimmen, damit niemand etwas Verpasstes zurücklassen muss. In den Team-Leveln steht der Zauber weiter am Ende: Mit dem Mondzauber käme man sonst an der Stelle vorbei, an der eine Figur helfen soll. Dass jedes Level mit allen Funden schaffbar ist, belegen die neu aufgezeichneten Durchgänge.

@@ -1,3 +1,4 @@
+import { bohlenAus } from '../bretter/gebaut.ts';
 import { eck, klebe, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -84,7 +85,7 @@ export const BERGWERK: Weltbild = {
     },
   }),
   bueschel: maleGrubenbueschel,
-  belag: '#c08a54',
+  brett: bohlenAus('#a97a4b', '#5d4630'),
   huegel: { farbe: '#74607a', weg: 'rgb(216 184 138 / 95%)' },
   klotz: klotzAus({
     farbe: '#7a6a90',

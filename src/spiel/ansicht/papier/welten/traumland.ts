@@ -1,3 +1,4 @@
+import { kissen } from '../bretter/zimmer.ts';
 import { klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -77,7 +78,7 @@ export const TRAUMLAND: Weltbild = {
     },
   }),
   bueschel: maleTraumbueschel,
-  belag: '#ff9ab8',
+  brett: kissen,
   huegel: { farbe: '#d0b4f4', weg: 'rgb(255 242 208 / 95%)' },
   klotz: klotzAus({ farbe: '#fff0dc', kante: '#8a6ac0', rundung: 16, muster: flicke }),
   deko: {

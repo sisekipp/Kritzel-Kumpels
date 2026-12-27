@@ -1,3 +1,4 @@
+import { markiseAus } from '../bretter/gebaut.ts';
 import { block, eck, klebe, kuppel, oval, punkt, strich } from '../formen.ts';
 import { stelleHaus } from '../haus.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
@@ -117,7 +118,7 @@ export const STADT: Weltbild = {
     },
   }),
   bueschel: maleKuebel,
-  belag: '#e4606a',
+  brett: markiseAus('#e4606a', '#fff3dc'),
   huegel: { farbe: '#b4afc0', weg: 'rgb(110 106 124 / 95%)' },
   klotz: klotzAus({ farbe: '#e8a28a', kante: '#8f5648', rundung: 3, muster: setzeFenster }),
   deko: {

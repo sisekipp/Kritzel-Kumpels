@@ -1,3 +1,4 @@
+import { teppich } from '../bretter/zimmer.ts';
 import { block, eck, klebe, oval, punkt, strich } from '../formen.ts';
 import { haengeSonne, klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -123,7 +124,7 @@ export const WUESTE: Weltbild = {
     }
     wuestenrand(stift, breite / 2, hoehe, nummer);
   },
-  belag: '#c8405a',
+  brett: teppich,
   huegel: { farbe: '#ecb860', weg: 'rgb(255 240 196 / 95%)' },
   klotz: klotzAus({ farbe: '#f0cc88', kante: '#94602c', rundung: 5, muster: ritzeZeichen }),
   deko: {

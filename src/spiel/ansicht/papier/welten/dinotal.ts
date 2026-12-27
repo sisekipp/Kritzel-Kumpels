@@ -1,3 +1,4 @@
+import { knochen } from '../bretter/natur.ts';
 import { eck, klebe, strich } from '../formen.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -78,7 +79,7 @@ export const DINOTAL: Weltbild = {
     },
   }),
   bueschel: maleFelsen,
-  belag: '#a8b05a',
+  brett: knochen,
   huegel: { farbe: '#b5a85a', weg: 'rgb(243 223 180 / 95%)' },
   klotz: klotzAus({
     farbe: '#b08a70',

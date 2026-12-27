@@ -109,7 +109,7 @@ function einzelteile({ wunderkisten, tore, trampoline }: Level['teile'], art: 't
 
 /** Bilder für alles im Level, was sich bewegt oder auf Berührung antwortet. */
 export function bauteilbilder(level: Level, weltbild: Weltbild): Bild[] {
-  const { teile } = level;
+  const [{ teile }, { brett }] = [level, weltbild];
   const zauberbreiten = teile.zauberbretter.map(
     (linie) => (linie.at(-1)?.x ?? 0) - (linie[0]?.x ?? 0),
   );
@@ -120,9 +120,11 @@ export function bauteilbilder(level: Level, weltbild: Weltbild): Bild[] {
     ...bretter(
       teile.fahrbretter.filter(({ kreis }) => kreis === undefined).map(({ breite }) => breite),
       fahrbild,
-      maleFahrbrett,
+      (stift, groesse) => maleFahrbrett(stift, groesse, brett),
     ),
-    ...bretter(broeselbreiten, broeselbild, maleBroeselbrett),
+    ...bretter(broeselbreiten, broeselbild, (stift, groesse) =>
+      maleBroeselbrett(stift, groesse, brett),
+    ),
     ...bretter(zauberbreiten, zauberbild, maleZauberbrett),
     ...teile.tiere.map(({ art }) => maleTierbild(art)),
     ...fahrbilder(teile, weltbild),

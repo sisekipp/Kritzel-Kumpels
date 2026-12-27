@@ -1,3 +1,4 @@
+import { astAus } from '../bretter/natur.ts';
 import { haengeSonne, klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -69,7 +70,7 @@ export const DRACHENBERG: Weltbild = {
     },
   }),
   bueschel: maleDrachenbueschel,
-  belag: '#62b87a',
+  brett: astAus('#7a6a5c', '#62b87a'),
   huegel: { farbe: '#a06a6c', weg: 'rgb(255 224 180 / 95%)' },
   klotz: klotzAus({
     farbe: '#b08088',

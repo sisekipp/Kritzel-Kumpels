@@ -1,3 +1,4 @@
+import { nudelholz } from '../bretter/leckeres.ts';
 import { block, eck, klebe, oval, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -134,7 +135,7 @@ export const RIESENKUECHE: Weltbild = {
     },
   }),
   bueschel: maleKuechenbueschel,
-  belag: '#f08a6a',
+  brett: nudelholz,
   huegel: { farbe: '#6ac0b0', weg: 'rgb(255 250 236 / 95%)' },
   klotz: klotzAus({ farbe: '#d08c4c', kante: '#80502c', rundung: 18, muster: verziere }),
   deko: {

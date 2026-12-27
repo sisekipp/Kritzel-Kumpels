@@ -1,3 +1,4 @@
+import { pilzreihe } from '../bretter/natur.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -73,7 +74,7 @@ export const ZAUBERWALD: Weltbild = {
     },
   }),
   bueschel: maleWaldbueschel,
-  belag: '#7fd8b8',
+  brett: pilzreihe,
   huegel: { farbe: '#428078', weg: 'rgb(208 192 238 / 95%)' },
   klotz: klotzAus({
     farbe: '#6a5a88',

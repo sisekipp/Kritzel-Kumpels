@@ -104,11 +104,13 @@ interface Zutaten {
   readonly selbstlaufend: boolean;
 }
 
-function findeStart({ start, welt }: Level, ort: number | undefined): Punkt {
+function findeStart({ boden, start, welt }: Level, ort: number | undefined): Punkt {
   if (ort === undefined) {
     return start;
   }
-  const obenDrauf = umriss({ x: ort, y: 0 }, figurdaten(STARTFIGUR));
+  const darunter = boden.filter(({ links, rechts }) => links <= ort && ort < rechts);
+  const y = Math.max(0, ...darunter.map(({ oben }) => oben));
+  const obenDrauf = umriss({ x: ort, y }, figurdaten(STARTFIGUR));
   return { x: ort, y: Math.max(0, standhoehe(welt, obenDrauf)) };
 }
 

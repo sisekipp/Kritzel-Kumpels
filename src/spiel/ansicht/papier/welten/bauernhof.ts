@@ -1,3 +1,4 @@
+import { strohballen } from '../bretter/zimmer.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -108,7 +109,7 @@ export const BAUERNHOF: Weltbild = {
     },
   }),
   bueschel: maleHofbueschel,
-  belag: '#e4505a',
+  brett: strohballen,
   huegel: { farbe: '#8cc858', weg: 'rgb(236 204 146 / 95%)' },
   klotz: klotzAus({ farbe: '#ecbc4c', kante: '#a87820', rundung: 10, muster: bindeStroh }),
   deko: {

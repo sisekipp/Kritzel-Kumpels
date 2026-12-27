@@ -1,3 +1,4 @@
+import { stahltraeger } from '../bretter/gebaut.ts';
 import { klebe, oval } from '../formen.ts';
 import { haengeSonne, klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -73,7 +74,7 @@ export const BAUSTELLE: Weltbild = {
     },
   }),
   bueschel: maleBaubueschel,
-  belag: '#ffc02e',
+  brett: stahltraeger,
   huegel: { farbe: '#d09a54', weg: 'rgb(246 220 168 / 95%)' },
   klotz: klotzAus({ farbe: '#ffc858', kante: '#8a5a28', rundung: 5, muster: warnstreifen }),
   deko: {

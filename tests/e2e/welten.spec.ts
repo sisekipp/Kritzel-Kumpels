@@ -84,14 +84,14 @@ test('schießt sich in der Stadt mit der Kanone über die Lücke', async ({ page
 });
 
 test('hüpft im Naschland vom Wackelpudding und reitet auf dem Geysir', async ({ page }) => {
-  const fehler = await oeffneLevel(page, 1240, 8);
+  const fehler = await oeffneLevel(page, 2450, 8);
   // So hoch kommt vom Boden aus niemand; wer den Schwung verpasst, versucht es noch einmal
   await expect(async () => {
     await page.keyboard.press('Space', { delay: 30 });
     const hoehe = Number(await page.locator('html').getAttribute('data-hoehe'));
     expect(hoehe).toBeGreaterThanOrEqual(400);
   }).toPass({ intervals: [20] });
-  await oeffneLevel(page, 6685, 8);
+  await oeffneLevel(page, 7930, 8);
   await warteAufHoehe(page, 350);
   expect(fehler).toEqual([]);
 });
@@ -152,6 +152,7 @@ test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) =
 });
 
 test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page }) => {
+  test.slow();
   await oeffneLevel(page, 9050, 2);
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('.zauberbalken')).toBeVisible({ timeout: 10_000 });
@@ -160,7 +161,8 @@ test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page })
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) <= 9000);
   await page.keyboard.up('ArrowLeft');
-  await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 25_000 });
+  // Der Zauber zählt Spielzeit, und die vergeht auf langsamen Rechnern langsamer
+  await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 60_000 });
 });
 
 test('gibt am Schild einen Rat', async ({ page }) => {
@@ -169,7 +171,7 @@ test('gibt am Schild einen Rat', async ({ page }) => {
 });
 
 test('zeigt einen Fund und den Rat vom Schild daneben zugleich', async ({ page }) => {
-  await oeffneLevel(page, 4360, 13);
+  await oeffneLevel(page, 5320, 13);
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('.hinweis')).toContainText('Der Wind schiebt dich an!');
   await page.keyboard.up('ArrowRight');

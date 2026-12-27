@@ -12,6 +12,7 @@ type Bahn = Phaser.GameObjects.TileSprite;
 
 /** Weiter als die Regeln schieben, sähe das Band schneller aus als es ist. */
 const BANDTEMPO = 190;
+const BELAGSDICKE = 12;
 const STRICHE = 3;
 
 interface Windstrich {
@@ -64,10 +65,11 @@ export class Umwelt {
     }
   }
 
-  #legeBelag({ art, flaeche: { links, rechts } }: Belag): Bahn {
+  /** Der Belag liegt in der Karte ein Stück über dem Boden, gezeichnet wird er in ihm. */
+  #legeBelag({ art, flaeche: { links, rechts, oben } }: Belag): Bahn {
     const name = art === 'links' || art === 'rechts' ? TEILBILD.band : TEILBILD[art];
     const bahn = this.#szene.add
-      .tileSprite(links, BODENLINIE - 8, rechts - links, BELAGSTIEFE, name)
+      .tileSprite(links, BODENLINIE - oben + BELAGSDICKE, rechts - links, BELAGSTIEFE, name)
       .setOrigin(0)
       .setTileScale(1 / FEINHEIT);
     // Die Pfeile zeigen im Bild nach rechts; das Spiegeln dreht auch die Laufrichtung um

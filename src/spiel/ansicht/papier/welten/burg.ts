@@ -1,3 +1,4 @@
+import { mauerAus } from '../bretter/gebaut.ts';
 import { block, eck, klebe, kuppel, oval, strich } from '../formen.ts';
 import { klebeWatte, spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, ueberDieNaht } from '../kachel.ts';
@@ -145,7 +146,7 @@ export const BURG: Weltbild = {
     },
   }),
   bueschel: maleKuerbis,
-  belag: '#9a62c4',
+  brett: mauerAus('#8d84a8', '#9a62c4'),
   huegel: { farbe: '#8b82a3', weg: 'rgb(184 89 107 / 95%)' },
   klotz: klotzAus({
     farbe: '#9a91b2',

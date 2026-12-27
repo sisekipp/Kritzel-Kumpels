@@ -1,3 +1,4 @@
+import { foerderband } from '../bretter/gebaut.ts';
 import { block, klebe, kuppel, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -101,7 +102,7 @@ export const FABRIK: Weltbild = {
     },
   }),
   bueschel: maleFabrikbueschel,
-  belag: '#f59b32',
+  brett: foerderband,
   huegel: { farbe: '#7a9ac0', weg: 'rgb(255 236 190 / 95%)' },
   klotz: klotzAus({ farbe: '#e4505a', kante: '#7a3040', rundung: 6, muster: noppe }),
   deko: {
