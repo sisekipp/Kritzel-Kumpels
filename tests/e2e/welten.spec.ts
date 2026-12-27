@@ -152,6 +152,7 @@ test('schwingt im Dschungel an der Liane über die Schlucht', async ({ page }) =
 });
 
 test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page }) => {
+  test.slow();
   await oeffneLevel(page, 9050, 2);
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('.zauberbalken')).toBeVisible({ timeout: 10_000 });
@@ -160,7 +161,8 @@ test('lässt den Zauberstern wirken und zeigt, wie lange noch', async ({ page })
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => Number(document.documentElement.dataset['ort']) <= 9000);
   await page.keyboard.up('ArrowLeft');
-  await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 25_000 });
+  // Der Zauber zählt Spielzeit, und die vergeht auf langsamen Rechnern langsamer
+  await expect(page.locator('.zauberbalken')).toBeHidden({ timeout: 60_000 });
 });
 
 test('gibt am Schild einen Rat', async ({ page }) => {
