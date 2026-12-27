@@ -1,4 +1,5 @@
 import type { Tastenfolge } from '../../src/spiel/kern/aufzeichnung.ts';
+import { findeStrecke } from '../../src/spiel/kern/bauteile/strecken.ts';
 import type { Bauteile } from '../../src/spiel/kern/bauteile/teile.ts';
 import { figurdaten } from '../../src/spiel/kern/figurendaten.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
@@ -149,14 +150,16 @@ function fuehreAus(level: Level, partie: Partie, zug: Tastenfolge): Partie {
 }
 
 /**
- * Erst mit festem Boden unter den Füßen, sonst endet die Suche mitten im Sturz. Nur mit dem
- * Hüpfzauber steht die Figur nie still.
+ * Erst mit festem Boden unter den Füßen, sonst endet die Suche mitten im Sturz. Mit dem
+ * Hüpfzauber und auf der Hüpfstrecke steht die Figur nie still.
  */
 function istAmZiel({ teile, welt }: Level, partie: Partie, ziel: Ziel): boolean {
   const { koerper, zauber } = partie.figur;
   const ueberBoden = standhoehe(welt, umriss(koerper, figurdaten(koerper.kennung))) > -Infinity;
-  const huepft = zauber > 0 && teile.zauber === 'huepf' && ueberBoden;
-  return ziel.erreicht(partie) && (koerper.amBoden || huepft);
+  const huepft =
+    findeStrecke(teile.strecken, koerper.x)?.art === 'huepfen' ||
+    (zauber > 0 && teile.zauber === 'huepf');
+  return ziel.erreicht(partie) && (koerper.amBoden || (huepft && ueberBoden));
 }
 
 /**

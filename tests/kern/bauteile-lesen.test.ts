@@ -57,8 +57,10 @@ describe('Bauteile einer Karte', () => {
         ebene('zaubersterne', objekt(16, '', [450, 372])),
         ebene('zauberbretter', objekt(17, '', [550, 372, 200, 24])),
         ebene('hinweise', objekt(18, 'Hüpf!', [650, 872])),
+        ebene('strecken', objekt(40, 'fliegen', [100, 0, 900, 872])),
+        ebene('kueken', objekt(41, 'nest', [750, 772])),
       ],
-      { zauber: 'flitz', schwerkraft: 0.6 },
+      { zauber: 'flitz', schwerkraft: 0.6, wettlauf: 'pirat' },
     );
     const kiste = { links: 900, rechts: 1000, unten: 300, oben: 400 };
     expect(level.teile).toEqual<Bauteile>({
@@ -122,6 +124,11 @@ describe('Bauteile einer Karte', () => {
         ],
       ],
       hinweise: [{ id: '18', x: 650, y: 0, text: 'Hüpf!' }],
+      strecken: [
+        { id: '40', art: 'fliegen', flaeche: { links: 100, rechts: 1000, unten: 0, oben: 872 } },
+      ],
+      kueken: [{ id: '41', x: 750, y: 100, gruppe: 'nest' }],
+      wettlauf: 'pirat',
       zauber: 'flitz',
       schwerkraft: 0.6,
     });

@@ -7,6 +7,7 @@ import { schlageAn } from './bauteile/klangtasten.ts';
 import { gibNach } from './bauteile/lagen.ts';
 import type { Lagen } from './bauteile/lagen.ts';
 import type { Griff } from './bauteile/teile.ts';
+import { gehorche } from './bauteile/strecken.ts';
 import { istNass, spuere } from './bauteile/umgebung.ts';
 import { wirke } from './bauteile/wirkung.ts';
 import type { Wirkung } from './bauteile/wirkung.ts';
@@ -99,20 +100,21 @@ function fange(wirkung: Wirkung, { level, uhr = 0 }: Umfeld): Wirkung {
 /** Bewegt die Figur und lässt danach die Bauteile auf sie wirken. */
 export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: Umfeld): Fortgang {
   const { level, welt, uhr = 0 } = umfeld;
-  const { teile } = level;
-  const { broesel, ritte, lagen } = stand;
+  const [{ teile }, { broesel, ritte, lagen }] = [level, stand];
   const griff = teile.griffe.find(({ id }) => id === stand.koerper.griff);
   if (griff !== undefined) {
     return bleibeHaengen(stand, griff, eingabe, umfeld);
   }
-  const zaubert = stand.zauber > 0;
-  const vorher = fahreMit(stand.koerper, umfeld);
+  const [zaubert, vorher] = [stand.zauber > 0, fahreMit(stand.koerper, umfeld)];
   const fuesse = flaecheVon(vorher);
   const gespuert = spuere(teile, fuesse, zaubert, uhr);
-  const reitet = vorher.amBoden ? reittempo(teile, ritte, fuesse) : 0;
-  const umgebung = { ...gespuert, schub: gespuert.schub + reitet };
+  const umgebung = {
+    ...gespuert,
+    schub: gespuert.schub + (vorher.amBoden ? reittempo(teile, ritte, fuesse) : 0),
+  };
   const jetzt = weltImAugenblick(welt, teile, { uhr, broesel, ritte, lagen, zaubert });
-  const nachher = bewege(vorher, eingabe, jetzt, umgebung);
+  const regeln = gehorche(teile.strecken, vorher.x, eingabe);
+  const nachher = bewege(vorher, regeln.eingabe, jetzt, umgebung);
   const flaeche = flaecheVon(nachher);
   const wirkung = wirke(teile, {
     vorher,
@@ -120,10 +122,9 @@ export function bewegeImLevel(stand: Bewegungsstand, eingabe: Eingabe, umfeld: U
     flaeche,
     uhr,
     schwerkraft: umgebung.schwerkraft,
-    huepft: zaubert && teile.zauber === 'huepf',
+    huepft: regeln.huepft || (zaubert && teile.zauber === 'huepf'),
   });
-  const stehend = nachher.amBoden ? flaeche : undefined;
-  const gefangen = fange(wirkung, umfeld);
+  const [stehend, gefangen] = [nachher.amBoden ? flaeche : undefined, fange(wirkung, umfeld)];
   return {
     ...gefangen,
     vorfaelle: [

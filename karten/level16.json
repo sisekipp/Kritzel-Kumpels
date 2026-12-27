@@ -2275,10 +2275,139 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 20,
+      "name": "kueken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 154,
+          "name": "nest1",
+          "type": "",
+          "x": 1230,
+          "y": 312,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 155,
+          "name": "nest1",
+          "type": "",
+          "x": 700,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 156,
+          "name": "nest2",
+          "type": "",
+          "x": 4970,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 157,
+          "name": "nest2",
+          "type": "",
+          "x": 3640,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 158,
+          "name": "nest3",
+          "type": "",
+          "x": 8200,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 159,
+          "name": "nest3",
+          "type": "",
+          "x": 8020,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ]
+    },
+    {
+      "draworder": "topdown",
+      "id": 21,
+      "name": "tore",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 160,
+          "name": "nest1",
+          "type": "",
+          "x": 1610,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 161,
+          "name": "nest2",
+          "type": "",
+          "x": 5130,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 162,
+          "name": "nest3",
+          "type": "",
+          "x": 8340,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 20,
-  "nextobjectid": 149,
+  "nextlayerid": 22,
+  "nextobjectid": 163,
   "orientation": "orthogonal",
   "properties": [
     {

@@ -1,6 +1,9 @@
 import type { Hoehenlinie, Kasten, Punkt } from '../welt.ts';
 import type {
   Gleis,
+  Goldstern,
+  Hinweis,
+  Kanone,
   Klangtaste,
   Reise,
   Sinkbrett,
@@ -8,6 +11,8 @@ import type {
   Taktbrett,
   Wippe,
 } from './neuteile.ts';
+import { KEINE_SPIELART } from './strecken.ts';
+import type { Spielart } from './strecken.ts';
 
 /** Gleichmäßiger Weg zwischen zwei Orten; `weg` führt vom Ort zum Umkehrpunkt. */
 export interface Fahrt {
@@ -92,13 +97,6 @@ export interface Trampolin {
   readonly flaeche: Kasten;
 }
 
-/** Schießt jeden, der hineinläuft, in hohem Bogen davon. */
-interface Kanone extends Punkt {
-  readonly id: string;
-  readonly tempo: number;
-  readonly hoehe: number;
-}
-
 export interface Belag {
   readonly art: 'eis' | 'honig' | 'links' | 'rechts';
   readonly flaeche: Kasten;
@@ -123,21 +121,11 @@ interface Tor {
   readonly flaeche: Kasten;
 }
 
-interface Goldstern extends Punkt {
-  readonly id: string;
-}
-
-/** Bemaltes Schild mit einem kurzen Rat, der beim Vorbeilaufen erscheint. */
-interface Hinweis extends Punkt {
-  readonly id: string;
-  readonly text: string;
-}
-
 /** Was der Zauberstern für kurze Zeit mit der Figur macht. */
 export type Zauberart = 'mond' | 'flitz' | 'huepf' | 'magnet';
 
 /** Alles im Level, was von selbst etwas tut oder auf Berührung antwortet. */
-export interface Bauteile {
+export interface Bauteile extends Spielart {
   readonly trampoline: readonly Trampolin[];
   /** Auch die Gondeln der Riesenräder. */
   readonly fahrbretter: readonly Fahrbrett[];
@@ -171,6 +159,7 @@ export interface Bauteile {
 }
 
 export const KEINE_BAUTEILE: Bauteile = {
+  ...KEINE_SPIELART,
   trampoline: [],
   fahrbretter: [],
   riesenraeder: [],

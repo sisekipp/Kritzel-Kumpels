@@ -2577,10 +2577,44 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 24,
+      "name": "strecken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 175,
+          "name": "fliegen",
+          "type": "",
+          "x": 1400,
+          "y": 0,
+          "width": 1400,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 176,
+          "name": "sausen",
+          "type": "",
+          "x": 12200,
+          "y": 0,
+          "width": 1500,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 24,
-  "nextobjectid": 175,
+  "nextlayerid": 25,
+  "nextobjectid": 177,
   "orientation": "orthogonal",
   "properties": [
     {

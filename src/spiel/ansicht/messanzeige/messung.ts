@@ -48,7 +48,9 @@ class Messung {
   #messeBild(start: number, vorher: number): void {
     requestAnimationFrame((jetzt) => {
       this.#abstaende.merke(jetzt - vorher);
-      if (jetzt - start < this.einstellungen.dauerSekunden * 1000) {
+      const laeuftNoch = jetzt - start < this.einstellungen.dauerSekunden * 1000;
+      // Ein überlasteter Rechner zeichnet in dieser Zeit vielleicht noch gar nichts
+      if (laeuftNoch || this.#meisteAufrufe === 0) {
         this.#messeBild(start, jetzt);
       } else {
         this.#beende();

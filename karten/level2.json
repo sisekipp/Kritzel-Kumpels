@@ -2273,10 +2273,116 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 21,
+      "name": "kueken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 171,
+          "name": "nest1",
+          "type": "",
+          "x": 1200,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 172,
+          "name": "nest1",
+          "type": "",
+          "x": 1900,
+          "y": 452,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 173,
+          "name": "nest2",
+          "type": "",
+          "x": 3650,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 174,
+          "name": "nest2",
+          "type": "",
+          "x": 6040,
+          "y": 672,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 175,
+          "name": "nest2",
+          "type": "",
+          "x": 8400,
+          "y": 372,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ]
+    },
+    {
+      "draworder": "topdown",
+      "id": 22,
+      "name": "tore",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 176,
+          "name": "nest1",
+          "type": "",
+          "x": 2450,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 177,
+          "name": "nest2",
+          "type": "",
+          "x": 9200,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 21,
-  "nextobjectid": 166,
+  "nextlayerid": 23,
+  "nextobjectid": 178,
   "orientation": "orthogonal",
   "properties": [
     {

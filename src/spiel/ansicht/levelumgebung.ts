@@ -1,4 +1,5 @@
 import type { Durchgang } from '../kern/durchgang.ts';
+import type { Wettlauf } from '../kern/wettlauf.ts';
 import type { Anhalter } from './anhalter.ts';
 import type { Klangquelle } from './geraeusch.ts';
 import type { Levelmelder } from './levelmeldung.ts';
@@ -16,6 +17,8 @@ export interface Levelbeobachter {
 export interface Levelumgebung {
   readonly wahl: Levelwahl;
   readonly neuerDurchgang: () => Durchgang;
+  /** Wer um die Wette mitläuft; in den meisten Leveln niemand. */
+  readonly neuerWettlauf: () => Wettlauf | undefined;
   readonly beobachter: Levelbeobachter;
   readonly melder: Levelmelder;
   readonly klang: Klangquelle;

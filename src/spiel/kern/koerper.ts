@@ -26,6 +26,8 @@ const WASSER = {
 } as const;
 /** Aufwind trägt stärker, als die Schwerkraft zieht, aber nur bis zu diesem Tempo. */
 const WIND = { schub: 88, hoechstens: 560 } as const;
+/** Jeder Druck auf die Sprungtaste ist ein Flügelschlag, dazwischen segelt die Figur. */
+const FLUEGEL = { schlag: 640, schwerkraft: 0.36, sinken: -210 } as const;
 /** So viel von der gewünschten Geschwindigkeit nimmt die Figur auf Eis je Schritt an. */
 const HALT_AUF_EIS = 0.045;
 /** Im Flug aus der Kanone lässt sich nur noch wenig lenken. */
@@ -44,9 +46,9 @@ export function federe(koerper: Koerper, hoehe: number, schwerkraft = 1): Koerpe
   };
 }
 
-/** Im Wasser ist jeder Druck auf die Sprungtaste ein Schwimmzug, so oft man will. */
+/** Im Wasser und mit Flügeln wirkt jeder Druck auf die Sprungtaste, so oft man will. */
 function schwimme(koerper: Koerper, eingabe: Eingabe, zug: number): Koerper {
-  // Für den Doppelsprung fehlt im Wasser der Halt; draußen ist er sofort wieder da
+  // Für den Doppelsprung fehlt dabei der Halt; danach ist er sofort wieder da
   const nass = { ...koerper, luftsprungFrei: false, wurf: 0, sprungwunsch: 0 };
   const bereit = eingabe.springt
     ? { ...nass, steigen: zug, luftschritte: KARENZ + 1, einsatz: false }
@@ -54,10 +56,18 @@ function schwimme(koerper: Koerper, eingabe: Eingabe, zug: number): Koerper {
   return { ...bereit, luftsprungFrei: true };
 }
 
+/** Wo jeder Druck auf die Sprungtaste gleich wirkt, und wie stark. */
+const ZUEGE: Readonly<Partial<Record<Umgebung['auftrieb'], number>>> = {
+  wasser: WASSER.schwimmzug,
+  oberflaeche: WASSER.satz,
+  fluegel: FLUEGEL.schlag,
+};
+
 function springe(koerper: Koerper, eingabe: Eingabe, umgebung: Umgebung): Koerper {
   const { auftrieb } = umgebung;
-  if (istNass(umgebung)) {
-    return schwimme(koerper, eingabe, auftrieb === 'wasser' ? WASSER.schwimmzug : WASSER.satz);
+  const zug = ZUEGE[auftrieb];
+  if (zug !== undefined) {
+    return schwimme(koerper, eingabe, zug);
   }
   const sprungwunsch = eingabe.springt ? SPRUNGPUFFER : Math.max(0, koerper.sprungwunsch - 1);
   if (sprungwunsch > 0 && koerper.luftschritte <= KARENZ) {
@@ -117,6 +127,9 @@ function lande(koerper: Koerper, y: number): Koerper {
 
 /** Tempo nach oben im nächsten Schritt. Wasser bremst jeden Fall zu einem sanften Sinken. */
 function falle(steigen: number, umgebung: Umgebung): number {
+  if (umgebung.auftrieb === 'fluegel') {
+    return Math.max(FLUEGEL.sinken, steigen - SCHWERKRAFT * FLUEGEL.schwerkraft * SCHRITT_S);
+  }
   const nass = istNass(umgebung);
   const zug = SCHWERKRAFT * umgebung.schwerkraft * (nass ? WASSER.schwerkraft : 1);
   return Math.max(nass ? WASSER.sinken : SCHNELLSTER_FALL, steigen - zug * SCHRITT_S);

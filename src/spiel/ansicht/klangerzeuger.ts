@@ -103,6 +103,11 @@ const TOENE: Readonly<Record<Geraeusch, readonly Klangteil[]>> = {
     { form: 'triangle', von: 1047, dauer: 0.16, laut: 0.12, nach: 0.44 },
   ],
   bauen: leiter('square', 0.06, 262, 330, 392, 523, 659),
+  kueken: [
+    { form: 'sine', von: 1900, bis: 2700, dauer: 0.07, laut: 0.12 },
+    { form: 'sine', von: 2100, bis: 3000, dauer: 0.08, laut: 0.13, nach: 0.11 },
+    { form: 'sine', von: 2000, bis: 2600, dauer: 0.1, laut: 0.1, nach: 0.23 },
+  ],
 };
 
 const GERAUSCHT: Partial<Record<Geraeusch, Rauschteil>> = {

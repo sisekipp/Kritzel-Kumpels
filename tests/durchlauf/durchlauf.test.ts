@@ -94,6 +94,8 @@ function ausschnitt({ von, bis, decke }: Stelle): Level {
   return {
     ...level,
     ruecksetzpunkte: [],
+    // Buntstifte ändern an keinem Weg etwas, kosten aber bei jedem Schritt Zeit
+    stifte: [],
     welt: {
       ...level.welt,
       decke,

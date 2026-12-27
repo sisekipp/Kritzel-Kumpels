@@ -45,6 +45,7 @@ const FAECHER = {
   gestossen: 'gestossen',
   geschaltet: 'geschaltet',
   gehuepft: 'gehuepft',
+  kueken: 'kueken',
 } as const;
 
 type Sammelart = keyof typeof FAECHER;
@@ -71,6 +72,7 @@ export function beginneLevel(bekannteFiguren: readonly Figurkennung[] = []): Lev
     gestossen: new Set(),
     geschaltet: new Set(),
     gehuepft: new Set(),
+    kueken: new Set(),
     geschafft: false,
   };
 }

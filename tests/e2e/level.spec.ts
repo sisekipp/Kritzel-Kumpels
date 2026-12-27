@@ -33,7 +33,8 @@ for (const [womit, ueberspringe] of [
     const wurzel = page.locator('html');
     await expect(wurzel).toHaveAttribute('data-szene', 'geschichte');
     await ueberspringe(page);
-    await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 3000 });
+    // Von allein endet die Geschichte frühestens nach 7,6 Sekunden
+    await expect(wurzel).toHaveAttribute('data-szene', 'karte', { timeout: 7000 });
   });
 }
 
