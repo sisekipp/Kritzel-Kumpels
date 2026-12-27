@@ -29,6 +29,18 @@ describe('Aufbau der Level', () => {
     expect(new Set(level.boden.map(({ oben }) => oben)).size).toBeGreaterThanOrEqual(3);
   });
 
+  it.each(UMGEBAUT)(
+    'kommt man in Level $nummer über jede Stufe auch wieder zurück',
+    ({ level }) => {
+      const kanten = level.boden.flatMap((links) =>
+        level.boden
+          .filter((rechts) => rechts.links === links.rechts)
+          .map((rechts) => Math.abs(rechts.oben - links.oben)),
+      );
+      expect(Math.max(0, ...kanten)).toBeLessThanOrEqual(150);
+    },
+  );
+
   it('gleicht in keinen zwei Leveln demselben Gelände', () => {
     expect(wieOft(UMGEBAUT.map(({ level }) => gelaende(level)))).toBe(1);
   });

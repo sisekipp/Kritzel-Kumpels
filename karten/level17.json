@@ -20,7 +20,7 @@
           "visible": true
         },
         {
-          "id": 166,
+          "id": 168,
           "name": "",
           "type": "",
           "x": 520,
@@ -31,7 +31,7 @@
           "visible": true
         },
         {
-          "id": 167,
+          "id": 169,
           "name": "",
           "type": "",
           "x": 980,
@@ -101,8 +101,30 @@
           "name": "",
           "type": "",
           "x": 7420,
+          "y": 572,
+          "width": 110,
+          "height": 452,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 161,
+          "name": "",
+          "type": "",
+          "x": 7530,
+          "y": 722,
+          "width": 110,
+          "height": 302,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 162,
+          "name": "",
+          "type": "",
+          "x": 7640,
           "y": 872,
-          "width": 680,
+          "width": 460,
           "height": 152,
           "rotation": 0,
           "visible": true
@@ -119,7 +141,7 @@
           "visible": true
         },
         {
-          "id": 168,
+          "id": 170,
           "name": "",
           "type": "",
           "x": 10040,
@@ -130,7 +152,7 @@
           "visible": true
         },
         {
-          "id": 169,
+          "id": 171,
           "name": "",
           "type": "",
           "x": 10880,
@@ -141,7 +163,7 @@
           "visible": true
         },
         {
-          "id": 170,
+          "id": 172,
           "name": "",
           "type": "",
           "x": 11400,
@@ -152,7 +174,7 @@
           "visible": true
         },
         {
-          "id": 171,
+          "id": 173,
           "name": "",
           "type": "",
           "x": 11760,
@@ -163,7 +185,7 @@
           "visible": true
         },
         {
-          "id": 172,
+          "id": 174,
           "name": "",
           "type": "",
           "x": 12480,
@@ -174,7 +196,7 @@
           "visible": true
         },
         {
-          "id": 173,
+          "id": 175,
           "name": "",
           "type": "",
           "x": 12880,
@@ -349,7 +371,7 @@
           "id": 71,
           "name": "reisszwecken",
           "type": "",
-          "x": 7480,
+          "x": 7790,
           "y": 838,
           "width": 180,
           "height": 34,
@@ -786,7 +808,7 @@
           "rotation": 0,
           "type": "",
           "visible": true,
-          "id": 161,
+          "id": 163,
           "name": "",
           "width": 90,
           "height": 24,
@@ -797,7 +819,7 @@
           "rotation": 0,
           "type": "",
           "visible": true,
-          "id": 162,
+          "id": 164,
           "name": "",
           "width": 90,
           "height": 24,
@@ -808,7 +830,7 @@
           "rotation": 0,
           "type": "",
           "visible": true,
-          "id": 163,
+          "id": 165,
           "name": "",
           "width": 90,
           "height": 24,
@@ -819,7 +841,7 @@
           "rotation": 0,
           "type": "",
           "visible": true,
-          "id": 164,
+          "id": 166,
           "name": "",
           "width": 90,
           "height": 24,
@@ -830,7 +852,7 @@
           "rotation": 0,
           "type": "",
           "visible": true,
-          "id": 165,
+          "id": 167,
           "name": "",
           "width": 90,
           "height": 24,
@@ -2209,7 +2231,7 @@
           "id": 148,
           "name": "rauchfang",
           "type": "",
-          "x": 7700,
+          "x": 7750,
           "y": 872,
           "width": 0,
           "height": 0,
@@ -2381,7 +2403,7 @@
     }
   ],
   "nextlayerid": 22,
-  "nextobjectid": 174,
+  "nextobjectid": 176,
   "orientation": "orthogonal",
   "properties": [
     {

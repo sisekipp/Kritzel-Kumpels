@@ -124,10 +124,10 @@ Sechste Runde, Dezember 2026. Anlass: Neue Spielarten allein reichten nicht, den
 
 | Gezählt in den Leveln 2 bis 40                  | Vorher        | Nachher                       |
 | ----------------------------------------------- | ------------- | ----------------------------- |
-| Höhen des Bodens je Level                       | überall eine  | drei bis sieben               |
+| Höhen des Bodens je Level                       | überall eine  | drei bis acht                 |
 | Aussehen der Plattformen                        | ein Pappbrett | in jeder Welt ein eigenes     |
 | Level mit derselben Anordnung der Zauberbretter | bis zu elf    | höchstens sechs, nie Nachbarn |
-| „Trampolin, daneben ein hohes Brett“            | vierzigmal    | zweiundzwanzigmal             |
+| „Trampolin, daneben ein hohes Brett“            | vierzigmal    | dreiundzwanzigmal             |
 | Stufen aus aneinandergestellten Kisten          | einundvierzig | zwei                          |
 
 | Beobachtung                                                                             | Quelle                                                                                             | Im Spiel                                                                                          |
@@ -137,4 +137,4 @@ Sechste Runde, Dezember 2026. Anlass: Neue Spielarten allein reichten nicht, den
 | Bieten alle Level dieselbe Mischung, lassen sie sich kaum auseinanderhalten             | [Game Developer: Suzy Cube](https://gamedeveloper.com/design/lessons-from-suzy-cube-level-variety) | Treppen, Aufzüge, Säulen, Hügel und Bröselbretter wechseln sich ab                                |
 | In Mario Maker hat jedes Thema eigene Plattformen in mehreren Ausführungen              | [Mario Wiki](https://mariowiki.com/Semisolid_Platform)                                             | Knochen bei den Dinos, Klaviertasten im Musikland, Surfbretter am Strand                          |
 
-Level 1 bleibt als Einführung flach. In den Team-Leveln steht der Zauber weiter am Ende: Mit dem Mondzauber käme man sonst an der Stelle vorbei, an der eine Figur helfen soll. Dass jedes Level mit allen Funden schaffbar ist, belegen die neu aufgezeichneten Durchgänge.
+Level 1 bleibt als Einführung flach. Jede Stufe ist von beiden Seiten zu erklimmen, damit niemand etwas Verpasstes zurücklassen muss. In den Team-Leveln steht der Zauber weiter am Ende: Mit dem Mondzauber käme man sonst an der Stelle vorbei, an der eine Figur helfen soll. Dass jedes Level mit allen Funden schaffbar ist, belegen die neu aufgezeichneten Durchgänge.
