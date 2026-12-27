@@ -6,6 +6,7 @@ export default defineConfig({
     name: 'durchlauf',
     environment: 'node',
     include: ['tests/durchlauf/**/*.test.ts'],
-    testTimeout: 40_000,
+    // Schützt nur vor Hängern; langsame Prüfrechner brauchen doppelt so lang wie schnelle
+    testTimeout: 90_000,
   },
 });
