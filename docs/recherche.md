@@ -81,3 +81,39 @@ Vierte Runde, Dezember 2026, für Level 21 bis 40: Figurenwechsel, neue Ideen je
 | Hintergründe wirken durch Tiefe und kleine Bewegungen lebendig                                          | [BINUS](https://binus.ac.id/bandung/dkv/2025/11/04/backgrounds-that-breathe-creating-depth-in-flat-worlds/), [Tuts+](https://code.tutsplus.com/parallax-scrolling-a-simple-effective-way-to-add-depth-to-a-2d-game--cms-21510t)                                                                            | sechs Ebenen und mindestens drei Bewohner je Welt                                                                                                                  |
 
 Zur Dauer der Takte und zu Seilbahnen haben die Suchen keine brauchbare Quelle ergeben; beides ist eigene Überlegung und durch die Weg-Suche geprüft.
+
+## Damit sich nicht alle Level gleich spielen
+
+Fünfte Runde, Dezember 2026. Anlass: Beim Spielen fiel auf, dass sich viele Level gleich anfühlen. Die Auszählung aller vierzig Karten bestätigt das. Fast alle waren gleich lang, führten von links nach rechts und endeten nach demselben Ablauf. Neu waren je Level nur Kulisse und Bauteile, nicht das, was man tut.
+
+| Beobachtung                                                                                                         | Quelle                                                                                                                                                                                                                                                           | Im Spiel                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Jedes Level bekommt einen eigenen Einfall, der mittendrin die Regeln ändert; dafür wurden über 2000 Ideen gesammelt | [Nintendo](https://www.nintendo.com/sg/interview/aqmx/02.html), [Digital Trends](https://digitaltrends.com/gaming/super-mario-bros-wonder-gdc-panel-wonder-effects), [Mario Wiki](https://www.mariowiki.com/Wonder_Effect)                                       | Wunderstrecken: Auf einem Abschnitt gelten andere Regeln, danach wieder die gewohnten     |
+| Level bekommen eine Aufgabe, etwa eine Anzahl Dinge einzusammeln                                                    | [Mario Wiki](https://www.mariowiki.com/Clear_Condition), [Prima Games](https://primagames.com/tips/how-set-super-mario-maker-2-clear-conditions)                                                                                                                 | Verlaufene Küken öffnen das Gatter, wenn alle dabei sind                                  |
+| In Yoshi's Crafted World sucht man drei versteckte Welpen                                                           | [Nintendo](https://yoshiscraftedworld.nintendo.com/explore), [Mario Wiki](https://www.mariowiki.com/Poochy_Pup)                                                                                                                                                  | Die Küken laufen danach im Gänsemarsch mit                                                |
+| Die Figur läuft von selbst, man springt nur; das ist für Anfänger gedacht                                           | [Nintendo Everything](https://nintendoeverything.com/miyamoto-discusses-super-mario-runs-appeal-to-novice-and-expert-players-developing-over-years/), [Vice](https://www.vice.com/en/article/shigeru-miyamoto-on-designing-mario-for-mobile-in-super-mario-run/) | Sausestrecken; nie über Abgründen, damit nach einem Sturz niemand in Schleife fällt       |
+| Loren- und Fluglevel wechseln die Spielweise, gelten aber als schwer                                                | [Mario Wiki](https://mariowiki.com/Rocket_Rails), [Nintendo Life](https://www.nintendolife.com/reviews/wiiu/donkey_kong_country_tropical_freeze)                                                                                                                 | Flugstrecken mit Flügeln: Jedes Tippen ist ein Flügelschlag, dazwischen sinkt man langsam |
+| Kinder von vier bis sechs brauchen frühe Erfolge und eine klare Funktion je Element                                 | [A List Apart](https://alistapart.com/article/kids-4-6-the-muddy-middle/), [Google](https://developers.google.com/building-for-kids/designing-engaging-apps)                                                                                                     | Im Wettlauf wartet der Freund, und man gewinnt immer; Tafeln zeigen die Regel als Bild    |
+
+Welche Level was bekommen haben:
+
+| Spielart     | Level                |
+| ------------ | -------------------- |
+| Sausen       | 3, 9, 17, 20, 23, 30 |
+| Fliegen      | 6, 13, 18, 20, 32    |
+| Dauerhüpfen  | 8, 14, 34, 37        |
+| Licht aus    | 5, 7, 15             |
+| Küken suchen | 2, 10, 16, 21, 33    |
+| Wettlauf     | 4, 19                |
+
+Nachbarn haben nie dieselbe Spielart; das prüft ein Test. Level 1 bleibt die Einführung. Die neun Team-Level und die Level mit eigener Idee, etwa Wasser, Loren, Takt oder Malbuch, sind unverändert.
+
+Ausprobiert und verworfen: Zuerst sollten fehlende Küken das Ziel sperren. Die Weg-Suche fand aber in vier von fünf Leveln vom Ziel aus nicht mehr zu jedem Küken zurück. Deshalb gibt es je Abschnitt ein Gatter, und ein Test beweist für jedes Küken den Rückweg.
+
+Ideen für später:
+
+- **Rückwärts durch ein bekanntes Level**, wie die [Rückseiten bei Yoshi](https://yoshiscraftedworld.nintendo.com/explore): Karte und Durchgänge spiegeln.
+- **Turm nach oben:** Die Kamera folgt bisher nur seitwärts und müsste auch steigen, siehe [Phaser-Kamera](https://docs.phaser.io/api-documentation/class/cameras-scene2d-camera).
+- **Riese und Zwerg:** Figuren haben schon ein Größenmaß, die Trefferfläche müsste mitwachsen.
+- **Kopfüber**, wie der [Nachtmodus](https://twinfinite.net/guides/mario-maker-2-how-to-unlock-night-mode-what-it-does/) in Mario Maker 2.
+- **Laufen im Takt der Musik**, wie in [Rayman Legends](https://www.wikipedia.org/wiki/Rayman_Legends).

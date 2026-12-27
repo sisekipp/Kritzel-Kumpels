@@ -26,7 +26,8 @@ export type Geraeusch =
   | 'wuff'
   | 'loeschen'
   | 'wecken'
-  | 'bauen';
+  | 'bauen'
+  | 'kueken';
 
 /** Der Teil des Klangs, den Szenen brauchen. */
 export interface Klangquelle {

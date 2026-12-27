@@ -1,14 +1,18 @@
+import { istFigurkennung } from '../../../protokoll/figuren.ts';
+import { Kartenfehler } from '../tiled.ts';
 import type { Tiledkarte, Tiledobjekt } from '../tiled.ts';
 import type { Kasten } from '../welt.ts';
 import { leseFahrgeschaefte } from './fahrgeschaefte.ts';
 import type { Lies } from './fahrgeschaefte.ts';
 import { leseNachgiebiges } from './nachgiebiges.ts';
+import type { Spielart, Streckenart } from './strecken.ts';
 import { KEINE_BAUTEILE } from './teile.ts';
 import type { Bauteile, Belag, Trampolin, Wunderkiste, Zauberart } from './teile.ts';
 import { Umrechner, waehle, zahl } from './umrechner.ts';
 
 const BELAEGE: readonly Belag['art'][] = ['eis', 'honig', 'links', 'rechts'];
 const TRAMPOLINE: readonly Trampolin['art'][] = ['tuch', 'pudding', 'wolke', 'pilz', 'trommel'];
+const STRECKEN: readonly Streckenart[] = ['sausen', 'fliegen', 'huepfen', 'dunkel'];
 const ZAUBER: readonly Zauberart[] = ['mond', 'flitz', 'huepf', 'magnet'];
 
 function leseKiste(objekt: Tiledobjekt, flaeche: Kasten): Wunderkiste {
@@ -31,12 +35,28 @@ const leseLuftUndWasser = (
   stroemungen: lies('stroemungen', (o) => ({ flaeche: um.kasten(o), tempo: zahl(o, 'tempo') })),
 });
 
+/** Was den ganzen Weg zum Ziel verändert: Strecken mit eigenen Regeln, Küken und ein Wettlauf. */
+function leseSpielart(lies: Lies, um: Umrechner, wettlauf: unknown): Spielart {
+  if (wettlauf !== undefined && !istFigurkennung(wettlauf)) {
+    throw new Kartenfehler(`Die Figur für den Wettlauf gibt es nicht`);
+  }
+  return {
+    strecken: lies('strecken', (o) => ({
+      id: String(o.id),
+      art: waehle(STRECKEN, o.name, `Strecke ${o.id}`),
+      flaeche: um.kasten(o),
+    })),
+    kueken: lies('kueken', (o) => ({ ...um.mitKennung(o), gruppe: o.name })),
+    ...(wettlauf === undefined ? {} : { wettlauf }),
+  };
+}
+
 /** Liest alle Ebenen mit beweglichen und antwortenden Teilen. Fehlende Ebenen sind leer. */
 export function leseBauteile({ ebenen, werte }: Tiledkarte, boden: number): Bauteile {
   const um = new Umrechner(boden);
   const lies = <Teil>(name: string, baue: (objekt: Tiledobjekt) => Teil): Teil[] =>
     (ebenen.get(name) ?? []).map(baue);
-  const { zauber = KEINE_BAUTEILE.zauber, schwerkraft = 1 } = Object.fromEntries(werte);
+  const { zauber = KEINE_BAUTEILE.zauber, schwerkraft = 1, wettlauf } = Object.fromEntries(werte);
   return {
     trampoline: lies('trampoline', (o) => ({
       id: String(o.id),
@@ -67,6 +87,7 @@ export function leseBauteile({ ebenen, werte }: Tiledkarte, boden: number): Baut
     zaubersterne: lies('zaubersterne', um.punkt),
     zauberbretter: lies('zauberbretter', um.oberkante),
     hinweise: lies('hinweise', (o) => ({ ...um.mitKennung(o), text: o.name })),
+    ...leseSpielart(lies, um, wettlauf),
     zauber: waehle(ZAUBER, zauber, 'Zauber der Karte'),
     schwerkraft: typeof schwerkraft === 'number' ? schwerkraft : 1,
   };

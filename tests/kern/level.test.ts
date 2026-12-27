@@ -22,6 +22,7 @@ describe('Levelzustand', () => {
       gestossen: new Set(),
       geschaltet: new Set(),
       gehuepft: new Set(),
+      kueken: new Set(),
       geschafft: false,
     });
     expect(beginneLevel(['alien']).funde).toEqual(new Set(['alien']));

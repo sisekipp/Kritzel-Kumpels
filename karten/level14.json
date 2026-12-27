@@ -2189,10 +2189,33 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 22,
+      "name": "strecken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 156,
+          "name": "huepfen",
+          "type": "",
+          "x": 3200,
+          "y": 0,
+          "width": 1250,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 22,
-  "nextobjectid": 156,
+  "nextlayerid": 23,
+  "nextobjectid": 157,
   "orientation": "orthogonal",
   "properties": [
     {

@@ -1,6 +1,7 @@
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
 import { fussort, istReise, istSchleuse, ortDesGriffs } from './bauteile/griffe.ts';
 import { kannBeseitigen } from './faehigkeiten/hindernisse.ts';
+import { pruefeSpielart } from './spielartpruefung.ts';
 import { ALLE_FIGUREN, figurdaten, STARTFIGUR } from './figurendaten.ts';
 import { beginneLevel, begehbareWelt, zaehleStifte } from './level.ts';
 import type { Level } from './level.ts';
@@ -47,14 +48,15 @@ function pruefeAnzahlen(level: Level): string[] {
 }
 
 function pruefeBauteile({ teile }: Level): string[] {
-  const { sterne, wunderkisten, tore, schalter, fahrbretter, zaubersterne } = teile;
+  const { sterne, wunderkisten, tore, fahrbretter, zaubersterne } = teile;
+  const oeffner = [...teile.schalter, ...teile.kueken];
   const kennungen = [...sterne.map(({ id }) => id), ...wunderkisten.map(({ stern }) => stern)];
   const gefunden = kennungen.filter((id) => id !== undefined).sort();
   return maengel([
     [gefunden.join('') === STERNE, `Goldsterne: „${gefunden.join('')}“ statt „${STERNE}“`],
     [zaubersterne.length > 0, 'Es fehlt ein Zauberstern'],
     ...tore.map(({ gruppe }): Regel => [
-      schalter.some((eintrag) => eintrag.gruppe === gruppe),
+      oeffner.some((eintrag) => eintrag.gruppe === gruppe),
       `Zum Tor „${gruppe}“ fehlt der Schalter`,
     ]),
     ...fahrbretter.map(({ id, weg, dauer }): Regel => [
@@ -162,6 +164,7 @@ export function pruefeKarte(level: Level): string[] {
     ...pruefeGleise(level),
     ...pruefeSpielzeug(level),
     ...pruefeTeam(level),
+    ...pruefeSpielart(level),
   ];
 }
 

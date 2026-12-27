@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { Wunderstrecke } from '../kern/bauteile/strecken.ts';
 import { BODENLINIE } from '../kern/karte.ts';
 import type { Punkt } from '../kern/welt.ts';
 import { STIFTE_JE_LEVEL } from '../../protokoll/spielstand.ts';
@@ -29,16 +30,35 @@ function maleSchein(textur: Phaser.Textures.CanvasTexture): void {
   textur.refresh();
 }
 
+/** So weit vom Rand einer dunklen Strecke wird es allmählich finster. */
+const DAEMMERUNG = 350;
+
+/** Wie finster es an der Stelle x ist, von 0 bis 1. */
+const finsternis = (strecken: readonly Wunderstrecke[], x: number): number =>
+  Math.max(
+    0,
+    ...strecken.map(({ flaeche: { links, rechts } }) =>
+      Math.min(1, (x - links) / DAEMMERUNG, (rechts - x) / DAEMMERUNG),
+    ),
+  );
+
 /** Licht und Farbe über dem ganzen Bild: eine Lampe im Dunkeln oder ein Malbuch, das bunt wird. */
 export class Stimmung {
   readonly #szene: Phaser.Scene;
   readonly #lampe: Phaser.GameObjects.Image | undefined;
   readonly #faerbung: Phaser.Filters.ColorMatrix | undefined;
+  /** Leer heißt: Mit Lampe ist es überall dunkel. */
+  readonly #dunkle: readonly Wunderstrecke[];
   #bunt = 0;
 
-  constructor(szene: Phaser.Scene, { stimmung }: Pick<Weltbild, 'stimmung'>) {
+  constructor(
+    szene: Phaser.Scene,
+    { stimmung }: Pick<Weltbild, 'stimmung'>,
+    strecken: readonly Wunderstrecke[],
+  ) {
     this.#szene = szene;
-    if (stimmung === 'dunkel') {
+    this.#dunkle = strecken.filter(({ art }) => art === 'dunkel');
+    if (stimmung === 'dunkel' || this.#dunkle.length > 0) {
       const textur = szene.textures.exists(LAMPE)
         ? null
         : szene.textures.createCanvas(LAMPE, LAMPENBLATT, LAMPENBLATT);
@@ -57,7 +77,10 @@ export class Stimmung {
     // Die Flamme flackert ein wenig
     const groesse =
       LAMPENGROESSE * (1 + Math.sin(sekunden * 7) * 0.008 + Math.sin(sekunden * 3) * 0.012);
-    this.#lampe?.setPosition(x, BODENLINIE - y - 90).setDisplaySize(groesse, groesse);
+    this.#lampe
+      ?.setAlpha(this.#dunkle.length === 0 ? 1 : finsternis(this.#dunkle, x))
+      .setPosition(x, BODENLINIE - y - 90)
+      .setDisplaySize(groesse, groesse);
     if (this.#faerbung?.active === true) {
       this.#faerbe(this.#faerbung, Math.min(1, stifte / GENUG));
     }

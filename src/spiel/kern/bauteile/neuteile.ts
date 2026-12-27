@@ -57,3 +57,20 @@ export interface Taktbrett {
 
 /** Schienen einer Lore, gemessen in Höhen über dem Boden. */
 export type Gleis = Hoehenlinie;
+
+/** Schießt jeden, der hineinläuft, in hohem Bogen davon. */
+export interface Kanone extends Punkt {
+  readonly id: string;
+  readonly tempo: number;
+  readonly hoehe: number;
+}
+
+export interface Goldstern extends Punkt {
+  readonly id: string;
+}
+
+/** Bemaltes Schild mit einem kurzen Rat, der beim Vorbeilaufen erscheint. */
+export interface Hinweis extends Punkt {
+  readonly id: string;
+  readonly text: string;
+}

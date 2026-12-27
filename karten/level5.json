@@ -2293,10 +2293,33 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 23,
+      "name": "strecken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 167,
+          "name": "dunkel",
+          "type": "",
+          "x": 6100,
+          "y": 0,
+          "width": 3000,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 23,
-  "nextobjectid": 167,
+  "nextlayerid": 24,
+  "nextobjectid": 168,
   "orientation": "orthogonal",
   "properties": [
     {

@@ -93,6 +93,11 @@ const bei = (ort: Punkt, rest: Omit<Etappe, 'x' | 'y'>): Etappe => ({
 
 type Plan = readonly (readonly Etappe[])[];
 
+const kueken = ({ teile }: Level): Plan =>
+  teile.kueken.map((ort) => [
+    bei(ort, { mit: STARTFIGUR, erreicht: ({ zustand }) => zustand.kueken.has(ort.id) }),
+  ]);
+
 function schalter({ teile }: Level): Plan {
   return teile.schalter.map((ort) => [
     {
@@ -176,7 +181,10 @@ export function nurDurch(level: Level): Etappe[] {
   const halte: Plan = level.ruecksetzpunkte.map(({ id, x, y }) => [
     { x, y, mit: STARTFIGUR, erreicht: ({ figur }: Partie) => figur.erreichte.has(id) },
   ]);
-  return [...ordne([...halte, ...schalter(level), ...teamarbeit(level)]), zumZiel(level)];
+  return [
+    ...ordne([...halte, ...schalter(level), ...kueken(level), ...teamarbeit(level)]),
+    zumZiel(level),
+  ];
 }
 
 /** Alles, was es im Level zu holen gibt. */
@@ -185,6 +193,7 @@ export function allesFinden(nummer: number, level: Level): Etappe[] {
     ...funde(nummer, level),
     ...sterne(nummer, level),
     ...schalter(level),
+    ...kueken(level),
     ...teamarbeit(level),
   ]);
   return [...zuerstDurchDenTunnel(nummer, plan), zumZiel(level)];

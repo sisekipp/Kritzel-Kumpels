@@ -670,6 +670,28 @@
           "height": 872,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "id": 162,
+          "name": "nest1",
+          "type": "",
+          "x": 5420,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 163,
+          "name": "nest2",
+          "type": "",
+          "x": 11700,
+          "y": 0,
+          "width": 50,
+          "height": 872,
+          "rotation": 0,
+          "visible": true
         }
       ],
       "opacity": 1,
@@ -2235,10 +2257,82 @@
       "visible": true,
       "x": 0,
       "y": 0
+    },
+    {
+      "draworder": "topdown",
+      "id": 24,
+      "name": "kueken",
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 157,
+          "name": "nest1",
+          "type": "",
+          "x": 4675,
+          "y": 432,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 158,
+          "name": "nest1",
+          "type": "",
+          "x": 3950,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 159,
+          "name": "nest1",
+          "type": "",
+          "x": 5200,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 160,
+          "name": "nest2",
+          "type": "",
+          "x": 11075,
+          "y": 432,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 161,
+          "name": "nest2",
+          "type": "",
+          "x": 10500,
+          "y": 872,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ]
     }
   ],
-  "nextlayerid": 24,
-  "nextobjectid": 152,
+  "nextlayerid": 25,
+  "nextobjectid": 164,
   "orientation": "orthogonal",
   "properties": [
     {

@@ -17,6 +17,7 @@ const FEDERHOEHE = {
 const TIERHOEHE = 230;
 const ZAUBERHOEHE = 280;
 const STERNRADIUS = 40;
+const KUEKENRADIUS = 46;
 const KANONENMASSE = { breite: 90, hoehe: 90 } as const;
 const SCHALTERMASSE = { breite: 80, hoehe: 40 } as const;
 
@@ -153,9 +154,25 @@ export function beruehrtZauberstern({ zaubersterne }: Bauteile, flaeche: Kasten)
   return zaubersterne.some((stern) => ueberschneiden(flaeche, umkreis(stern, STERNRADIUS)));
 }
 
-/** Sterne und Schalter, die der Umriss gerade berührt und die noch nicht ausgelöst sind. */
+/** Mit dem letzten Küken einer Gruppe öffnet sich ihr Gatter wie durch einen Schalter. */
+function findeKueken(
+  kueken: Bauteile['kueken'],
+  flaeche: Kasten,
+  { kueken: gefunden }: Levelzustand,
+): Ereignis[] {
+  const verirrt = kueken.filter(({ id }) => !gefunden.has(id));
+  const neue = verirrt.filter((ort) => ueberschneiden(flaeche, umkreis(ort, KUEKENRADIUS)));
+  const fehlen = new Set(verirrt.filter((ort) => !neue.includes(ort)).map(({ gruppe }) => gruppe));
+  const komplett = new Set(neue.map(({ gruppe }) => gruppe).filter((id) => !fehlen.has(id)));
+  return [
+    ...neue.map(({ id }) => ({ art: 'kueken', id }) as const),
+    ...[...komplett].map((id) => ({ art: 'geschaltet', id }) as const),
+  ];
+}
+
+/** Sterne, Küken und Schalter, die der Umriss gerade berührt und die noch nicht ausgelöst sind. */
 export function beruehre(
-  { sterne, schalter }: Bauteile,
+  { sterne, schalter, kueken }: Bauteile,
   flaeche: Kasten,
   zustand: Levelzustand,
 ): Ereignis[] {
@@ -164,6 +181,7 @@ export function beruehre(
       .filter(({ id }) => !zustand.sterne.has(id))
       .filter((stern) => ueberschneiden(flaeche, umkreis(stern, STERNRADIUS)))
       .map(({ id }) => ({ art: 'stern', id }) as const),
+    ...findeKueken(kueken, flaeche, zustand),
     ...schalter
       .filter(({ gruppe }) => !zustand.geschaltet.has(gruppe))
       .filter((ort) => ueberschneiden(flaeche, umriss(ort, SCHALTERMASSE)))

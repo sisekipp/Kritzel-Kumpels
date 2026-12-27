@@ -23,6 +23,7 @@ import { Levelwahl, liesLevel } from './levelwahl.ts';
 import { Qualitaet } from './qualitaetssteuerung.ts';
 import { oeffneSpielfenster } from './spielfenster.ts';
 import type { Spielfenster } from './spielfenster.ts';
+import { baueWettlauf } from './spielart/wettlaufbau.ts';
 import { Steuerung } from './steuerung.ts';
 import { meldeBewegung } from './testspuren.ts';
 
@@ -119,6 +120,7 @@ export function starteSpiel(vorgaben: Vorgaben): Phaser.Game {
     ...umgebung,
     melder: ablauf.melder,
     neuerDurchgang: baueDurchgang({ wahl, tasten, fortschritt, beginn, selbstlaufend }),
+    neuerWettlauf: () => baueWettlauf(wahl),
   });
   fortschritt.beobachte(() => {
     levelszene.uebernimmFunde(fortschritt.stand.figuren);

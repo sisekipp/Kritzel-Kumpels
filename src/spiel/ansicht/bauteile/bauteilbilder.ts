@@ -21,6 +21,7 @@ import type { Groesse } from '../papier/pappteile.ts';
 import { maleHonig } from '../papier/wegteile.ts';
 import type { Weltbild } from '../papier/welten/weltbild.ts';
 import type { Stift } from '../papier/zeichenblatt.ts';
+import { spielartbilder } from '../spielart/spielartbilder.ts';
 import { fahrbilder } from './fahrbilder.ts';
 import { hindernisbilder } from './hindernisbilder.ts';
 import { neubilder } from './neubilder.ts';
@@ -128,6 +129,7 @@ export function bauteilbilder(level: Level, weltbild: Weltbild): Bild[] {
     ...neubilder(teile, weltbild),
     ...wegbilder(teile),
     ...hindernisbilder(level),
+    ...spielartbilder(teile),
     ...kulissenbilder(weltbild),
   ];
 }

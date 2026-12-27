@@ -47,6 +47,13 @@ describe('Fehler in den Bauteilen einer Karte', () => {
       {},
       'Trampolin 8: „matratze“ gibt es nicht, nur tuch, pudding, wolke, pilz, trommel',
     ],
+    [
+      'unbekannte Strecke',
+      [ebene('strecken', objekt(8, 'tauchen', [0, 0]))],
+      {},
+      'Strecke 8: „tauchen“ gibt es nicht, nur sausen, fliegen, huepfen, dunkel',
+    ],
+    ['fremder Wettläufer', [], { wettlauf: 'niemand' }, 'Die Figur für den Wettlauf gibt es nicht'],
     ['fremder Zauber', [], { zauber: 'schlaf' }, 'Zauber der Karte: „schlaf“ gibt es nicht'],
     [
       'kaputter Zusatzwert',

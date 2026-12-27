@@ -2541,6 +2541,11 @@
   "orientation": "orthogonal",
   "properties": [
     {
+      "name": "wettlauf",
+      "type": "string",
+      "value": "hotdoghund"
+    },
+    {
       "name": "zauber",
       "type": "string",
       "value": "huepf"

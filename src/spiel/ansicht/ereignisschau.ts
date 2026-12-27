@@ -9,6 +9,7 @@ import type { Geraeusch, Klangquelle } from './geraeusch.ts';
 import type { Kumpelreihe } from './kumpelreihe.ts';
 import type { Levelmelder } from './levelmeldung.ts';
 import type { Mitwirkender } from './mitwirkender.ts';
+import type { Spielartschau } from './spielart/spielartschau.ts';
 
 interface Schauplatz {
   readonly durchgang: Durchgang;
@@ -16,6 +17,7 @@ interface Schauplatz {
   readonly bauteile: Bauteilschau;
   readonly kumpel: Kumpelreihe;
   readonly spieler: Mitwirkender;
+  readonly spielart: Spielartschau;
   readonly effekte: Effekte;
   readonly klang: Klangquelle;
   readonly melder: Levelmelder;
@@ -84,6 +86,10 @@ export class Ereignisschau {
       case 'geschaltet':
         klang.spiele('schalter');
         bauteile.schalte(ereignis.id);
+        break;
+      case 'kueken':
+        klang.spiele('kueken');
+        this.#juble(this.#platz.spielart.nimmKueken(ereignis.id), 14);
         break;
       case 'geraeumt':
         this.#beseitige(ereignis.id);
