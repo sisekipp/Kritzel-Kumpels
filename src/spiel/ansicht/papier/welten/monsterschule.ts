@@ -1,3 +1,4 @@
+import { buch } from '../bretter/zimmer.ts';
 import { block, klebe, punkt, strich } from '../formen.ts';
 import { klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -114,7 +115,7 @@ export const MONSTERSCHULE: Weltbild = {
     },
   }),
   bueschel: maleSchulbueschel,
-  belag: '#a88af0',
+  brett: buch,
   huegel: { farbe: '#86c060', weg: 'rgb(248 238 210 / 95%)' },
   klotz: klotzAus({ farbe: '#fff8e4', kante: '#6a4a8c', rundung: 8, muster: stapleBuecher }),
   deko: {

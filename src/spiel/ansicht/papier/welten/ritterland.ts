@@ -1,3 +1,4 @@
+import { mauerAus } from '../bretter/gebaut.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -67,7 +68,7 @@ export const RITTERLAND: Weltbild = {
     },
   }),
   bueschel: maleRitterbueschel,
-  belag: '#e4505a',
+  brett: mauerAus('#c3b8a4', '#e4505a'),
   huegel: { farbe: '#78b860', weg: 'rgb(230 220 206 / 95%)' },
   klotz: klotzAus({ farbe: '#988ca8', kante: '#6a5c7c', rundung: 6, muster: mauereBurg }),
   deko: {

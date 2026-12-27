@@ -1,3 +1,4 @@
+import { lineal } from '../bretter/zimmer.ts';
 import { auge, block, eck, klebe, oval, punkt, strich } from '../formen.ts';
 import { haengeSchnur } from '../bastelteile.ts';
 import { spanneHimmel } from '../himmel.ts';
@@ -150,7 +151,7 @@ export const KINDERZIMMER: Weltbild = {
     },
   }),
   bueschel: (stift, { breite, hoehe }, nummer) => zimmerrand(stift, breite / 2, hoehe, nummer),
-  belag: '#f28a9a',
+  brett: lineal,
   huegel: { farbe: '#78bcd8', weg: 'rgb(255 244 220 / 95%)' },
   klotz: klotzAus({ farbe: '#e8bc84', kante: '#7d5230', rundung: 8, muster: setzeSchubladen }),
   deko: {

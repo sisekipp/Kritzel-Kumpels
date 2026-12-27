@@ -1,3 +1,4 @@
+import { eisscholle } from '../bretter/leckeres.ts';
 import { stelleRolle } from '../bastelteile.ts';
 import { stelleTanne, VERSCHNEIT } from '../baum.ts';
 import { block, eck, klebe, laechle, oval, punkt, strich } from '../formen.ts';
@@ -125,7 +126,7 @@ export const WINTER: Weltbild = {
     },
   }),
   bueschel: maleZweige,
-  belag: '#f4faff',
+  brett: eisscholle,
   huegel: { farbe: '#eef5ff', weg: 'rgb(200 220 242 / 95%)' },
   klotz: klotzAus({ farbe: '#9fd4f0', kante: '#5a93b8', rundung: 8, muster: vereise }),
   deko: {

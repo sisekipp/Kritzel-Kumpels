@@ -1,3 +1,4 @@
+import { klaviertasten } from '../bretter/zimmer.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -101,7 +102,7 @@ export const MUSIKLAND: Weltbild = {
     },
   }),
   bueschel: maleKlangbueschel,
-  belag: '#ffd84d',
+  brett: klaviertasten,
   huegel: { farbe: '#7a68b8', weg: 'rgb(255 232 188 / 95%)' },
   klotz: klotzAus({ farbe: '#fffaf0', kante: '#6a5aa8', rundung: 8, muster: notiere }),
   deko: {

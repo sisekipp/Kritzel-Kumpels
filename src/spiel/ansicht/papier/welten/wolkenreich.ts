@@ -1,3 +1,4 @@
+import { woelkchen } from '../bretter/zimmer.ts';
 import { haengeSonne, klebeWatte, maleWolken, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -65,7 +66,7 @@ export const WOLKENREICH: Weltbild = {
     },
   }),
   bueschel: maleWolkenbueschel,
-  belag: '#ffb8cc',
+  brett: woelkchen,
   huegel: { farbe: '#eef3ff', weg: 'rgb(255 224 236 / 95%)' },
   klotz: klotzAus({
     farbe: '#c9b8f0',

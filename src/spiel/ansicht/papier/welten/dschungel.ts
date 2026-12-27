@@ -1,3 +1,4 @@
+import { astAus } from '../bretter/natur.ts';
 import { block, klebe, strich } from '../formen.ts';
 import { haengeSonne, spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -68,7 +69,7 @@ export const DSCHUNGEL: Weltbild = {
     },
   }),
   bueschel: maleFarn,
-  belag: '#57b95d',
+  brett: astAus('#8f6238', '#57b95d'),
   huegel: { farbe: '#4fa854', weg: 'rgb(201 168 120 / 95%)' },
   klotz: klotzAus({
     farbe: '#b9ae93',

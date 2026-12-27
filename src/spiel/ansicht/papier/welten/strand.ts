@@ -1,3 +1,4 @@
+import { surfbrett } from '../bretter/leckeres.ts';
 import { haengeBallon } from '../ballon.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -65,7 +66,7 @@ export const STRAND: Weltbild = {
     },
   }),
   bueschel: maleStrandgut,
-  belag: '#4fc0c9',
+  brett: surfbrett,
   huegel: { farbe: '#f0d08a', weg: 'rgb(253 238 191 / 95%)' },
   klotz: klotzAus({
     farbe: '#b59a86',

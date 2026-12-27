@@ -1,26 +1,33 @@
 import { erzeugeZufall, zwischen } from '../../kern/zufall.ts';
+import type { Brettmaler } from './bretter/masse.ts';
 import { block, klebe, oval, strich } from './formen.ts';
 import { legePappe, rechteck } from './papier.ts';
 import { RAND } from './pappteile.ts';
 import type { Groesse } from './pappteile.ts';
 import type { Stift } from './zeichenblatt.ts';
 
-/** Brett mit Rissen, das nicht lange hält. */
-export function maleBroeselbrett(stift: Stift, { breite, hoehe }: Groesse): void {
+/** Ein Brett dieser Welt mit Rissen, das nicht lange hält. */
+export function maleBroeselbrett(stift: Stift, groesse: Groesse, brett: Brettmaler): void {
+  const { breite, hoehe } = groesse;
   const zufall = erzeugeZufall(breite + 1);
-  klebe(stift, block([RAND, RAND], breite, hoehe, 6), '#e0c49a', 4);
+  brett(stift, groesse);
   for (let x = 16; x < breite - 10; x += 26) {
     const mitte = [RAND + x + zwischen(zufall, -8, 8), RAND + hoehe * 0.5] as const;
-    strich(stift, ['#8a6238', 3], [RAND + x, RAND + 2], mitte, [RAND + x + 5, RAND + hoehe - 2]);
+    strich(stift, ['rgb(60 35 25 / 80%)', 3], [RAND + x, RAND + 2], mitte, [
+      RAND + x + 5,
+      RAND + hoehe - 2,
+    ]);
   }
 }
 
-/** Brett mit Pfeilen und Rollen: Es fährt. */
-export function maleFahrbrett(stift: Stift, { breite, hoehe }: Groesse): void {
+/** Ein Brett dieser Welt mit Schild und Rollen: Es fährt. */
+export function maleFahrbrett(stift: Stift, groesse: Groesse, brett: Brettmaler): void {
+  const { breite, hoehe } = groesse;
   for (const x of [RAND + 26, RAND + breite - 26]) {
     klebe(stift, oval([x, RAND + hoehe], 13, 13), '#4b5a7a', 3);
   }
-  klebe(stift, block([RAND, RAND], breite, hoehe, 9), '#5bb8d6', 5);
+  brett(stift, groesse);
+  klebe(stift, block([RAND + breite / 2 - 48, RAND + 1], 96, hoehe - 2, 11), '#5bb8d6', 2);
   for (const seite of [-1, 1]) {
     const x = RAND + breite / 2 + seite * 26;
     const [vorne, y] = [x + seite * 16, RAND + hoehe / 2];

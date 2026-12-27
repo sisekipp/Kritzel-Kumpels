@@ -1,3 +1,4 @@
+import { pappbrettAus } from '../bretter/pappbrett.ts';
 import { LAUBGRUEN, stelleBaum } from '../baum.ts';
 import { WIESENBODEN } from '../boden.ts';
 import { maleHimmel, maleWolken } from '../himmel.ts';
@@ -22,7 +23,7 @@ export const WIESE: Weltbild = {
     boden: WIESENBODEN,
   }),
   bueschel: maleBueschel,
-  belag: '#74c152',
+  brett: pappbrettAus('#74c152'),
   huegel: { farbe: '#78c255', weg: 'rgb(233 201 143 / 95%)' },
   klotz: maleKarton,
   deko: {

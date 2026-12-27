@@ -1,3 +1,4 @@
+import { metallAus } from '../bretter/gebaut.ts';
 import { haengeSchnur } from '../bastelteile.ts';
 import { block, eck, klebe, kuppel, oval, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
@@ -136,7 +137,7 @@ export const WELTRAUM: Weltbild = {
     },
   }),
   bueschel: maleKristalle,
-  belag: '#7fe0d4',
+  brett: metallAus('#b9c4de', '#7fe0d4'),
   huegel: { farbe: '#aaa5c9', weg: 'rgb(220 216 236 / 95%)' },
   klotz: klotzAus({
     farbe: '#aaa5c9',

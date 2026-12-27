@@ -1,3 +1,4 @@
+import { bohlenAus } from '../bretter/gebaut.ts';
 import { klebe, kuppel, strich } from '../formen.ts';
 import { haengeSonne, maleWolken, spanneHimmel } from '../himmel.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -84,7 +85,7 @@ export const PIRATEN: Weltbild = {
     },
   }),
   bueschel: maleHafenbueschel,
-  belag: '#d8a468',
+  brett: bohlenAus('#c08a50', '#f2e2b8'),
   huegel: { farbe: '#d8b878', weg: 'rgb(248 228 180 / 95%)' },
   klotz: klotzAus({ farbe: '#c08a54', kante: '#6a4226', rundung: 7, muster: beplanke }),
   deko: {

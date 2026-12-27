@@ -1,3 +1,4 @@
+import { wabe } from '../bretter/natur.ts';
 import { klebe, oval, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -124,7 +125,7 @@ export const BIENENSTOCK: Weltbild = {
     },
   }),
   bueschel: maleHonigbueschel,
-  belag: '#ff9a3c',
+  brett: wabe,
   huegel: { farbe: '#a8cc4c', weg: 'rgb(255 244 208 / 95%)' },
   klotz: klotzAus({ farbe: '#b8701c', kante: '#7a4414', rundung: 14, muster: zeigeWaben }),
   deko: {

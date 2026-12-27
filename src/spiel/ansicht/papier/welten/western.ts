@@ -1,3 +1,4 @@
+import { bohlenAus } from '../bretter/gebaut.ts';
 import { klebeWatte, spanneHimmel, haengeSonne } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
 import { stelleHuegel } from '../landschaft.ts';
@@ -79,7 +80,7 @@ export const WESTERN: Weltbild = {
     },
   }),
   bueschel: maleWesternbueschel,
-  belag: '#4fa8b8',
+  brett: bohlenAus('#b5653f', '#ffe0a0'),
   huegel: { farbe: '#e4a464', weg: 'rgb(255 232 184 / 95%)' },
   klotz: klotzAus({ farbe: '#d8965c', kante: '#7a4a2c', rundung: 5, muster: nagleBretter }),
   deko: {

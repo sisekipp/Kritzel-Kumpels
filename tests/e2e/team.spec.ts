@@ -44,7 +44,7 @@ test('zeigt außerhalb der Team-Level keine Leiste', async ({ page }) => {
 test('feiert am Ziel das ganze Team und zählt niemanden, der gar nicht versteckt war', async ({
   page,
 }) => {
-  await oeffneLevel(page, 11_700, 22);
+  await oeffneLevel(page, 12_020, 22);
   await page.keyboard.down('ArrowRight');
   const ende = fenster(page, 'Geschafft!');
   await expect(ende).toBeVisible({ timeout: 20_000 });

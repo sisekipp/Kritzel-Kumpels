@@ -1,3 +1,4 @@
+import { glutstein } from '../bretter/natur.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { klebe, oval } from '../formen.ts';
 import { KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -98,7 +99,7 @@ export const VULKAN: Weltbild = {
     },
   }),
   bueschel: maleLavabueschel,
-  belag: '#ff8a4a',
+  brett: glutstein,
   huegel: { farbe: '#64506a', weg: 'rgb(232 190 170 / 95%)' },
   klotz: klotzAus({ farbe: '#6d5670', kante: '#3a2840', rundung: 14, muster: zeigeGlut }),
   deko: {

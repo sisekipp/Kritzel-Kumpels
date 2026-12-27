@@ -1,3 +1,4 @@
+import { geschenk } from '../bretter/leckeres.ts';
 import { klebeWatte, spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -78,7 +79,7 @@ export const WEIHNACHTSDORF: Weltbild = {
     },
   }),
   bueschel: maleSchneebueschel,
-  belag: '#e4404c',
+  brett: geschenk,
   huegel: { farbe: '#ccdcf8', weg: 'rgb(255 232 208 / 95%)' },
   klotz: klotzAus({ farbe: '#3f9c70', kante: '#286048', rundung: 6, muster: packeEin }),
   deko: {

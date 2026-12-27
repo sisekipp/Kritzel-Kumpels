@@ -13,7 +13,6 @@ import { KAERTCHEN, maleKaertchen } from './papier/kaertchen.ts';
 import { maleBausch, maleWindstrich } from './papier/luftiges.ts';
 import {
   maleAbgrund,
-  maleBrett,
   maleHuegel,
   maleSchnittkante,
   maleWattewolke,
@@ -87,7 +86,7 @@ export function fundbilder(): Bild[] {
 }
 
 /** Zwei Punkte sind ein Brett oder eine Wolke, mehr ergeben einen Hügel. */
-function linienbild(linie: Level['welt']['linien'][number], { belag, huegel }: Weltbild): Bild {
+function linienbild(linie: Level['welt']['linien'][number], { brett, huegel }: Weltbild): Bild {
   const von = linie[0]?.x ?? 0;
   const breite = (linie.at(-1)?.x ?? 0) - von;
   if (linie.length > 2) {
@@ -100,8 +99,7 @@ function linienbild(linie: Level['welt']['linien'][number], { belag, huegel }: W
   return {
     name: brettbild(breite),
     masse: mitRand(groesse),
-    male: (stift) =>
-      istWolke(breite) ? maleWattewolke(stift, groesse) : maleBrett(stift, groesse, belag),
+    male: (stift) => (istWolke(breite) ? maleWattewolke(stift, groesse) : brett(stift, groesse)),
   };
 }
 
@@ -123,10 +121,11 @@ export function levelbilder(level: Level, weltbild: Weltbild): Bild[] {
       masse: mitRand(groesse),
       male: (stift: Stift) => weltbild.klotz(stift, groesse),
     })),
-    ...level.gefahren.map(({ links, rechts, oben }) => ({
+    ...level.gefahren.map(({ links, rechts, oben, unten }) => ({
       name: `${REISSZWECKEN}-${rechts - links}`,
-      masse: mitRand({ breite: rechts - links, hoehe: oben }),
-      male: (stift: Stift) => (weltbild.gefahr ?? maleReisszwecken)(stift, rechts - links, oben),
+      masse: mitRand({ breite: rechts - links, hoehe: oben - unten }),
+      male: (stift: Stift) =>
+        (weltbild.gefahr ?? maleReisszwecken)(stift, rechts - links, oben - unten),
     })),
     ...level.welt.linien.map((linie) => linienbild(linie, weltbild)),
     ...dekobilder(level, weltbild),

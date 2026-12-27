@@ -5,6 +5,7 @@ import { hindernisseAn } from '../../src/spiel/kern/team.ts';
 import type { Kumpelstelle } from '../../src/spiel/kern/team.ts';
 import { ueberschneiden } from '../../src/spiel/kern/welt.ts';
 import type { Kasten, Punkt } from '../../src/spiel/kern/welt.ts';
+import { buendleAmSeil } from './seilfahrt.ts';
 import type { Partie } from './partie.ts';
 import type { Ziel } from './suche.ts';
 
@@ -85,11 +86,7 @@ function zustaendig(
 const darunter = ({ x, y }: Punkt, tiefe = 100): Punkt => ({ x, y: Math.max(0, y - tiefe) });
 
 /** Eine Etappe am angegebenen Ort. */
-const bei = (ort: Punkt, rest: Omit<Etappe, 'x' | 'y'>): Etappe => ({
-  x: ort.x,
-  y: ort.y,
-  ...rest,
-});
+const bei = ({ x, y }: Punkt, rest: Omit<Etappe, 'x' | 'y'>): Etappe => ({ x, y, ...rest });
 
 type Plan = readonly (readonly Etappe[])[];
 
@@ -124,12 +121,12 @@ function sterne(nummer: number, level: Level): Plan {
 }
 
 function funde(nummer: number, level: Level): Plan {
-  const { stifte, verstecke, teile } = level;
+  const { verstecke, teile } = level;
   return [
-    ...stifte.map((ort) =>
-      bei(darunter(ort), {
-        ...zustaendig(nummer, level, ort),
-        erreicht: ({ zustand }) => zustand.stifte.has(ort.id),
+    ...buendleAmSeil(level).map((bund) =>
+      bei(darunter(bund.at(-1) ?? level.ziel), {
+        ...zustaendig(nummer, level, bund[0] ?? level.ziel),
+        erreicht: ({ zustand }) => bund.every(({ id }) => zustand.stifte.has(id)),
       }),
     ),
     ...verstecke.map((versteck) =>

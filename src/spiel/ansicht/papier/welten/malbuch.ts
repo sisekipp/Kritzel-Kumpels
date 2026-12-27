@@ -1,3 +1,4 @@
+import { buntstift } from '../bretter/zimmer.ts';
 import { eck, oval } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { huegelpfad, KACHELBREITE, kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -151,7 +152,7 @@ export const MALBUCH: Weltbild = {
     }
     krakelrand(stift, mitte, hoehe, nummer);
   },
-  belag: '#f2404c',
+  brett: buntstift,
   huegel: { farbe: '#6cd45a', weg: 'rgb(255 242 184 / 95%)' },
   klotz: klotzAus({ farbe: '#fffdf6', kante: '#6a6472', rundung: 5, muster: karopapier }),
   deko: {

@@ -44,7 +44,7 @@ export function stelleAufsKaertchen(
     szene.tweens.add({
       targets: bild,
       x: level.ziel.x + platz.x,
-      y: BODENLINIE - 24 + platz.y,
+      y: BODENLINIE - level.ziel.y - 24 + platz.y,
       scale: mass,
       rotation: (nummer % 2 === 0 ? 1 : -1) * 0.06,
       delay: nummer * ABSTAND_MS,

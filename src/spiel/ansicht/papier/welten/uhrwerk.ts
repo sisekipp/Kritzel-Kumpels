@@ -1,3 +1,4 @@
+import { zahnschiene } from '../bretter/gebaut.ts';
 import { block, klebe, oval, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -100,7 +101,7 @@ export const UHRWERK: Weltbild = {
     },
   }),
   bueschel: maleUhrenbueschel,
-  belag: '#3fa8a0',
+  brett: zahnschiene,
   huegel: { farbe: '#94584a', weg: 'rgb(240 208 152 / 95%)' },
   klotz: klotzAus({ farbe: '#d89a60', kante: '#6a3a28', rundung: 8, muster: niete }),
   deko: {

@@ -43,7 +43,8 @@ export function legeAbgruende(
 ): void {
   boden.forEach(({ rechts }, i) => {
     const naechstes = boden[i + 1];
-    if (naechstes === undefined) {
+    // Terrassen stoßen aneinander, dort gibt es keine Lücke
+    if (naechstes === undefined || naechstes.links <= rechts) {
       return;
     }
     const breite = naechstes.links - rechts;

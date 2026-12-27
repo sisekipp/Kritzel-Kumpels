@@ -1,3 +1,4 @@
+import { kristalle } from '../bretter/natur.ts';
 import { eck, klebe, punkt } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -100,7 +101,7 @@ export const LEUCHTHOEHLE: Weltbild = {
     },
   }),
   bueschel: maleHoehlenbueschel,
-  belag: '#5cf0d0',
+  brett: kristalle,
   huegel: { farbe: '#6c5eb8', weg: 'rgb(216 200 248 / 95%)' },
   klotz: klotzAus({
     farbe: '#9080d8',

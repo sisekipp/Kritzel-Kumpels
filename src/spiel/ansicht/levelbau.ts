@@ -39,14 +39,28 @@ export function stelle(
     .setScale(1 / FEINHEIT);
 }
 
-function legeBoden(szene: Phaser.Scene, { links, rechts }: Kasten, ebene: Ebene): void {
-  const { name, oben, hoehe } = ebene;
-  szene.add
-    .tileSprite(links, oben + 1, rechts - links, hoehe - 1, name)
-    .setOrigin(0)
-    .setTileScale(1 / FEINHEIT)
-    .setTilePosition(links * FEINHEIT, FEINHEIT);
-  const kanteOben = BODENLINIE - 60;
+/** So hoch ist das Stück Pappe unter dem Rasen, das sich nach unten stapeln lässt. */
+const SOCKEL = 88;
+const SOCKELRAND = 4;
+
+/** Erhöhter Boden steht auf Lagen aus Pappe, sonst schaute man darunter hindurch. */
+function legeBoden(szene: Phaser.Scene, kasten: Kasten, ebene: Ebene): void {
+  const { links, rechts, oben: hoch } = kasten;
+  const { name, hoehe } = ebene;
+  const lage = (von: number, bis: number, bildzeile: number, versatz = 0) =>
+    szene.add
+      .tileSprite(links, von, rechts - links, bis - von, name)
+      .setOrigin(0)
+      .setTileScale(1 / FEINHEIT)
+      .setTilePosition((links + versatz) * FEINHEIT, bildzeile * FEINHEIT);
+  const oben = ebene.oben - hoch;
+  const ende = oben + hoehe - SOCKELRAND;
+  lage(oben + 1, ende, 1);
+  for (let y = ende; y < ebene.oben + hoehe; y += SOCKEL) {
+    // Versetzt, damit die Klebestreifen nicht genau untereinander sitzen
+    lage(y, y + SOCKEL, hoehe - SOCKELRAND - SOCKEL, (y - oben) * 3);
+  }
+  const kanteOben = BODENLINIE - 60 - hoch;
   for (const [x, richtung] of [
     [rechts, 1],
     [links, -1],
@@ -100,7 +114,7 @@ export function baueLevelAuf(szene: Phaser.Scene, level: Level, weltbild: Weltbi
     .forEach((ebene) => level.boden.forEach((stueck) => legeBoden(szene, stueck, ebene)));
   level.deko.forEach((teil) => stelleDeko(szene, teil, weltbild));
   szene.add
-    .image(level.ziel.x, BODENLINIE + 4 - HINTEN / 2, KAERTCHENBILD)
+    .image(level.ziel.x, BODENLINIE - level.ziel.y + 4 - HINTEN / 2, KAERTCHENBILD)
     .setOrigin(0.5, 1)
     .setScale(1 / FEINHEIT);
   legeLinien(szene, level);

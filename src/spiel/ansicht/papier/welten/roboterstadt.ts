@@ -1,3 +1,4 @@
+import { metallAus } from '../bretter/gebaut.ts';
 import { block, eck, klebe, oval, punkt, strich } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kammhoehe, ueberDieNaht } from '../kachel.ts';
@@ -115,7 +116,7 @@ export const ROBOTERSTADT: Weltbild = {
   }),
   bueschel: (stift, { breite, hoehe }, nummer) =>
     strassenneon(stift, breite / 2, hoehe, nummer * 2),
-  belag: '#6ff0e4',
+  brett: metallAus('#8fa3c8', '#ff8ad0'),
   huegel: { farbe: '#6070ac', weg: 'rgb(216 230 255 / 95%)' },
   klotz: klotzAus({ farbe: '#38406a', kante: '#1f2448', rundung: 10, muster: verdrahte }),
   deko: {

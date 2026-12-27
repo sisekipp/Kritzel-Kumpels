@@ -1,3 +1,4 @@
+import { muschelbankAus } from '../bretter/natur.ts';
 import { klebe, kuppel, oval, punkt } from '../formen.ts';
 import { spanneHimmel } from '../himmel.ts';
 import { kleiner } from '../inselbau.ts';
@@ -126,7 +127,7 @@ export const TIEFSEE: Weltbild = {
     },
   }),
   bueschel: maleTiefenbueschel,
-  belag: '#5ae0cc',
+  brett: muschelbankAus('#4f9fb8', '#b8a5f0'),
   huegel: { farbe: '#78aecb', weg: 'rgb(226 248 240 / 95%)' },
   klotz: klotzAus({ farbe: '#b4d8dc', kante: '#4a7a9c', rundung: 6, muster: meissle }),
   deko: {
