@@ -2,7 +2,7 @@
 
 ## 1. Regeln
 
-- [x] 1.1 Strecken, Küken und Wettlauf im Kern; geprüft durch `tests/kern/spielarten.test.ts` und `tests/kern/wettlauf.test.ts`
+- [x] 1.1 Strecken, Küken und Wettlauf im Kern; geprüft durch `tests/kern/spielarten.test.ts` und `tests/durchlauf/wettlauf.test.ts`
 - [x] 1.2 24 Karten angepasst; geprüft durch Kartenprüfung und nachgespielte Durchgänge
 - [x] 1.3 Rückweg vom Gatter zu jedem Küken; geprüft durch `tests/durchlauf/kueken.test.ts`
 

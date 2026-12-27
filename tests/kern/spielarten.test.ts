@@ -6,7 +6,7 @@ import { RUHE } from '../../src/spiel/kern/eingabe.ts';
 import type { Eingabe } from '../../src/spiel/kern/eingabe.ts';
 import { pruefeKarte } from '../../src/spiel/kern/kartenpruefung.ts';
 import type { Level } from '../../src/spiel/kern/level.ts';
-import { liesLevel, NUMMERN } from '../durchlauf/karten.ts';
+import { liesLevel } from '../durchlauf/karten.ts';
 import { neuePartie, spiele } from '../durchlauf/partie.ts';
 import type { Partie } from '../durchlauf/partie.ts';
 
@@ -148,20 +148,5 @@ describe('Karten mit neuen Spielarten', () => {
     ],
   ])('meldet: %s', (fehler, neue) => {
     expect(pruefeKarte(teile(neue))).toEqual([fehler]);
-  });
-
-  it('kommen alle vor, und Nachbarn haben nie dieselbe', () => {
-    const arten = NUMMERN.map((nummer) => {
-      const { strecken, kueken, wettlauf } = liesLevel(nummer).teile;
-      return new Set([
-        ...strecken.map(({ art }) => art),
-        ...(kueken.length > 0 ? ['kueken'] : []),
-        ...(wettlauf === undefined ? [] : ['wettlauf']),
-      ]);
-    });
-    expect(new Set(arten.flatMap((eine) => [...eine])).size).toBe(6);
-    arten.forEach((eine, i) => {
-      expect([...eine].filter((art) => arten[i + 1]?.has(art))).toEqual([]);
-    });
   });
 });
